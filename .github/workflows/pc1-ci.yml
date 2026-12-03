@@ -1,0 +1,54 @@
+# Fork-only CI on the owner's PC1 runner. MD's own workflows are disabled in this fork,
+# because they would run on GitHub-hosted runners. Keep this file out of upstream PRs.
+name: PC1 CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pc1-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: [self-hosted, pc1-md]
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CI_DIR: D:/MD-CI
+    steps:
+      # Full checkout: the cosmetic-tag validator reads gfx/flags. Kept between runs, so only the
+      # first run downloads the art.
+      - name: Check out
+        run: |
+          if (-not (Test-Path "$env:CI_DIR/.git")) {
+            git clone -q --filter=blob:none --no-checkout https://github.com/${{ github.repository }}.git $env:CI_DIR
+          }
+          git -C $env:CI_DIR sparse-checkout disable
+          git -C $env:CI_DIR fetch -q origin ${{ github.ref }}
+          git -C $env:CI_DIR checkout -q --force FETCH_HEAD
+          git -C $env:CI_DIR clean -q -fdx -e .venv -e .validation_cache
+          git -C $env:CI_DIR log -1 --oneline
+
+      - name: Python environment
+        run: |
+          if (-not (Test-Path "$env:CI_DIR/.venv/Scripts/python.exe")) { py -3.14 -m venv "$env:CI_DIR/.venv" }
+          & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
+          & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --group "$env:CI_DIR/pyproject.toml:runtime" --group "$env:CI_DIR/pyproject.toml:test"
+
+      # One full check on PC1 at a time (shared lock). Child processes inherit the affinity:
+      # 8 logical CPUs = 4 of the 6 cores.
+      - name: MD validators
+        env:
+          PRUEF_MINUTEN: '60'
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = 0xFF
+          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 "$env:CI_DIR/.venv/Scripts/python.exe" "$env:CI_DIR/tools/validation/run_all_validators.py" --path $env:CI_DIR --strict --no-color --format text
+          exit $LASTEXITCODE
