@@ -24,12 +24,14 @@ jobs:
     env:
       CI_DIR: D:/MD-CI
     steps:
-      - name: Check out without art assets
+      # Full checkout: the cosmetic-tag validator reads gfx/flags. Kept between runs, so only the
+      # first run downloads the art.
+      - name: Check out
         run: |
           if (-not (Test-Path "$env:CI_DIR/.git")) {
             git clone -q --filter=blob:none --no-checkout https://github.com/${{ github.repository }}.git $env:CI_DIR
-            git -C $env:CI_DIR sparse-checkout set --no-cone '/*' '!/gfx/' '!/music/' '!/sound/' '!/dlc/' '!*.dds' '!*.png' '!*.tga' '!*.ogg' '!*.wav' '!*.mesh' '!*.anim'
           }
+          git -C $env:CI_DIR sparse-checkout disable
           git -C $env:CI_DIR fetch -q origin ${{ github.ref }}
           git -C $env:CI_DIR checkout -q --force FETCH_HEAD
           git -C $env:CI_DIR clean -q -fdx -e .venv -e .validation_cache
@@ -41,10 +43,12 @@ jobs:
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --group "$env:CI_DIR/pyproject.toml:runtime" --group "$env:CI_DIR/pyproject.toml:test"
 
-      # One full check on PC1 at a time (shared lock), on 4 of the 6 cores.
+      # One full check on PC1 at a time (shared lock). Child processes inherit the affinity:
+      # 8 logical CPUs = 4 of the 6 cores.
       - name: MD validators
         env:
           PRUEF_MINUTEN: '60'
         run: |
-          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 cmd.exe /c start /wait /b /affinity FF "$env:CI_DIR/.venv/Scripts/python.exe" "$env:CI_DIR/tools/validation/run_all_validators.py" --path $env:CI_DIR --no-color --format text
+          [System.Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = 0xFF
+          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 "$env:CI_DIR/.venv/Scripts/python.exe" "$env:CI_DIR/tools/validation/run_all_validators.py" --path $env:CI_DIR --no-color --format text
           exit $LASTEXITCODE
