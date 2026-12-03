@@ -50,5 +50,5 @@ jobs:
           PRUEF_MINUTEN: '60'
         run: |
           [System.Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = 0xFF
-          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 "$env:CI_DIR/.venv/Scripts/python.exe" "$env:CI_DIR/tools/validation/run_all_validators.py" --path $env:CI_DIR --no-color --format text
+          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 "$env:CI_DIR/.venv/Scripts/python.exe" "$env:CI_DIR/tools/validation/run_all_validators.py" --path $env:CI_DIR --strict --no-color --format text
           exit $LASTEXITCODE
