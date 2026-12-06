@@ -19,6 +19,7 @@ research_slots_decisions = {
 			add_to_variable = { research_slots_from_gdp = 1 }
 			add_to_variable = { next_slot_from_gdp = 1 }
 			calculate_new_education_spending_tooltip = yes
+			if = { limit = { is_ai = no } add_to_variable = { global.research_screen_ui = 1 } }
 		}
 
 		ai_will_do = { base = 0 }
@@ -44,6 +45,7 @@ research_slots_decisions = {
 			add_to_variable = { research_slots_from_gdp_c = 1 }
 			add_to_variable = { next_slot_from_gdp_c = 1 }
 			calculate_new_education_spending_tooltip = yes
+			if = { limit = { is_ai = no } add_to_variable = { global.research_screen_ui = 1 } }
 		}
 
 		ai_will_do = { base = 0 }

@@ -1628,6 +1628,7 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetTag]: Focus CHI_organisation_department_mandate #check the effect to be shure"
 			set_variable = { CHI_ic_slot_1 = 1 }
+			CHI_update_ic_gui_dirty_variable = yes
 			CHI_apply_commission_ideas = yes
 			custom_effect_tooltip = CHI_organisation_department_mandate_tt
 			add_power_balance_value = { id = CHI_factional_balance value = -0.10 tooltip_side = CHI_princeling_shanghai }
