@@ -655,7 +655,7 @@ energy_calc_fuel = {
 	md_check_nuclear_fuel_alert = yes
 	md_check_energy_balance_alert = yes
 	md_check_idle_nuclear_reactors_alert = yes
-	update_global_energy_ui = yes
+	if = { limit = { is_ai = no } update_global_energy_ui = yes }
 }
 
 # Effect: update_global_energy_ui
@@ -697,6 +697,7 @@ calculate_energy_load_sharing = {
 					# Only share if recipient has a deficit; ignore surplus
 					set_temp_variable = { energy_lack = { value = energy_difference_variable min = 0 } }
 					set_variable = { energy_load_sharing_gain_var = { value = energy_lack multiply = -1 } }
+					if = { limit = { is_ai = no } update_global_energy_ui = yes }
 				}
 			}
 			# Every recipient deficit was already summed by the pre-pass
@@ -709,6 +710,7 @@ calculate_energy_load_sharing = {
 				array = energy_load_sharing_nations
 				var:v = {
 					set_variable = { energy_load_sharing_gain_var = 0 }
+					if = { limit = { is_ai = no } update_global_energy_ui = yes }
 				}
 			}
 		}
