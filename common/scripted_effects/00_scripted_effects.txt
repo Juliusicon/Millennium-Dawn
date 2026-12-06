@@ -3025,28 +3025,22 @@ update_canal_blockage_flags = {
 	else = { clr_global_flag = GLOBAL_KIEL_CANAL_BLOCKED }
 }
 
-# Purpose: Resyncs the diplomatic actions arrays for use in replacing various functions
+# Purpose: Rebuilds guaranteeing_nations (guarantors) and nations_we_sent_volunteers_to (receivers) in one global pass.
+# Only guarantors and current senders scan all countries, not every pair. Volunteers can only be sent by the
+# diplomatic action, so on_send_volunteers already fills the array of every sender; this pass drops returned ones.
 diplomatic_action_cached_array_resync = {
-	clear_array = guaranteeing_nations
-	clear_array = nations_with_military_access
-	clear_array = nations_we_sent_volunteers_to
+	every_country = { clear_array = guaranteeing_nations }
 	every_country = {
-		limit = {
-			OR = {
-				has_guaranteed = PREV
-				has_military_access_to = PREV
-				has_volunteers_amount_from = { tag = PREV count > 0 }
-			}
+		limit = { any_guaranteed_country = { exists = yes } }
+		every_country = {
+			limit = { is_guaranteed_by = PREV }
+			add_to_array = { guaranteeing_nations = PREV.id }
 		}
-		if = {
-			limit = { has_guaranteed = PREV }
-			add_to_array = { PREV.guaranteeing_nations = THIS.id }
-		}
-		if = {
-			limit = { has_military_access_to = PREV }
-			add_to_array = { PREV.nations_with_military_access = THIS.id }
-		}
-		if = {
+	}
+	every_country = {
+		limit = { check_variable = { nations_we_sent_volunteers_to^num > 0 } }
+		clear_array = nations_we_sent_volunteers_to
+		every_country = {
 			limit = { has_volunteers_amount_from = { tag = PREV count > 0 } }
 			add_to_array = { PREV.nations_we_sent_volunteers_to = THIS.id }
 		}
