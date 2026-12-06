@@ -115,11 +115,11 @@ EU_USoE_category = {
 		cost = 1500
 
 		available = {
-			EU_influence_on_all_other_members_25_percent = yes
 			custom_trigger_tooltip = {
 				tooltip = "Has formed the United States of Europe"
 				has_country_flag = USoE
 			}
+			EU_influence_on_all_other_members_25_percent = yes
 		}
 
 		visible = {

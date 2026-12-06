@@ -969,6 +969,8 @@ generic_coalition_politics_decisions = {
 		}
 
 		available = {
+			NOT = { has_war_with = FRA }
+			NOT = { has_government = nationalist }
 			custom_trigger_tooltip = {
 				tooltip = france_has_fifteen_influence_in_us_tt
 				any_of = {
@@ -980,8 +982,6 @@ generic_coalition_politics_decisions = {
 					check_variable = { influence_array_val^i > 14.999 }
 				}
 			}
-			NOT = { has_war_with = FRA }
-			NOT = { has_government = nationalist }
 		}
 
 		cost = 50
