@@ -4665,6 +4665,7 @@ ENG_a_more_united_kingdom_decisions = {
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision ENG_declare_economic_hegemony"
 			set_country_flag = ENG_established_econ_heg
+			hidden_effect = { add_to_variable = { ENG_checklist_gui_dirty = 1 } }
 			custom_effect_tooltip = {
 				localization_key = modifies_dynamic_modifier_tt
 				MODIFIER = ENG_economy_modifier
@@ -4692,6 +4693,7 @@ ENG_a_more_united_kingdom_decisions = {
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision ENG_declare_military_hegemony"
 			set_country_flag = ENG_established_military_heg
+			hidden_effect = { add_to_variable = { ENG_checklist_gui_dirty = 1 } }
 		}
 
 		ai_will_do = { base = 1 }
@@ -4729,6 +4731,7 @@ ENG_a_more_united_kingdom_decisions = {
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision ENG_declare_political_hegemony"
 			set_country_flag = ENG_established_political_heg
+			hidden_effect = { add_to_variable = { ENG_checklist_gui_dirty = 1 } }
 			custom_effect_tooltip = {
 				localization_key = modifies_dynamic_modifier_tt
 				MODIFIER = ENG_economy_modifier

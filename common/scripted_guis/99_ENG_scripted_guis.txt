@@ -203,6 +203,8 @@ scripted_gui = {
 	ENG_checklist_reunite_realm = {
 		window_name = "ENG_checklist_reunite_realm_ui_window"
 		context_type = decision_category
+
+		dirty = ENG_checklist_gui_dirty
 		triggers = {
 			# Scotland Info
 			ENG_x_econ_visible = { NOT = { has_country_flag = ENG_established_econ_heg } }
