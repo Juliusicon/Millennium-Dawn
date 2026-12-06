@@ -469,11 +469,13 @@ form_UAR_category = {
 
 		target_array = global.arabic_countries
 
+		# FROM must be ROOT's subject, so its overlord's flag is ROOT's flag: check it once per country.
+		target_root_trigger = { has_country_flag = formed_neo_baathist_uar }
+
 		target_trigger = {
 			FROM = {
 				is_subject_of = ROOT
 				has_autonomy_state = autonomy_uar_state
-				OVERLORD = { has_country_flag = formed_neo_baathist_uar }
 			}
 			if = {
 				limit = {
@@ -618,11 +620,13 @@ form_UAR_category = {
 
 		target_array = global.arabic_countries
 
+		# FROM must be ROOT's subject, so its overlord's flag is ROOT's flag: check it once per country.
+		target_root_trigger = { has_country_flag = formed_baathist_uar }
+
 		target_trigger = {
 			FROM = {
 				is_subject_of = ROOT
 				has_autonomy_state = autonomy_uar_state
-				OVERLORD = { has_country_flag = formed_baathist_uar }
 			}
 			if = {
 				limit = {

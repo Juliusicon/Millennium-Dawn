@@ -636,16 +636,7 @@ lar_local_recruitment = {
 		}
 		target_trigger = {
 			FROM = {
-				NOT = {
-					OR = {
-						is_core_of = RAJ
-						is_core_of = PAK
-						is_core_of = BAN
-						is_core_of = NEP
-						is_core_of = BHU
-						is_core_of = SRI
-					}
-				}
+				# Few states pass this capital check; test it before the six core checks.
 				OR = {
 					AND = {
 						has_variable = historical_capital_for_country
@@ -664,6 +655,16 @@ lar_local_recruitment = {
 								tag = ROOT
 							}
 						}
+					}
+				}
+				NOT = {
+					OR = {
+						is_core_of = RAJ
+						is_core_of = PAK
+						is_core_of = BAN
+						is_core_of = NEP
+						is_core_of = BHU
+						is_core_of = SRI
 					}
 				}
 			}
@@ -900,14 +901,8 @@ lar_local_recruitment = {
 		}
 		target_trigger = {
 			FROM = {
-				OR = {
-					is_core_of = RAJ
-					is_core_of = PAK
-					is_core_of = BAN
-					is_core_of = NEP
-					is_core_of = BHU
-					is_core_of = SRI
-				}
+				# Every state in the world is checked (cores move, so no continent filter);
+				# the capital check rejects most of them before the six core checks.
 				OR = {
 					AND = {
 						has_variable = historical_capital_for_country
@@ -927,6 +922,14 @@ lar_local_recruitment = {
 							}
 						}
 					}
+				}
+				OR = {
+					is_core_of = RAJ
+					is_core_of = PAK
+					is_core_of = BAN
+					is_core_of = NEP
+					is_core_of = BHU
+					is_core_of = SRI
 				}
 			}
 		}
