@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   validate:
+    # Drafts are checked together in issue-bau's collective PR (status sammel-ci). Marking a draft
+    # ready deliberately triggers nothing: issue-bau merges it right after, and the merge runs on main.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: [self-hosted, pc1-md]
     timeout-minutes: 240
     defaults:
@@ -43,7 +46,7 @@ jobs:
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --group "$env:CI_DIR/pyproject.toml:runtime" --group "$env:CI_DIR/pyproject.toml:test"
 
-      # One full check on PC1 at a time (shared lock). Child processes inherit the affinity:
+      # Full checks on PC1 are capped by pruefe-allein.ps1 (3 per repo, 3 across all repos). Child processes inherit the affinity:
       # 8 logical CPUs = 4 of the 6 cores.
       - name: MD validators
         env:
