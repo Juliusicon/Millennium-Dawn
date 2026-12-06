@@ -3,6 +3,14 @@ CHI_reset_ic_commissions = {
 	set_variable = { CHI_ic_slot_1 = 0 }
 	set_variable = { CHI_ic_slot_2 = 0 }
 	set_variable = { CHI_ic_slot_3 = 0 }
+	CHI_update_ic_gui_dirty_variable = yes
+}
+
+# Refreshes CHI_national_committee_influence_gui; call after every change to CHI_ic_slot_* or CHI_ic_inf_*
+CHI_update_ic_gui_dirty_variable = {
+	hidden_effect = {
+		if = { limit = { is_ai = no } add_to_variable = { CHI_ic_gui_dirty = 1 } }
+	}
 }
 
 CHI_16th_congress_succession_tooltip = {
@@ -48,6 +56,7 @@ CHI_gain_commission_influence = {
 	CHI_add_influence_to_active_commission = yes
 	set_temp_variable = { CHI_ic_slot_check = CHI_ic_slot_3 }
 	CHI_add_influence_to_active_commission = yes
+	CHI_update_ic_gui_dirty_variable = yes
 }
 
 CHI_add_influence_to_active_commission = {

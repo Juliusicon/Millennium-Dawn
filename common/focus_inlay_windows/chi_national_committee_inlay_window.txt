@@ -166,6 +166,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 1 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -214,6 +215,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 2 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -262,6 +264,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 3 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -310,6 +313,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 4 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -359,6 +363,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 5 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -407,6 +412,7 @@ CHI_national_committee_inlay_window = {
 					limit = { check_variable = { CHI_ic_slot_3 = 0 } }
 					set_variable = { CHI_ic_slot_3 = 6 }
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 
@@ -458,6 +464,7 @@ CHI_national_committee_inlay_window = {
 						set_variable = { CHI_ic_slot_3 = 7 }
 					}
 				}
+				CHI_update_ic_gui_dirty_variable = yes
 			}
 		}
 	}
