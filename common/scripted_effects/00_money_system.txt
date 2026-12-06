@@ -291,8 +291,28 @@ set_money_stream_gate = {
 }
 
 # Effect: ingame_update_setup
-# Purpose: Aggregates every income and expense stream, then refreshes the economy UI; the weekly economic tick
+# Purpose: Refreshes the economy now, or marks it pending while the country flag economy_update_deferred is set
 ingame_update_setup = {
+	if = { limit = { has_country_flag = economy_update_deferred }
+		set_country_flag = economy_update_pending
+	}
+	else = {
+		run_economy_update = yes
+	}
+}
+
+# Effect: run_pending_economy_update
+# Purpose: Runs a deferred economy refresh; call it before reading economy values inside a deferred batch and after it
+run_pending_economy_update = {
+	if = { limit = { has_country_flag = economy_update_pending }
+		clr_country_flag = economy_update_pending
+		run_economy_update = yes
+	}
+}
+
+# Effect: run_economy_update
+# Purpose: Aggregates every income and expense stream, then refreshes the economy UI; the weekly economic tick
+run_economy_update = {
 	#National values (GDP, pop etc.) MUST BE FIRST
 	update_state_variables = yes
 

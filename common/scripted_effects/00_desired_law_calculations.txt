@@ -19,6 +19,7 @@ recalculate_law_desires = {
 	if = { limit = { NOT = { has_variable = social_desire_offset } }
 		set_variable = { social_desire_offset = 0 }
 	}
+	run_pending_economy_update = yes # the checks below read the budget balance
 	focus_on_laws_due_to_economic_despair = yes
 	# will increase next month, just in case
 	increase_spending_if_possible = yes
@@ -286,6 +287,7 @@ ai_move_spending_laws_to_expected = {
 		}
 
 		# Raises: one civil law a month, only from a balanced budget
+		run_pending_economy_update = yes # judge the budget after the cuts above
 		if = {
 			limit = {
 				check_variable = { budget_balance_ratio > 0 }
@@ -369,6 +371,7 @@ ai_move_spending_laws_to_expected = {
 
 	# Defence follows security pressure, in war and peace. Threat checks flip its expected level in whole steps,
 	# so after a move it holds 180 days; a war can still raise it.
+	run_pending_economy_update = yes # the raise reads the budget balance
 	if = {
 		limit = { military_law_parliament_change_allowed = yes }
 		if = {
@@ -417,6 +420,7 @@ ai_reduce_spending_on_deficit = {
 		# STEP 2: Emergency austerity during MAJOR crisis (interest >12% + rate < -9)
 		# Applies even during wartime — if the economy is collapsing, cuts must happen
 		# Cut one civilian category per month (the highest one), military only if civilians are all at minimum
+		run_pending_economy_update = yes
 		if = {
 			limit = {
 				ai_has_major_economic_problems = yes

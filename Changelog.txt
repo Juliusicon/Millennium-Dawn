@@ -1329,6 +1329,7 @@ Performance:
  - The politics tab party list now redraws once a day and when party popularity or the coalition changes, instead of every frame.
  - [ITA] Italy's party politics no longer recompute Reform Expectancy every day, recalculate party popularity once a week instead of three times, and spread reform pressure over the coalition in one loop instead of 48 checks.
  - [ITA] Moved the monument restoration unlock check from 16 decisions onto their category, and folded the civil-war volunteer counts into math expressions.
+ - The monthly AI budget pass refreshes the economy once per group of law changes instead of once per change, before the next budget check reads it.
 
 User Interface:
  - Orbit view satellite tooltips now show the owner, satellite type, capability, and launch mass.
