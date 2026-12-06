@@ -263,11 +263,11 @@ NATO_decisions = {
 
 		visible = {
 			is_subject = no
-			can_join_NATO = yes
 			NOT = { has_idea = NATO_member }
 			NOT = { has_country_flag = NATO_Aspirant }
 			NOT = { has_country_flag = collapsed_nation }
 			NOT = { has_country_flag = FRA_left_nato_permanently }
+			can_join_NATO = yes
 		}
 
 		cost = 150
@@ -1827,12 +1827,12 @@ generic_coalition_politics_decisions = {
 		days_re_enable = 180
 
 		visible = {
-			EH_is_megastate_country = no
 			NOT = { has_global_flag = GAME_RULE_nato_disabled }
 			is_subject = no
 			is_in_faction = no
 			NOT = { has_idea = Major_Non_NATO_Ally }
 			NOT = { has_idea = NATO_member }
+			EH_is_megastate_country = no
 			any_of_scopes = {
 				array = global.nato_members
 				is_faction_leader = yes

@@ -147,12 +147,12 @@ EH_research_sites_category = {
 		days_remove = var:EH_research_sites_prep_time_var
 
 		available = {
-			EH_any_controlled_state_1500_to_any_portal = yes
+			NOT = { has_country_flag = EH_research_sites_decision_ongoing_flag }
 			custom_trigger_tooltip = {
 				tooltip = EH_research_sites_limit_TT
 				check_variable = { EH_research_sites_constructed_var < 10 }
 			}
-			NOT = { has_country_flag = EH_research_sites_decision_ongoing_flag }
+			EH_any_controlled_state_1500_to_any_portal = yes
 		}
 
 		complete_effect = {

@@ -623,8 +623,8 @@ MD_protests_forming = {
 	MD_ai_bribe_protestors = {
 		visible = { is_ai = yes }
 		available = {
-			MD_protests_can_bribe = yes
 			check_variable = { protest_strength > 34 }
+			MD_protests_can_bribe = yes
 		}
 		ai_hint_pp_cost = 50
 

@@ -5,8 +5,8 @@ AI_RACE_category = {
 		cost = 0
 
 		visible = {
-			ai_race_full_mode = yes
 			is_ai = no
+			ai_race_full_mode = yes
 			check_variable = { ai_race_stage = 0 }
 		}
 
@@ -35,8 +35,8 @@ AI_RACE_category = {
 		cost = 0
 
 		visible = {
-			ai_race_full_mode = yes
 			is_ai = no
+			ai_race_full_mode = yes
 			check_variable = { ai_race_stage = 1 }
 		}
 
@@ -65,8 +65,8 @@ AI_RACE_category = {
 		cost = 0
 
 		visible = {
-			ai_race_full_mode = yes
 			is_ai = no
+			ai_race_full_mode = yes
 			check_variable = { ai_race_stage = 2 }
 		}
 
@@ -95,8 +95,8 @@ AI_RACE_category = {
 		cost = 0
 
 		visible = {
-			ai_race_full_mode = yes
 			is_ai = no
+			ai_race_full_mode = yes
 			check_variable = { ai_race_stage = 3 }
 		}
 
