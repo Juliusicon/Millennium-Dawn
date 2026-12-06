@@ -1,4 +1,5 @@
 calculate_expected_spending = {
+	run_pending_economy_update = yes # reads GDP and the budget balance
 	resolve_gdp_c_deltas = yes
 	set_temp_variable = { expected_spending_at_war = 0 }
 	if = { limit = { has_war = yes }
