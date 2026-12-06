@@ -1071,8 +1071,12 @@ on_actions = {
 					}
 
 					calculate_expected_spending = yes
+					# Each AI law change would refresh the whole economy; reads in the pass run it once when needed
+					set_country_flag = economy_update_deferred
 					ai_lower_expected_spending_on_deficit = yes
 					recalculate_law_desires = yes
+					clr_country_flag = economy_update_deferred
+					run_pending_economy_update = yes
 					apply_protest_effects = yes
 					if = { limit = { is_ai = yes } ai_buy_economic_cycle_upgrade = yes }
 
