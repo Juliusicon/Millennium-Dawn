@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  # Named pruefen like every other repo: D:/Tools/actions-runner/merge-gruen.sh merges only on a green check of that name.
+  pruefen:
     # Drafts are checked together in issue-bau's collective PR (status sammel-ci). Marking a draft
     # ready deliberately triggers nothing: issue-bau merges it right after, and the merge runs on main.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -40,7 +41,23 @@ jobs:
           git -C $env:CI_DIR clean -q -fdx -e .venv -e .validation_cache
           git -C $env:CI_DIR log -1 --oneline
 
+      # A PR of docs only (Markdown, docs/, issue templates, LICENSE) has no behaviour; validating it would only keep PC1 busy.
+      - name: Umfang
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ env.CI_DIR }}
+        run: |
+          # Merge ref: HEAD^1 is main, so the diff is exactly the PR. Docs read by code or tests count as behaviour.
+          $dateien = @(git diff --name-only --no-renames HEAD^1 HEAD)
+          if ($LASTEXITCODE) { exit 1 }
+          $doku = '\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^LICENSE$'
+          $gelesen = '^\.claude/docs/typo-watchlist\.md$'
+          if ($dateien -and -not ($dateien | Where-Object { $_ -notmatch $doku -or $_ -match $gelesen })) {
+            'NUR_DOKU=1' >> $env:GITHUB_ENV
+            "Docs only, validation skipped: $($dateien -join ', ')"
+          }
+
       - name: Python environment
+        if: env.NUR_DOKU != '1'
         run: |
           if (-not (Test-Path "$env:CI_DIR/.venv/Scripts/python.exe")) { py -3.14 -m venv "$env:CI_DIR/.venv" }
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
@@ -49,6 +66,7 @@ jobs:
       # Full checks on PC1 are capped by pruefe-allein.ps1 (3 per repo, 3 across all repos). Child processes inherit the affinity:
       # 8 logical CPUs = 4 of the 6 cores.
       - name: MD validators
+        if: env.NUR_DOKU != '1'
         env:
           PRUEF_MINUTEN: '60'
         run: |
