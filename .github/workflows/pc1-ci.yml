@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  # Named pruefen like every other repo: D:/Tools/actions-runner/merge-gruen.sh merges only on a green check of that name.
+  pruefen:
     # Drafts are checked together in issue-bau's collective PR (status sammel-ci). Marking a draft
     # ready deliberately triggers nothing: issue-bau merges it right after, and the merge runs on main.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
