@@ -1,0 +1,18 @@
+Exit 0
+Platz 2 von 3, CPU 41 %, 1 Läufe, RAM frei 13,1 GB, Worker 3, Browser 1 nach 132 s; Start: py -3.14 tools/analysis/tick_audit.py --cadence monthly
+MILLENNIUM DAWN - RECURRING TICK AUDIT
+Indexed 5085 scripted_effects, 13574 events.  (only work reachable from real hooks is counted)
+
+== MONTHLY =====================================================
+  Hooks: 7 global  +  69 per-country across 64 countries
+  Per-tick script ops in GLOBAL hooks (effects + checks, paid by every country): 37020
+  Events fired directly by these hooks: 247 via country_event/news_event, 331 in random_events pools (~1 fires per tick, weighted)
+  Timed decisions (days~30): 1316
+  Self-rescheduling event loops: 10
+
+== TIMERS (B) ===============================================
+  Timed decisions: 205 daily, 392 weekly, 1316 monthly, 97 variable, 4231 other  (total 6241; 0 recurring / fire_only_once=no)
+  Self-rescheduling event loops (immediate=auto): 3 daily, 0 weekly, 10 monthly, 13 other, 70 player  (total 96; 26 auto)
+
+Notes: GLOBAL hooks fire once per country per period, all in the same game hour (on_monthly at 1:00 on the 1st), so a period's work lands in one tick. 'ops' counts `key = ...` statements (effects + limit/trigger checks) in each hook plus every scripted_effect it reaches - a work proxy, not CPU time. `country_event ... days=N` is a one-shot delay unless the event reschedules itself (counted under loops).
+Fertig nach 5 s, Exitcode 0; Prozesse: Spitze 2 zugleich, 2 gestartet, 0 Reste beendet, Speicher-Spitze 0.2 GB
