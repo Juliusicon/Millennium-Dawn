@@ -42,8 +42,8 @@ function stand(sha) {
   muss('git', ['clean', '-fdqx']);
 }
 
-// Rückgabe: Exitcode und die letzten Zeilen der Ausgabe, ohne Farbcodes und ohne die Meldungen der Sperre davor
-// („Warte: CPU …“), die nicht zum Werkzeug gehören.
+// Rückgabe: Exitcode und die letzten Zeilen der Ausgabe, ohne Farbcodes und ohne die Meldungen der Sperre
+// („Warte: CPU …“, „Platz 2 von 3 …“, „Fertig nach …“), die nicht zum Werkzeug gehören.
 function miss(befehl) {
   const r = los('pwsh', ['-NoProfile', '-File', SPERRE, ...befehl.split(' ')], {
     env: { ...process.env, PRUEF_NAME: 'belege', PYTHONIOENCODING: 'utf-8' },
@@ -51,7 +51,7 @@ function miss(befehl) {
   const zeilen = (r.stdout + r.stderr)
     .replace(/\x1b\[[0-9;]*m/g, '')
     .split('\n')
-    .filter(z => !/^Warte: /.test(z));
+    .filter(z => !/^(Warte: |Platz \d+ von |Fertig nach |Abbruch: |Laufzeiten nicht lesbar)/.test(z));
   return `Exit ${r.status}\n${zeilen.join('\n').trim().split('\n').slice(-ZEILEN).join('\n')}`;
 }
 
