@@ -4,23 +4,24 @@ name: PC1 CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: pc1-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   # Named pruefen like every other repo: D:/Tools/actions-runner/merge-gruen.sh merges only on a green check of that name.
   pruefen:
-    # Drafts are checked together in issue-bau's collective PR (status sammel-ci). Marking a draft
-    # ready deliberately triggers nothing: issue-bau merges it right after, and the merge runs on main.
+    # Drafts get only the Belege run (belege.yml); issue-bau marks the PR ready after review and fix, and
+    # ready_for_review starts the one full check before the merge.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, pc1-md]
+    # Group on the job, not the workflow: a skipped draft event would otherwise cancel the ready_for_review run.
+    concurrency:
+      group: pc1-ci-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: [self-hosted, pc1]
     timeout-minutes: 240
     defaults:
       run:
