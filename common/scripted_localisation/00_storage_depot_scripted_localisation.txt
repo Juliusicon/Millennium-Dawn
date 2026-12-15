@@ -1,0 +1,19 @@
+# Storage list rows, keyed on the row value v: 1000 + section = header, otherwise a catalog id.
+defined_text = {
+	name = stor_row_name
+	text = { trigger = { check_variable = { v = 1001 } } localization_key = STOR_SECTION_1 }
+	text = { trigger = { check_variable = { v = 1 } } localization_key = STOR_TYPE_1 }
+	text = { trigger = { check_variable = { v = 2 } } localization_key = STOR_TYPE_2 }
+	text = { trigger = { check_variable = { v = 3 } } localization_key = STOR_TYPE_3 }
+	text = { trigger = { check_variable = { v = 4 } } localization_key = STOR_TYPE_4 }
+	text = { trigger = { check_variable = { v = 5 } } localization_key = STOR_TYPE_5 }
+}
+
+defined_text = {
+	name = stor_row_icon
+	text = { trigger = { check_variable = { v = 1 } } localization_key = STOR_ICON_1 }
+	text = { trigger = { check_variable = { v = 2 } } localization_key = STOR_ICON_2 }
+	text = { trigger = { check_variable = { v = 3 } } localization_key = STOR_ICON_3 }
+	text = { trigger = { check_variable = { v = 4 } } localization_key = STOR_ICON_4 }
+	text = { trigger = { check_variable = { v = 5 } } localization_key = STOR_ICON_5 }
+}

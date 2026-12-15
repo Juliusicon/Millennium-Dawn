@@ -1,0 +1,11 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			random_country = { stor_catalog_init = yes }
+			every_country = {
+				limit = { stor_is_depot_country = yes }
+				stor_init_country = yes
+			}
+		}
+	}
+}

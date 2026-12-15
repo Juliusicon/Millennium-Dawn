@@ -1,0 +1,104 @@
+# Storage depot list (decision category "Storage Depots"). Data model: see 00_storage_depot_catalog.txt.
+#
+# Country variables (arrays indexed by catalog id):
+#   stor_count^id    stock now           stor_initial^id    stock at start
+#   stor_held        ids with stock > 0; every loop runs over this list, never over the whole catalog
+# List state:
+#   stor_rows          row values: 1000 + section = section header, otherwise a catalog id
+#   stor_row_counts    count shown for each row, parallel to stor_rows
+#   stor_open_section  1000 + section currently open, 0 = all closed
+#   stor_selected      catalog id of the marked row, 0 = none
+#   stor_dirty         raised on player paths only, makes the GUI redraw
+
+# Country scope, once at game start.
+stor_init_country = {
+	set_variable = { stor_count^0 = 0 } # id 0 is never used; creates the array even for a country without stock
+	if = {
+		limit = { original_tag = SOV }
+		stor_stock_sov = yes
+	}
+	for_loop_effect = {
+		start = 1
+		end = global.stor_catalog_size
+		value = stor_id
+		if = {
+			limit = { check_variable = { stor_count^stor_id > 0 } }
+			set_variable = { stor_initial^stor_id = stor_count^stor_id }
+			add_to_array = { stor_held = stor_id }
+		}
+	}
+	add_to_array = { global.stor_owners = THIS }
+	stor_refresh = yes
+}
+
+# Rebuilds section totals and list rows from stor_held.
+stor_refresh = {
+	for_loop_effect = {
+		start = 1
+		end = 12
+		value = stor_sec
+		set_variable = { stor_section_total^stor_sec = 0 }
+	}
+	set_variable = { stor_total = 0 }
+	for_each_loop = {
+		array = stor_held
+		value = stor_id
+		set_temp_variable = { stor_sec = global.stor_section^stor_id }
+		add_to_variable = { stor_section_total^stor_sec = stor_count^stor_id }
+		add_to_variable = { stor_total = stor_count^stor_id }
+	}
+	clear_array = stor_rows
+	clear_array = stor_row_counts
+	for_loop_effect = {
+		start = 1
+		end = 12
+		value = stor_sec
+		if = {
+			limit = { check_variable = { stor_section_total^stor_sec > 0 } }
+			set_temp_variable = { stor_header = stor_sec }
+			add_to_temp_variable = { stor_header = 1000 }
+			add_to_array = { stor_rows = stor_header }
+			add_to_array = { stor_row_counts = stor_section_total^stor_sec }
+			if = {
+				limit = { check_variable = { stor_open_section = stor_header } }
+				for_each_loop = {
+					array = stor_held
+					value = stor_id
+					if = {
+						limit = { check_variable = { global.stor_section^stor_id = stor_sec } }
+						add_to_array = { stor_rows = stor_id }
+						add_to_array = { stor_row_counts = stor_count^stor_id }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { is_ai = no }
+		add_to_variable = { stor_dirty = 1 }
+	}
+}
+
+# Click on a list row. Parameter: temp variable stor_click_row, the row value v.
+# A header opens its section or closes it again; a type marks it or clears the mark.
+stor_toggle_row = {
+	if = {
+		limit = { check_variable = { stor_click_row > 1000 } }
+		if = {
+			limit = { check_variable = { stor_open_section = stor_click_row } }
+			set_variable = { stor_open_section = 0 }
+		}
+		else = {
+			set_variable = { stor_open_section = stor_click_row }
+		}
+		set_variable = { stor_selected = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { stor_selected = stor_click_row } }
+		set_variable = { stor_selected = 0 }
+	}
+	else = {
+		set_variable = { stor_selected = stor_click_row }
+	}
+	stor_refresh = yes
+}
