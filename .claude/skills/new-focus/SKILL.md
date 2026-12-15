@@ -34,4 +34,6 @@ Steps:
    - Set a real icon instead of the placeholder
    - Fill in `continuous_focus_position` after building out the tree
 
+   Build the tree to `.claude/docs/focus-tree-standard.md` (forks, reward mix, own mechanic, AI path, performance).
+
    Then follow the **Focus Tree Lifecycle Checklist** (docs/src/content/resources/focus-tree-lifecycle-checklist.md) and **Content Review Guide** (docs/src/content/resources/content-review-guide.md) for ideas, decisions, history, OOB, leaders, namelists, events, and merge standards.

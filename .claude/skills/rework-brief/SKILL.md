@@ -13,6 +13,9 @@ Requested arguments: $ARGUMENTS
 
 ## House style
 
+A focus tree rework must meet `.claude/docs/focus-tree-standard.md`. Name its rule ids in the
+appendix when a mechanic exists to satisfy one.
+
 Do not re-ask about this. Each signature mechanic, and each economy-sector rework, gets:
 
 - **Goal**: the design goal and the player experience.
