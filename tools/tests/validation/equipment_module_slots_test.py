@@ -11,6 +11,7 @@ import random
 
 import pytest
 from equipment_module_slots import (
+    ADVISORY_KINDS,
     _depth0_text,
     _iter_named_blocks,
     _parse_module_assignments,
@@ -1780,3 +1781,180 @@ def test_depth0_text_matches_the_character_walk():
                     lo,
                     hi,
                 )
+
+
+# Planes: airframe weight 10, two engines (thrust 30 / 60), a light and a heavy
+# avionics, and a module that refuses the `plane_bomb_category`.
+PLANE_HULLS = """
+equipments = {
+\ttest_plane = {
+\t\tis_archetype = yes
+\t\ttype = fighter
+\t\tweight = 10
+\t\tmodule_slots = {
+\t\t\tengine_slot = { allowed_module_categories = { plane_engine } }
+\t\t\tavionics_slot = { allowed_module_categories = { plane_avionics } }
+\t\t\tbomb_slot = { allowed_module_categories = { plane_bomb_category plane_engine } }
+\t\t}
+\t\tupgrades = { plane_engine_upgrade }
+\t}
+\ttest_plane_1 = {
+\t\tarchetype = test_plane
+\t\tmodule_slots = inherit
+\t}
+}
+"""
+
+PLANE_MODULES = """
+equipment_modules = {
+\tengine_weak = {
+\t\tcategory = plane_engine
+\t\tadd_stats = { thrust = 30 }
+\t}
+\tengine_strong = {
+\t\tcategory = plane_engine
+\t\tparent = engine_weak
+\t\tadd_stats = { thrust = 60 }
+\t}
+\tavionics_light = {
+\t\tcategory = plane_avionics
+\t\tadd_stats = { weight = 5 }
+\t}
+\tavionics_heavy = {
+\t\tcategory = plane_avionics
+\t\tadd_stats = { weight = 15 }
+\t\tmission_type_stats = {
+\t\t\tlimit = { cas }
+\t\t\tadd_stats = { weight = 10 }
+\t\t}
+\t}
+\tbomb_rack = {
+\t\tcategory = plane_bomb_category
+\t\tadd_stats = { weight = 1 }
+\t}
+\tstealth_coating = {
+\t\tcategory = plane_avionics
+\t\tforbid_module_categories = { plane_bomb_category }
+\t\tadd_stats = { weight = 1 }
+\t}
+}
+"""
+
+PLANE_UPGRADES = """
+upgrades = {
+\tplane_engine_upgrade = {
+\t\tmax_level = 10
+\t\tadd_stats = { thrust = 2 }
+\t}
+}
+"""
+
+
+def _plane_index():
+    return build_indexes([PLANE_HULLS], [PLANE_MODULES], [PLANE_UPGRADES])
+
+
+def _plane(modules_body, upgrades=""):
+    return (
+        "TST_air = {\n\tTST_design = {\n\t\ttarget_variant = {\n"
+        "\t\t\ttype = test_plane_1\n"
+        f"{upgrades}"
+        f"\t\t\tmodules = {{\n{modules_body}\t\t\t}}\n"
+        "\t\t}\n\t}\n}\n"
+    )
+
+
+def _plane_findings(modules_body, upgrades=""):
+    return check_target_variants(_plane(modules_body, upgrades), _plane_index())
+
+
+def test_plane_too_heavy_for_its_thrust_is_an_error():
+    found = _plane_findings(
+        "\t\t\t\tengine_slot = engine_weak\n\t\t\t\tavionics_slot = avionics_heavy\n"
+    )
+    assert [f.kind for f in found] == ["thrust_below_weight"]
+    assert "weighs at least 35" in found[0].message
+    assert "at most 30" in found[0].message
+
+
+def test_plane_only_heavy_in_the_worst_case_is_a_warning_kind():
+    found = _plane_findings(
+        "\t\t\t\tengine_slot = engine_weak\n"
+        "\t\t\t\tavionics_slot = { any_of = { avionics_light avionics_heavy } }\n"
+    )
+    assert [f.kind for f in found] == ["thrust_below_weight_worst_case"]
+    assert "thrust_below_weight_worst_case" in ADVISORY_KINDS
+
+
+def test_engine_upgrades_raise_the_thrust():
+    modules = (
+        "\t\t\t\tengine_slot = engine_weak\n\t\t\t\tavionics_slot = avionics_heavy\n"
+    )
+    upgrades = "\t\t\tupgrades = { plane_engine_upgrade = 4 }\n"
+    assert _plane_findings(modules, upgrades) == []
+
+
+def test_any_of_with_a_light_option_is_no_error():
+    found = _plane_findings(
+        "\t\t\t\tengine_slot = engine_strong\n"
+        "\t\t\t\tavionics_slot = { any_of = { avionics_light avionics_heavy } }\n"
+    )
+    assert [f.kind for f in found] == []
+
+
+def test_created_variant_reports_thrust_below_weight():
+    content = (
+        "focus = {\n\tcompletion_reward = {\n\t\tcreate_equipment_variant = {\n"
+        '\t\t\tname = "Heavy"\n\t\t\ttype = test_plane_1\n'
+        "\t\t\tmodules = {\n"
+        "\t\t\t\tengine_slot = engine_weak\n\t\t\t\tavionics_slot = avionics_heavy\n"
+        "\t\t\t}\n\t\t}\n\t}\n}\n"
+    )
+    found = check_created_variants(created_variant_spans(content), _plane_index())
+    assert [f.kind for f in found] == ["thrust_below_weight"]
+
+
+def test_module_forbids_category_in_another_slot():
+    found = _plane_findings(
+        "\t\t\t\tengine_slot = engine_strong\n"
+        "\t\t\t\tavionics_slot = stealth_coating\n"
+        "\t\t\t\tbomb_slot = bomb_rack\n"
+    )
+    assert [f.kind for f in found] == ["forbidden_module_category"]
+
+
+def test_mixed_any_of_does_not_trigger_the_category_ban():
+    found = _plane_findings(
+        "\t\t\t\tengine_slot = engine_strong\n"
+        "\t\t\t\tavionics_slot = stealth_coating\n"
+        "\t\t\t\tbomb_slot = { any_of = { bomb_rack engine_weak } }\n"
+    )
+    assert [f.kind for f in found] == []
+
+
+def test_ai_validator_reports_thrust_below_weight_as_error(tmp_path):
+    _write(tmp_path, "common/units/equipment/MD_test_planes.txt", PLANE_HULLS)
+    _write(
+        tmp_path, "common/units/equipment/modules/MD_test_modules.txt", PLANE_MODULES
+    )
+    _write(
+        tmp_path,
+        "common/units/equipment/upgrades/MD_test_upgrades.txt",
+        PLANE_UPGRADES,
+    )
+    content = _plane(
+        "\t\t\t\tengine_slot = engine_weak\n" "\t\t\t\tavionics_slot = avionics_heavy\n"
+    )
+    _write(tmp_path, "common/ai_equipment/TST_plane.txt", content)
+    validator = Validator(mod_path=str(tmp_path), use_colors=False, workers=1)
+    validator.run_validations()
+    issues = [
+        i for i in validator._issues if i.category.startswith("EQUIPMENT VARIANT")
+    ]
+    assert [(i.severity, i.category, i.file) for i in issues] == [
+        (
+            "error",
+            "EQUIPMENT VARIANT: thrust below weight",
+            "common/ai_equipment/TST_plane.txt",
+        )
+    ]
