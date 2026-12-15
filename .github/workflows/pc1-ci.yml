@@ -57,6 +57,16 @@ jobs:
             "Docs only, validation skipped: $($dateien -join ', ')"
           }
 
+      # New lines only against main, standard library only, so it also runs on docs-only PRs (CLAUDE.md growth counts).
+      - name: Regel-Waechter
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ env.CI_DIR }}
+        env:
+          PR_TEXT: ${{ github.event.pull_request.body }}
+        run: |
+          py -3.14 tools/regel_waechter.py --base HEAD^1
+          exit $LASTEXITCODE
+
       - name: Python environment
         if: env.NUR_DOKU != '1'
         run: |
