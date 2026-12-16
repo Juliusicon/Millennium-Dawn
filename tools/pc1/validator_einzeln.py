@@ -12,8 +12,8 @@ import tempfile
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "validation"))
-import run_all_validators as suite  # noqa: E402  (needs the path above)
-from shared_utils import Colors  # noqa: E402
+import run_all_validators as suite
+from shared_utils import Colors
 
 
 def main() -> int:
