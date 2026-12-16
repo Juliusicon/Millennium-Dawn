@@ -32,10 +32,8 @@ function ausGitignore(): string[] {
     });
 }
 const OHNE = ['!.git', '!.git/**', '!**/__pycache__/**', '!**/*.pyc', ...ausGitignore()];
-// MD_MAX_WORKERS is how pruefen.mjs splits the cores between the validators running at once; it does not change a result.
 const AUTO = { input: [{ auto: true as const }, ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
 
-// The same list run_all_validators.py runs, including its excluded scripts.
 const names = execFileSync('python', ['tools/pc1/validator_einzeln.py', '--liste'], { encoding: 'utf8' })
   .split(/\r?\n/)
   .filter(n => n.length > 0);

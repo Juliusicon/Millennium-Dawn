@@ -1,8 +1,3 @@
-# Fork-only, like pc1-ci.yml: keep out of upstream PRs.
-# Evidence on the draft PR (tools/belege.mjs) before the review judges it: output of the measurement or validator named
-# in the PR line "Leistung:", before (main) and after. No images: the game (HOI4) is never started for evidence.
-# Not a check: the full check is pc1-ci.yml after review and fix (ready_for_review). issue-bau waits for this run via
-# ci-warten.sh … Belege; merge-gruen.sh only looks at "pruefen".
 name: Belege
 
 on:
@@ -21,7 +16,6 @@ jobs:
     runs-on: [self-hosted, pc1]
     timeout-minutes: 60
     env:
-      # The CI clone (pc1-ci.yml) owns the objects; D:/Millennium-Dawn is the loaded game and stays untouched.
       HAUPT: D:/MD-CI
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -32,13 +26,11 @@ jobs:
             git clone -q --filter=blob:none --no-checkout https://github.com/${{ github.repository }}.git $env:HAUPT
             if ($LASTEXITCODE) { exit 1 }
           }
-          # Own worktree per runner; belege.mjs switches it between base and head.
           $wt = "D:/loop-wt/millennium-dawn-belege-$env:RUNNER_NAME"
           "WT=$wt" | Add-Content $env:GITHUB_ENV
           git -C $env:HAUPT fetch -q --no-tags --no-write-fetch-head origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/belege/pr-${{ github.event.pull_request.number }}" "+refs/heads/main:refs/belege/main"
           if ($LASTEXITCODE) { exit 1 }
           if (-not (Test-Path $wt)) { git -C $env:HAUPT worktree add -q --detach $wt refs/belege/main; if ($LASTEXITCODE) { exit 1 } }
-          # The script always comes from the PR head, even if the base does not know it yet.
           # Redirect through cmd: the PowerShell pipeline would re-encode non-ASCII text.
           cmd /c "git -C ""$env:HAUPT"" show ${{ github.event.pull_request.head.sha }}:tools/belege.mjs > ""$wt.belege.mjs"""
           if ($LASTEXITCODE) { exit 1 }

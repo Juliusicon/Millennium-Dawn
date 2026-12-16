@@ -3026,8 +3026,6 @@ update_canal_blockage_flags = {
 }
 
 # Purpose: Rebuilds guaranteeing_nations (guarantors) and nations_we_sent_volunteers_to (receivers) in one global pass.
-# Only guarantors and current senders scan all countries, not every pair. Volunteers can only be sent by the
-# diplomatic action, so on_send_volunteers already fills the array of every sender; this pass drops returned ones.
 diplomatic_action_cached_array_resync = {
 	every_country = { clear_array = guaranteeing_nations }
 	every_country = {

@@ -6,12 +6,10 @@
 // die Zeile im neuen Stand. Rein Hinzugefügtes und Umformatierung bleiben grün.
 //   node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>      (PR-Text über gh; --text <datei> statt --pr für Probeläufe)
 //   node tools/pc1/waechter.mjs --selbsttest
-// Nur Bordmittel von Node, kein Import aus dem Repo.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-// --- Umfang -----------------------------------------------------------------------------------------------------------
 
 const TESTS = [/^tools\/tests\/.+_test\.py$/, /^tools\/tests\/(.+\/)?conftest\.py$/];
 const PYPROJECT = /^pyproject\.toml$/;
@@ -28,7 +26,6 @@ export function umfang(nameStatus) {
     .map(([art, pfad]) => ({ art, pfad }));
 }
 
-// --- Diff lesen -------------------------------------------------------------------------------------------------------
 
 /**
  * `git diff -U0` → Map Pfad → { geloescht, hunks: [{ lo, hi, removed: [{ n, text }], added: [text], addedN: [Zeile neu] }] };
@@ -54,7 +51,7 @@ function diffZeile(st, zeile) {
 function dateiName(st, zeile) {
   const name = zeile.slice(4);
   if (name !== '/dev/null') {
-    const pfad = name.slice(2); // a/ oder b/
+    const pfad = name.slice(2);
     if (!st.dateien.has(pfad)) st.dateien.set(pfad, { geloescht: false, hunks: [] });
     st.datei = st.dateien.get(pfad);
   } else if (zeile.startsWith('+++') && st.datei) st.datei.geloescht = true;
@@ -70,7 +67,6 @@ function neuerHunk(st, zeile) {
   st.datei.hunks.push(st.hunk);
 }
 
-// --- Regeln -----------------------------------------------------------------------------------------------------------
 
 // Black ändert Leerraum, setzt ein Komma vor Klammer zu und Klammern um lange Prüfungen; das ist keine Änderung der Prüfung.
 const norm = s => s.replace(/\s+/g, '').replace(/,([)\]}])/g, '$1');
@@ -186,7 +182,7 @@ export function konfig(alt, neu) {
     a = JSON.parse(alt);
     n = JSON.parse(neu);
   } catch {
-    return []; // kein JSON mehr: ein anderer Schritt der CI wird rot
+    return [];
   }
   const zeilen = zeilenVon(neu);
   const zeileVon = marken => {
@@ -251,7 +247,6 @@ export function funde(pfad, datei, texte) {
   );
 }
 
-// --- PR-Text ----------------------------------------------------------------------------------------------------------
 
 const PR_ZEILE = /^Test geändert:\s*(\S+):(\d+)\s*[–—-]\s*(\S.*)$/;
 
@@ -266,7 +261,6 @@ export function prZeilen(text) {
 export const ungedeckt = (liste, zeilen) =>
   liste.filter(f => !zeilen.some(z => z.datei === f.datei && f.lo <= z.zeile && z.zeile <= f.hi));
 
-// --- Selbsttest -------------------------------------------------------------------------------------------------------
 
 /** Einzelner -U0-Hunk zwischen zwei Texten (gemeinsamer Anfang und Schluss weggelassen); leer, wenn gleich. */
 function aender(pfad, alt, neu) {
@@ -305,7 +299,6 @@ const FALL = py(
 );
 
 const TABELLE = [
-  // Prüfungen
   ['gelöschtes assert', FALL, FALL.replace('        assert c.x == 1\n', ''), ['4 Prüfung gelöscht']],
   ['geändertes assert', FALL, FALL.replace('c.x == 1', 'True'), ['4 Prüfung geändert']],
   ['gelöschtes pytest.raises', py('with pytest.raises(ValueError):', '    f()'), py('f()'), ['1 Prüfung gelöscht']],
@@ -318,7 +311,6 @@ const TABELLE = [
   ],
   ['hinzugefügtes assert', FALL, FALL.replace('\n\ndef test_b', '\n        assert c.y\n\ndef test_b'), []],
   ['Kommentar statt assert', py('# assert x'), py('# assert y'), []],
-  // Ausnahmen
   ['neues skip', py('def test_a():', '    pass'), py('@pytest.mark.skip', 'def test_a():', '    pass'), ['1 Fall ausgenommen (skip/xfail)']],
   ['neues skipif', py('x = 1'), py('x = 1', '@pytest.mark.skipif(WIN, reason="r")'), ['1 Fall ausgenommen (skip/xfail)']],
   ['neues xfail', py('x = 1'), py('x = 1', '@pytest.mark.xfail'), ['1 Fall ausgenommen (skip/xfail)']],
@@ -329,7 +321,6 @@ const TABELLE = [
   ['continue auf eigener Zeile', FALL, FALL.replace('        assert c.ok\n', '        if not c.live:\n            continue\n        assert c.ok\n'), ['2 Fall ausgenommen (continue/return)']],
   ['return außerhalb einer Schleife', FALL, FALL.replace('        assert c.x == 1\n', '        assert c.x == 1\n    if CI:\n        return\n'), []],
   ['return in anderer Funktion nach der Schleife', FALL, FALL.replace('def test_b():\n    return', 'def test_b():\n    if CI:\n        return'), []],
-  // parametrize
   [
     'Eintrag aus parametrize entfernt',
     py('@pytest.mark.parametrize("a", [', '    1,', '    2,', '    3,', '])', 'def test(a): ...'),
@@ -343,7 +334,6 @@ const TABELLE = [
     [],
   ],
   ['Liste außerhalb von parametrize', py('CASES = [', '    1,', '    2,', ']'), py('CASES = [', '    1,', ']'), []],
-  // Toleranzen und Zeitgrenzen
   [
     'approx-Toleranz höher',
     py('assert x == pytest.approx(1, rel=1e-6)'),
@@ -357,7 +347,6 @@ const TABELLE = [
   ['max_-Grenze höher', py('MAX_S = 1', 'max_seconds = 2'), py('MAX_S = 1', 'max_seconds = 20'), ['2 Toleranz/Zeitgrenze angehoben']],
   ['timeout niedriger', py('f(timeout=300)'), py('f(timeout=30)'), []],
   ['neue Zeitgrenze', py('x = 1'), py('x = 1', 'f(timeout=300)'), []],
-  // Datei
   ['Windows-Zeilenenden', FALL.replace(/\n/g, '\r\n'), FALL.replace('        assert c.x == 1\n', '').replace(/\n/g, '\r\n'), ['4 Prüfung gelöscht']],
   ['conftest.py', py('x = 1'), py('x = 1', 'collect_ignore = ["a.py"]'), ['1 Fall ausgenommen (skip/xfail)'], 'tools/tests/content/conftest.py'],
 ];
@@ -453,7 +442,6 @@ function selbsttest() {
   console.log(`Wächter Selbsttest: ${n} Diff-Fälle und die Verschiebungs-, Konfig-, Datei- und PR-Zeilen-Fälle grün`);
 }
 
-// --- Lauf -------------------------------------------------------------------------------------------------------------
 
 const git = args => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 512 << 20 });
 

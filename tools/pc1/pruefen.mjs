@@ -28,7 +28,6 @@ const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--gi
 }).trim();
 const cache = process.env['VITE_CACHE_PATH'] ?? path.join(common, 'vp-cache');
 
-// The validators need Python 3.14: the venv of this checkout (CI: D:/MD-CI/.venv), else the one of the main folder.
 const python = [path.join(root, '.venv'), 'D:/Millennium-Dawn/.venv']
   .map(v => path.join(v, 'Scripts'))
   .find(d => existsSync(path.join(d, 'python.exe')));
@@ -37,8 +36,6 @@ if (python === undefined) {
   process.exit(1);
 }
 
-// At most 3 validators at once with 2 workers each: 6 logical cores, inside the 8 the CI hands out (affinity 0xFF).
-// split_cpu_budget gives a single validator all cores otherwise.
 const PARALLEL = 3;
 const run = randomBytes(8).toString('hex');
 const env = {
@@ -71,7 +68,6 @@ function misses() {
   );
 }
 
-// Only a run that really checks waits for a place of the lock (else minutes of waiting for a replay).
 const lock = process.env['PRUEF_SPERRE'];
 if (lock) {
   const missing = misses();

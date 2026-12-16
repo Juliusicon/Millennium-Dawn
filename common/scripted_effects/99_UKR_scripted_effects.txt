@@ -20882,7 +20882,6 @@ UKR_storage_mi26_clear_offer = {
 	UKR_storage_refresh = yes
 }
 
-# Runs daily: an expired offer changes no stockpile, so the decision count stays for click and weekly
 UKR_heavy_helicopter_retirement_clear_expired_offers = {
 	if = {
 		limit = {

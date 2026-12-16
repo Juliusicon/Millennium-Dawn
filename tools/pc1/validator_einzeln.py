@@ -12,8 +12,8 @@ import tempfile
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "validation"))
-import run_all_validators as suite  # noqa: E402  (needs the path above)
-from shared_utils import Colors  # noqa: E402
+import run_all_validators as suite
+from shared_utils import Colors
 
 
 def main() -> int:
@@ -39,7 +39,6 @@ def main() -> int:
     if args.no_color:
         for color in ("RED", "GREEN", "YELLOW", "CYAN", "ENDC"):
             setattr(Colors, color, "")
-    # The same flags main() hands to every validator.
     flags = [f for f, on in (("--strict", args.strict), ("--no-color", args.no_color)) if on]
     run_args = SimpleNamespace(
         strict=args.strict,
@@ -49,7 +48,7 @@ def main() -> int:
         persist_results=None,
     )
     with tempfile.TemporaryDirectory(prefix="md_validator_") as output_dir:
-        return suite._run_suite(  # noqa: SLF001  (the one place that holds the exit rules)
+        return suite._run_suite(
             run_args, flags, output_dir, chosen, os.path.abspath(args.path)
         )
 
