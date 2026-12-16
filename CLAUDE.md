@@ -38,7 +38,7 @@ Ziel: dasselbe Spiel billiger rechnen. `AGENTS.md` ist Upstream-Text und bleibt 
 Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
 in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein neuer Validator braucht:
 Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py` (die CI liest die Liste über
-`tools/pc1/validator_einzeln.py --liste`). Im PR nennen, welche zutrafen.
+`python -m tools.pc1.validator_einzeln --liste`). Im PR nennen, welche zutrafen.
 
 ## Prüfen
 

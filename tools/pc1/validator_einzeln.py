@@ -1,8 +1,7 @@
-#!/usr/bin/env python
 """Run one validator exactly as run_all_validators.py would, for the result store (vite.config.ts).
 
-validator_einzeln.py --liste                      one validator name per line
-validator_einzeln.py <name> --path . --strict --no-color
+python -m tools.pc1.validator_einzeln --liste                      one validator name per line
+python -m tools.pc1.validator_einzeln <name> --path . --strict --no-color
 """
 
 import argparse
@@ -11,9 +10,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "validation"))
-import run_all_validators as suite
-from shared_utils import Colors
+from tools.validation import run_all_validators as suite
 
 
 def main() -> int:
@@ -41,7 +38,7 @@ def main() -> int:
 
     if args.no_color:
         for color in ("RED", "GREEN", "YELLOW", "CYAN", "ENDC"):
-            setattr(Colors, color, "")
+            setattr(suite.Colors, color, "")
     # The same flags main() hands to every validator.
     flags = [
         f for f, on in (("--strict", args.strict), ("--no-color", args.no_color)) if on

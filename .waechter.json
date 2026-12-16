@@ -11,6 +11,11 @@
   ],
   "verboten": [
     {
+      "muster": "\\bsys\\.path\\b",
+      "in": ["tools/pc1/", "vite.config.ts"],
+      "meldung": "tools/pc1 importiert Module des Repos als Paket (from tools.validation import …) und startet mit python -m tools.pc1.<name> aus der Wurzel; nie sys.path ändern."
+    },
+    {
       "muster": "^\\s*(from|import)\\s+(tools\\.)?(analysis|tests)\\b|^\\s*from\\s+\\.\\.?(analysis|tests)\\b",
       "in": ["tools/validation/"],
       "meldung": "tools/validation importiert nie tools/analysis oder tools/tests (Architekturgrenze des Forks). Gemeinsamen Code nach tools/ heben (z. B. shared_utils.py) oder die Abhängigkeit umdrehen."

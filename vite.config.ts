@@ -36,14 +36,14 @@ const OHNE = ['!.git', '!.git/**', '!**/__pycache__/**', '!**/*.pyc', ...ausGiti
 const AUTO = { input: [{ auto: true as const }, ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
 
 // The same list run_all_validators.py runs, including its excluded scripts.
-const names = execFileSync('python', ['tools/pc1/validator_einzeln.py', '--liste'], { encoding: 'utf8' })
+const names = execFileSync('python', ['-m', 'tools.pc1.validator_einzeln', '--liste'], { encoding: 'utf8' })
   .split(/\r?\n/)
   .filter(n => n.length > 0);
 
 const tasks: Record<string, Task> = {};
 for (const name of names)
   tasks[`val-${name}`] = {
-    command: `python tools/pc1/validator_einzeln.py ${name} --path . --strict --no-color`,
+    command: `python -m tools.pc1.validator_einzeln ${name} --path . --strict --no-color`,
     cache: AUTO,
   };
 tasks['lauf'] = { command: `node -e "" ${process.env['PRUEFEN_LAUF'] ?? 'manuell'}`, cache: false };
