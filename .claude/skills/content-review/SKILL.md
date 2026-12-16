@@ -14,14 +14,15 @@ review every file the branch changes against `main`.
 Read `docs/src/content/resources/content-review-guide.md`,
 `docs/src/content/resources/new-general-guidelines.md`, and
 `.claude/docs/content-guidelines.md`. The first two are the full checklist. The third is
-a summary.
+a summary. For a focus tree also read `.claude/docs/focus-tree-standard.md`.
 
 ## 2. Apply the checklist
 
 Check each file against the categories in `content-guidelines.md`. Skip categories that
 do not apply to the file type.
 
-For a focus tree, run the Variety check as a comparison against Iran
+For a focus tree, run the Variety check against `.claude/docs/focus-tree-standard.md`
+(rule ids and numbers), and compare against Ukraine (`05_ukraine.txt`), Iran
 (`05_iran.txt`) or Spain (`05_spain.txt`), not in isolation.
 
 Sweep the whole file for these three. Sampling undercounts them:
