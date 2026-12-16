@@ -12,6 +12,9 @@
 - Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache
   `D:/MD-CI/.validation_cache/`. Ziel am PR: Trefferquote ≥ 80 %; die meisten Validatoren lesen alle Skriptordner und
   verfehlen es darum.
+- Python-Werkzeuge (Schritt am PR, nur bei geänderten `tools/**/*.py`): ruff, black, pylint und mypy über
+  `pre-commit run <hook> --files <geänderte Dateien>` (Versionen aus `.pre-commit-config.yaml`), danach pytest über die
+  Testdateien, deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
 - Belege-Stufe (`belege.yml`, `tools/belege.mjs`) am Entwurfs-PR: führt den Befehl der Zeile `Leistung:` vorher (main,
   einmal je Stand unter `D:/loop-wt/vorher/Millennium-Dawn/<sha>/`) und nachher aus und legt beides als PR-Kommentar
   „Belege …“ ab. Kein Mutationstest.
@@ -28,6 +31,7 @@
 ## Rote Aufgabe nachstellen
 
 Den roten Validator aus dem CI-Log einzeln: `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`.
+Roter Schritt „Python-Werkzeuge“: den Format-Befehl aus `CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
 
 ## Fallen der Prüf-Werkzeuge
 

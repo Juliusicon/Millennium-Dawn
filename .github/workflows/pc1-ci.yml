@@ -86,6 +86,25 @@ jobs:
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
           & "$env:CI_DIR/.venv/Scripts/python.exe" -m pip install -q --group "$env:CI_DIR/pyproject.toml:runtime" --group "$env:CI_DIR/pyproject.toml:test"
 
+      - name: Python-Werkzeuge
+        if: github.event_name == 'pull_request' && env.NUR_DOKU != '1'
+        working-directory: ${{ env.CI_DIR }}
+        run: |
+          $py = @(git diff --name-only --diff-filter=d --no-renames HEAD^1 HEAD -- 'tools/*.py')
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not $py) { 'Keine Python-Werkzeuge geändert.'; exit 0 }
+          $env:PATH = "$env:CI_DIR/.venv/Scripts;$env:PATH"
+          foreach ($hook in 'ruff', 'black-tools', 'pylint-tools', 'mypy-tools') {
+            pre-commit run $hook --files @py
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          $modul = { [IO.Path]::GetFileNameWithoutExtension($args[0]) -replace '_test$', '' }
+          $namen = @($py | ForEach-Object { & $modul $_ })
+          $tests = @(git ls-files 'tools/tests/*_test.py' | Where-Object { (& $modul $_) -in $namen })
+          if (-not $tests) { 'Keine Testdatei zu den geänderten Werkzeugen.'; exit 0 }
+          python -m pytest @tests
+          exit $LASTEXITCODE
+
       # vite-plus (the result store) comes from package.json. The marker lies outside the checkout: a new file in it
       # would be a changed input to the store.
       - name: Dependencies
