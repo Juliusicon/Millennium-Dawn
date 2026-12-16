@@ -1884,7 +1884,7 @@ capital = 56
 			mid_2_custom_slot = module_helipads_2
 			mid_3_custom_slot = module_helipads_2
 			rear_1_custom_slot = module_ram_2
-			rear_2_custom_slot = module_naval_vls_cells_64
+			rear_2_custom_slot = module_naval_vls_cells_32
 			fixed_ship_missile_ammo_slot = module_naval_ammo_air_defense_2
 		}
 		icon = "GFX_FRA_NAV_CV2"
