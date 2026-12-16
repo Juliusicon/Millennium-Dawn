@@ -21,17 +21,19 @@
 - Test-Wächter (Schritt „Wächter“ am PR): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest
   `--selbsttest`. Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten
   in `validation_config.json`; je Fund die PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>`, danach `gh run rerun`.
-- Regel-Wächter (`tools/regel_waechter.py`, Schritt „Regel-Waechter“, lokal `py -3.14 tools/regel_waechter.py --base
-  origin/main`): nur neue Zeilen gegen main. Rot bei Sleep, Polling oder Retry in Tests, Lint-/Typ-Unterdrückung ohne
-  Grund in derselben Zeile, Kommentarblock über 4 Zeilen, `git stash` in Skripten, Import über die Grenzen
-  `tools/validation` ↛ `tools/analysis` und `tools/validation` ↛ `tools/tests`, `CLAUDE.md`/`AGENTS.md` wächst ohne
-  PR-Zeile `Regeltext wächst: <Grund>`. Tabellentest: `tools/tests/regel_waechter_test.py`.
+- Regel-Wächter (Schritt „Regel-Wächter“ am PR, auch bei Doku-PRs): gemeinsamer `python -X utf8
+  D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text <PR-Text>`, Werte in `.waechter.json`; prüft nur neue
+  Zeilen. Upstream-Bestand (Spieldaten, `resources/`, `docs/src/`, `.claude/`) steht unter „fremd“; Paradox-Skript
+  (`.txt`, `.yml`) zählt der Wächter als Text ohne Kommentarprüfung. Projekteigenes Verbot: `tools/validation` importiert
+  nie `tools/analysis` oder `tools/tests`. Geschützt (nur mit PR-Zeile „Prüfung geändert: <Grund>“): CI-Dateien,
+  `tools/pc1/`, `validation_config.json`, `pyproject.toml`, `.pre-commit-config.yaml`.
 - MD-eigene Workflows (`test-suite.yml` u. a.) bleiben unverändert und laufen im Fork nicht.
 
 ## Rote Aufgabe nachstellen
 
 Den roten Validator aus dem CI-Log einzeln: `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`.
-Roter Schritt „Python-Werkzeuge“: den Format-Befehl aus `CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
+Roter Regel-Wächter: `python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis origin/main --pr-text <datei>`
+in der Arbeitskopie. Roter Schritt „Python-Werkzeuge“: den Format-Befehl aus `CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
 
 ## Fallen der Prüf-Werkzeuge
 
