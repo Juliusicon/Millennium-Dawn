@@ -4,7 +4,7 @@ name: PC1 CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
 
@@ -12,11 +12,60 @@ permissions:
   contents: read
 
 jobs:
+  waechter:
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.body != null)
+    concurrency:
+      group: pc1-waechter-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: [self-hosted, pc1]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out
+        run: |
+          if (-not (Test-Path .git)) {
+            git init -q
+            git remote add origin https://github.com/${{ github.repository }}.git
+            git sparse-checkout set --cone tools/pc1
+          }
+          git fetch -q --depth=2 --filter=blob:none origin ${{ github.ref }}
+          if ($LASTEXITCODE) { exit 1 }
+          git checkout -q --force FETCH_HEAD
+          if ($LASTEXITCODE) { exit 1 }
+          git log -1 --oneline
+
+      # A PR that weakens a pytest file or adds an exemption to validation_config.json needs the PR line
+      # "Test geändert: <Datei:Zeile> – <Grund>" per finding.
+      - name: Wächter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/pc1/waechter.mjs --selbsttest
+          if ($LASTEXITCODE) { exit 1 }
+          node tools/pc1/waechter.mjs --basis HEAD^1 --pr ${{ github.event.pull_request.number }}
+
+      - name: Regel-Wächter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+          gh pr view ${{ github.event.pull_request.number }} -R ${{ github.repository }} --json body --jq .body | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/pr.txt"
+          python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text "$env:RUNNER_TEMP/pr.txt"
+          exit $LASTEXITCODE
+
   # Named pruefen like every other repo: D:/Tools/actions-runner/merge-gruen.sh merges only on a green check of that name.
   pruefen:
     # Drafts get only the Belege run (belege.yml); issue-bau marks the PR ready after review and fix, and
     # ready_for_review starts the one full check before the merge.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: waechter
+    if: >-
+      !cancelled() && needs.waechter.result != 'failure' &&
+      (github.event_name != 'pull_request' || (!github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.body != null)))
     # Group on the job, not the workflow: a skipped draft event would otherwise cancel the ready_for_review run.
     concurrency:
       group: pc1-ci-${{ github.ref }}
@@ -42,18 +91,6 @@ jobs:
           git -C $env:CI_DIR clean -q -fdx -e .venv -e .validation_cache -e node_modules
           git -C $env:CI_DIR log -1 --oneline
 
-      # Test guard: a PR that weakens a pytest file or adds an exemption to validation_config.json needs the PR line
-      # "Test geändert: <Datei:Zeile> – <Grund>" per finding. After adding the line, `gh run rerun` (editing the body does not trigger the run).
-      - name: Wächter
-        if: github.event_name == 'pull_request'
-        working-directory: ${{ env.CI_DIR }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node tools/pc1/waechter.mjs --selbsttest
-          if ($LASTEXITCODE) { exit 1 }
-          node tools/pc1/waechter.mjs --basis HEAD^1 --pr ${{ github.event.pull_request.number }}
-
       # A PR of docs only (Markdown, docs/, issue templates, LICENSE) has no behaviour; validating it would only keep PC1 busy.
       - name: Umfang
         if: github.event_name == 'pull_request'
@@ -68,17 +105,6 @@ jobs:
             'NUR_DOKU=1' >> $env:GITHUB_ENV
             "Docs only, validation skipped: $($dateien -join ', ')"
           }
-
-      - name: Regel-Wächter
-        if: github.event_name == 'pull_request'
-        working-directory: ${{ env.CI_DIR }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
-          gh pr view ${{ github.event.pull_request.number }} -R ${{ github.repository }} --json body --jq .body | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/pr.txt"
-          python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text "$env:RUNNER_TEMP/pr.txt"
-          exit $LASTEXITCODE
 
       - name: Python environment
         if: env.NUR_DOKU != '1'

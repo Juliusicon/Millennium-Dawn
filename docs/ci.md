@@ -18,10 +18,13 @@
 - Belege-Stufe (`belege.yml`, `tools/belege.mjs`) am Entwurfs-PR: führt den Befehl der Zeile `Leistung:` vorher (main,
   einmal je Stand unter `D:/loop-wt/vorher/Millennium-Dawn/<sha>/`) und nachher aus und legt beides als PR-Kommentar
   „Belege …“ ab. Kein Mutationstest.
-- Test-Wächter (Schritt „Wächter“ am PR): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest
+- Job `waechter` am PR vor `pruefen`, auch bei `edited` (geänderter PR-Text): eigener flacher Klon je Runner im
+  Runner-Arbeitsordner (Tiefe 2, Blobs bei Bedarf, nur `tools/pc1` ausgecheckt). Ist er rot, läuft `pruefen` nicht; ein
+  berichtigter PR-Text startet beide neu, die Validatoren kommen dann aus dem Ergebnis-Speicher.
+- Test-Wächter (Schritt „Wächter“ im Job `waechter`): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest
   `--selbsttest`. Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten
-  in `validation_config.json`; je Fund die PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>`, danach `gh run rerun`.
-- Regel-Wächter (Schritt „Regel-Wächter“ am PR, auch bei Doku-PRs): gemeinsamer `python -X utf8
+  in `validation_config.json`; je Fund die PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>`.
+- Regel-Wächter (Schritt „Regel-Wächter“ im Job `waechter`, auch bei Doku-PRs): gemeinsamer `python -X utf8
   D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text <PR-Text>`, Werte in `.waechter.json`; prüft nur neue
   Zeilen. Upstream-Bestand (Spieldaten, `resources/`, `docs/src/`, `.claude/`) steht unter „fremd“; Paradox-Skript
   (`.txt`, `.yml`) zählt der Wächter als Text ohne Kommentarprüfung. Projekteigenes Verbot: `tools/validation` importiert
