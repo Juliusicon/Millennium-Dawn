@@ -18,13 +18,15 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
 - **Upstream**: `MillenniumDawn/Millennium-Dawn` (CC-BY-SA-4.0), Remote `upstream`, Push gesperrt (`pushurl DISABLED`).
 - **Playset Novum-Fork**: aktives Launcher-Playset; lädt diesen Klon über `mod/md_fork.mod` im HOI4-Benutzerordner.
 - **Validator**: Prüfskript `tools/validation/validate_<name>.py`; alle zusammen `run_all_validators.py`.
-- **Validator-Cache**: `.validation_cache/`, überspringt Dateien nach mtime/Größe oder Inhalt; Ergebnis-Speicher der CI.
+- **Validator-Cache**: `.validation_cache/`, überspringt Dateien nach mtime/Größe oder Inhalt; innerer Cache eines Validators.
+- **Ergebnis-Speicher**: vite-plus (`vp run`) mit einer Aufgabe je Validator in `vite.config.ts`; spielt ein grünes Ergebnis ab, wenn keine gelesene Datei sich änderte. Liegt in `<.git>/vp-cache`.
 - **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tick_audit.py`).
 
 ## Drei Arten, dir zu schaden
 
 1. **Upstream berühren.** Keine PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` ohne Wort der Nutzerin.
-   `pc1-ci.yml`, `belege.yml` und `tools/belege.mjs` nie in einen Upstream-Zweig.
+   `pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/` und die Zeilen `vite-plus` und
+   `overrides` in `package.json` nie in einen Upstream-Zweig.
 2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel; dort nicht arbeiten, nur über
    Worktree unter `D:/loop-wt/` und PR.
 3. **GitHub-Runner auslösen.** MD-eigene Workflows laufen im Fork nicht (Actions nur `local_only`); nicht einschalten.
@@ -62,8 +64,12 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
 - Runner `pc1-millennium-dawn` (Label `pc1`), Ordner `D:/Tools/actions-runner/millennium-dawn`; Plätze über
   `D:/Tools/actions-runner/pruefe-allein.ps1`, Prüfgrenze 60 min, 4 von 6 Kernen.
 - Läuft am PR ab `ready_for_review` und auf main, nie am Entwurf. Arbeitskopie `D:/MD-CI` (venv Python 3.14).
-- Befehl: `run_all_validators.py --path D:/MD-CI --strict --no-color --format text`. Reine Doku-PRs überspringen ihn.
-  Ergebnis-Speicher: Validator-Cache `D:/MD-CI/.validation_cache/`, bleibt zwischen Läufen.
+- Befehl: `node tools/pc1/pruefen.mjs --stichprobe 1` (je Validator eine vp-Aufgabe `val-<name>`, höchstens 3 zugleich,
+  je 2 Worker). Das Log endet mit `pruefen: <N> Aufgaben, <T> aus dem Speicher, <N-T> geprüft, Trefferquote <T/N> %`.
+  Reine Doku-PRs überspringen ihn. Gleiche Befunde und Exitcode wie `run_all_validators.py --strict` (ruft `_run_suite`).
+- Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache
+  `D:/MD-CI/.validation_cache/`; beide bleiben zwischen Läufen. Ziel am PR: Trefferquote >= 80 %; gemessen am Ein-Datei-PR
+  (`common/decisions/France.txt`): 38 %, weil die meisten Validatoren alle Skriptordner lesen.
 - Test-Wächter (Schritt „Wächter“ am PR): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest `--selbsttest`.
   Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten in `validation_config.json`;
   PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>` je Fund, danach `gh run rerun`.

@@ -60,25 +60,15 @@ Quality checklist for new content. Full guides:
 - Currency and alliance transitions never feel like a downgrade.
 - Test: if a player could pick the same option every campaign with no trade-off, it is
   not yet a real choice. `cfa_franc_2` against `the_eco` is a pair done well.
+- A poor or historically wrong path stays open to the player. Only the AI is steered
+  away from it (`bad-choices-allowed` in the Focus Tree Standard).
 
 ## Variety
 
-A tree can be balanced and still formulaic. Compare a new tree against Iran
-(`05_iran.txt`) or Spain (`05_spain.txt`).
-
-- A variable or dynamic-modifier bump is fine as seasoning on a real reward. Flag a
-  focus whose whole reward is a log, a tooltip, and `add_to_variable`. More than about
-  20% bump-only focuses is too thin.
-- No `completion_reward` or `ai_will_do` block repeats verbatim more than about 3 times.
-- Every `mutually_exclusive` fork differs in reward kind, not just magnitude.
-- At least 4 reward categories across the tree: dynamic modifier, timed idea with
-  `swap_ideas`, treasury, building or resource, interest-group opinion, event with a
-  choice, bespoke mechanic, decision-category unlock, army or tech unlock.
-- At least one bespoke mechanic or idea family the tree alone owns.
-- Capstone focuses deliver a new reward kind, not a bigger number.
-- Political forks differ mechanically, not only in which popularity ticks up.
-  `generic`-named political focus ids are a red flag.
-- About one event tie-in per 8 focuses for narrative trees.
+A tree can be balanced and still formulaic. The numbers and checks for reward mix,
+forks, own mechanics, AI paths and performance are in
+[Focus Tree Standard](focus-tree-standard.md). Compare a new tree against Ukraine
+(`05_ukraine.txt`) as well as Iran (`05_iran.txt`) or Spain (`05_spain.txt`).
 
 ## Miscellaneous
 

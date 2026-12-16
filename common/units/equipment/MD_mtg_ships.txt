@@ -4656,7 +4656,15 @@ equipments = {
 		module_count_limit = { category = module_light_guns_category count < 3 }
 		module_count_limit = { category = module_drone_radar_category count < 2 }
 		module_count_limit = { category = module_radar_jammer_category count < 3 }
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 		module_count_limit = { category = module_fuel_tanks_category count < 3 }
 
 		default_modules = {
@@ -4707,7 +4715,15 @@ equipments = {
 		visual_level = 1
 		priority = 5
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 		resources = {
 			steel = 5
 		}
@@ -4721,7 +4737,15 @@ equipments = {
 		visual_level = 2
 		priority = 6
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 		default_modules = {
 			fixed_ship_engine_slot = empty
 			fixed_ship_fire_control_system_slot = empty
@@ -4770,7 +4794,15 @@ equipments = {
 		visual_level = 3
 		priority = 7
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -4821,7 +4853,15 @@ equipments = {
 		visual_level = 4
 		priority = 10
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -4872,7 +4912,15 @@ equipments = {
 		visual_level = 4
 		priority = 11
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -4923,7 +4971,15 @@ equipments = {
 		visual_level = 4
 		priority = 12
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 1 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5165,10 +5221,18 @@ equipments = {
 		module_count_limit = { category = module_esm_category count < 2 }
 		module_count_limit = { category = module_point_defense_system_category count < 6 }
 		module_count_limit = { category = module_naval_adl_category count < 6 }
-		module_count_limit = { category = module_light_guns_category count < 5 }
 		module_count_limit = { category = module_drone_radar_category count < 2 }
 		module_count_limit = { category = module_radar_jammer_category count < 3 }
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 		module_count_limit = { category = module_fuel_tanks_category count < 3 }
 
 		default_modules = {
@@ -5223,7 +5287,16 @@ equipments = {
 		priority = 5
 		visual_level = 1
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 		default_modules = {
 			fixed_ship_engine_slot = empty
 			fixed_ship_fire_control_system_slot = empty
@@ -5254,7 +5327,16 @@ equipments = {
 		priority = 6
 		visual_level = 2
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5306,7 +5388,16 @@ equipments = {
 		priority = 8
 		visual_level = 3
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5358,7 +5449,16 @@ equipments = {
 		priority = 10
 		visual_level = 4
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5410,7 +5510,16 @@ equipments = {
 		priority = 12
 		visual_level = 5
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5462,7 +5571,16 @@ equipments = {
 		priority = 12
 		visual_level = 5
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty
@@ -5516,7 +5634,16 @@ equipments = {
 		priority = 12
 		visual_level = 5
 		module_slots = inherit
-		module_count_limit = { module = module_naval_vls_cells_64 count < 3 }
+		module_count_limit = { module = module_naval_vls_cells_128 count < 1 }
+		module_count_limit = { category = module_vls_large_category count < 2 }
+		module_count_limit = { category = module_vls_small_category count < 2 }
+		module_count_limit = { category = module_turret_missile_category count < 4 }
+		module_count_limit = { category = module_light_guns_category count < 3 }
+		module_count_limit = { category = module_torpedoes_category count < 2 }
+		module_count_limit = { category = module_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_nuclear_torpedoes_category count < 2 }
+		module_count_limit = { category = module_anti_ship_drone_torpedoes_category count < 2 }
 
 		default_modules = {
 			fixed_ship_engine_slot = empty

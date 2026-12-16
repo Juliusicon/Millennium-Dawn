@@ -76,6 +76,7 @@ All files below live in `.claude/docs/`.
 | `event-reference.md`             | Event types, TT*IF*\* tooltips, `random_events` dispatch     |
 | `faction-rules.md`               | Faction rule types and scopes; handling a lost leader        |
 | `focus-tree-reference.md`        | Focus structure, property order, bankruptcy-guard examples   |
+| `focus-tree-standard.md`         | Focus tree bar: rule ids, numbers, why Ukraine is the model  |
 | `formable-reference.md`          | Formable paths, AI ratchet, sentinel, cross-guards, traps    |
 | `hoi4-data-structures.md`        | Variables, arrays, loops, collections, formatted loc         |
 | `idea-reference.md`              | Idea structure: pictures, tiered naming, `name =` gotchas    |

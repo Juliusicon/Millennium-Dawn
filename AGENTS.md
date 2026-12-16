@@ -96,7 +96,7 @@ Read the relevant references before editing, not the entire catalog. Bare filena
 are under `.claude/docs/`.
 
 - All scripting: `hoi4-data-structures.md` and `scripting-edge-cases.md`.
-- Focuses: `focus-tree-reference.md` and `search-filters.md`.
+- Focuses: `focus-tree-standard.md`, `focus-tree-reference.md` and `search-filters.md`.
 - Events: `event-reference.md`. Decisions: `decision-reference.md`.
 - Ideas: `idea-reference.md`. MIOs: `mio-reference.md`.
 - AI strategies, templates, equipment: `ai-strategy-reference.md` and
