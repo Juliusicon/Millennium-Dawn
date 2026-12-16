@@ -80,12 +80,12 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
 
 ## Wo Code liegt
 
-- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/` – Spieldaten (HOI4-Skript), Upstream
-- `tools/` – Python: `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
-- `tools/pc1/`, `tools/belege.mjs`, `vite.config.ts` – CI des Forks (`docs/ci.md`)
-- `.claude/docs/` – Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`)
-- `docs/` – Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
-- `D:/MD-upstream` – Worktree alter Upstream-Zweige `perf/*`
+- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten (HOI4-Skript), Upstream
+- `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
+- `tools/pc1/`, `tools/belege.mjs`, `vite.config.ts`: CI des Forks (`docs/ci.md`)
+- `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`)
+- `docs/`: Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
+- `D:/MD-upstream`: Worktree alter Upstream-Zweige `perf/*`
 
 ## Projekt-Fallen
 
