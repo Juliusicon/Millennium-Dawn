@@ -3,7 +3,9 @@
 import validate_air_wings as V
 
 
-def _wing(kind="small_plane_airframe_2", amount=20, owner="SOV", variant="Su-27", xp=0.4):
+def _wing(
+    kind="small_plane_airframe_2", amount=20, owner="SOV", variant="Su-27", xp=0.4
+):
     lines = [
         f'\t\t{kind} = {{ owner = "{owner}" amount = {amount} version_name = "{variant}" }}',
         f'\t\tname = "wing {amount}"',
@@ -42,7 +44,10 @@ def test_two_equal_wings_become_one():
 
 def test_different_experience_variant_owner_province_type_stay_apart():
     text = _text(
-        ("1", [_wing(xp=0.4), _wing(xp=0.5), _wing(variant="Su-30"), _wing(owner="UKR")]),
+        (
+            "1",
+            [_wing(xp=0.4), _wing(xp=0.5), _wing(variant="Su-30"), _wing(owner="UKR")],
+        ),
         ("2", [_wing()]),
         ("3", [_wing(kind="small_plane_cas_airframe_2"), _wing()]),
     )
@@ -56,7 +61,9 @@ def test_carrier_wings_are_never_merged():
 
 
 def test_cap_of_100():
-    wings, _ = _merge(_text(("1", [_wing(amount=70), _wing(amount=80), _wing(amount=70)])))
+    wings, _ = _merge(
+        _text(("1", [_wing(amount=70), _wing(amount=80), _wing(amount=70)]))
+    )
     assert _amounts(wings) == [100, 100, 20]
 
 
@@ -78,7 +85,9 @@ def test_oversize_wing_is_an_error_but_not_merged(tmp_path):
     units = tmp_path / "history" / "units"
     units.mkdir(parents=True)
     path = units / "AAA_2000_bba.txt"
-    path.write_text(_text(("1", [_wing(amount=121), _wing(amount=5)])), encoding="utf-8")
+    path.write_text(
+        _text(("1", [_wing(amount=121), _wing(amount=5)])), encoding="utf-8"
+    )
     before = path.read_bytes()
     v = V.Validator(str(tmp_path), fix=True, fix_tags="AAA")
     v.run_validations()

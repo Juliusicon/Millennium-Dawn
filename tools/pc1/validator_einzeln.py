@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Run one validator exactly as run_all_validators.py would, for the result store (vite.config.ts).
 
-    validator_einzeln.py --liste                      one validator name per line
-    validator_einzeln.py <name> --path . --strict --no-color
+validator_einzeln.py --liste                      one validator name per line
+validator_einzeln.py <name> --path . --strict --no-color
 """
 
 import argparse
@@ -33,13 +33,18 @@ def main() -> int:
         return 0
     chosen = [v for v in validators if v[0] == args.name]
     if not chosen:
-        print(f"unknown validator {args.name!r}; --liste prints the names", file=sys.stderr)
+        print(
+            f"unknown validator {args.name!r}; --liste prints the names",
+            file=sys.stderr,
+        )
         return 2
 
     if args.no_color:
         for color in ("RED", "GREEN", "YELLOW", "CYAN", "ENDC"):
             setattr(Colors, color, "")
-    flags = [f for f, on in (("--strict", args.strict), ("--no-color", args.no_color)) if on]
+    flags = [
+        f for f, on in (("--strict", args.strict), ("--no-color", args.no_color)) if on
+    ]
     run_args = SimpleNamespace(
         strict=args.strict,
         no_color=args.no_color,

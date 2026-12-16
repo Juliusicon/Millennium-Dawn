@@ -144,9 +144,11 @@ def merge_lines(lines: List[str], wings: List[Wing]) -> List[str]:
                 drop.add(wing.line)
                 drop.update(wing.followers)
     return [
-        AMOUNT_RE.sub(lambda m: f"{m.group(1)}{amounts[i]}", line, count=1)
-        if i in amounts
-        else line
+        (
+            AMOUNT_RE.sub(lambda m: f"{m.group(1)}{amounts[i]}", line, count=1)
+            if i in amounts
+            else line
+        )
         for i, line in enumerate(lines)
         if i not in drop
     ]
@@ -193,7 +195,9 @@ class Validator(BaseValidator):
     def _report_totals(self, files: Dict[str, Tuple[List[str], List[Wing]]]):
         all_wings = [w for _, wings in files.values() for w in wings]
         carriers = sum(w.carrier for w in all_wings)
-        groups = [g for _, wings in files.values() for g in merge_groups(wings).values()]
+        groups = [
+            g for _, wings in files.values() for g in merge_groups(wings).values()
+        ]
         open_groups = [g for g in groups if mergeable(g)]
         merged_wings = carriers + sum(
             wings_after_merge(g) if mergeable(g) else len(g) for g in groups
