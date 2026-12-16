@@ -2,15 +2,15 @@
 
 @AGENTS.md
 
-Eigener Fork der Hearts-of-Iron-IV-Mod Millennium Dawn (MD), Windows-PC, für Performance-Arbeit. Ziel: dasselbe Spiel
-billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Katalog: `.claude/skills/README.md`.
+Eigener Fork der Hearts-of-Iron-IV-Mod Millennium Dawn (MD) für Performance-Arbeit auf dem Windows-PC der Nutzerin.
+Ziel: dasselbe Spiel billiger rechnen. `AGENTS.md` ist Upstream-Text und bleibt unverändert; Abweichungen stehen hier.
 
-**Unverhandelbar**
+## Unverhandelbar
 
 - Kein Spielverlust: keine Länder entfernen, KI nicht schwächen, keine Systeme abschalten; gleiche Ergebnisse billiger
   rechnen (`docs/entscheidungen.md` 0001).
 - Spürbare Spielwirkung nur, wenn die Nutzerin sie gewählt hat (0001).
-- Alle Arbeit und PRs nur im Fork, nie bei Upstream.
+- Alle Arbeit und PRs nur im Fork, weil Upstream ein fremdes Projekt ist.
 
 ## Glossar
 
@@ -19,103 +19,82 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
 - **Playset Novum-Fork**: aktives Launcher-Playset; lädt diesen Klon über `mod/md_fork.mod` im HOI4-Benutzerordner.
 - **Validator**: Prüfskript `tools/validation/validate_<name>.py`; alle zusammen `run_all_validators.py`.
 - **Validator-Cache**: `.validation_cache/`, überspringt Dateien nach mtime/Größe oder Inhalt; innerer Cache eines Validators.
-- **Ergebnis-Speicher**: vite-plus (`vp run`) mit einer Aufgabe je Validator in `vite.config.ts`; spielt ein grünes Ergebnis ab, wenn keine gelesene Datei sich änderte. Liegt in `<.git>/vp-cache`.
+- **Ergebnis-Speicher**: vite-plus (`vp run`), eine Aufgabe je Validator in `vite.config.ts`; spielt ein grünes Ergebnis
+  ab, wenn keine gelesene Datei sich änderte.
 - **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tick_audit.py`).
 
 ## Drei Arten, dir zu schaden
 
-1. **Upstream berühren.** Keine PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` ohne Wort der Nutzerin.
-   `pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/` und die Zeilen `vite-plus` und
-   `overrides` in `package.json` nie in einen Upstream-Zweig.
-2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel; dort nicht arbeiten, nur über
-   Worktree unter `D:/loop-wt/` und PR.
-3. **GitHub-Runner auslösen.** MD-eigene Workflows laufen im Fork nicht (Actions nur `local_only`); nicht einschalten.
-   Bringt ein Upstream-Abgleich neue Workflows, sofort abschalten.
+1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort der Nutzerin.
+   Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/`, die
+   Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
+2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
+   `D:/loop-wt/` und PR.
+3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
+   ein Upstream-Abgleich neue Workflows, sofort abschalten; geprüft wird über `pc1-ci.yml`.
+
+## Jede Stelle treffen
+
+Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
+in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein neuer Validator braucht:
+Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py` (die CI liest die Liste über
+`tools/pc1/validator_einzeln.py --liste`). Im PR nennen, welche zutrafen.
 
 ## Prüfen
 
-**Beim Bauen** prüfst du nur schnell; die volle Prüfung macht die CI.
-
 - Abhängigkeiten: venv des Hauptordners `D:/Millennium-Dawn/.venv` (Python 3.14, pre-commit, pytest, dazu `python3.exe`
-  als Kopie von `python.exe`, weil die Hooks `python3` rufen); `python` ist 3.12, Validatoren brauchen `py -3.14`.
-  Im Worktree einmal `npm install --no-package-lock --no-audit --no-fund` (Prettier-Hook lädt `prettier-plugin-astro`
-  aus der Wurzel; Lock-Datei ist `bun.lock`).
-- Typcheck: entfällt für Spielskript; bei `tools/`-Änderung macht ihn der Commit-Hook (mypy, ruff, pylint).
+  als Kopie von `python.exe`, weil `.pre-commit-config.yaml` `python3` ruft); `python` ist 3.12, Validatoren brauchen
+  `py -3.14`. Im Worktree einmal `npm install --no-package-lock --no-audit --no-fund` (Prettier lädt
+  `prettier-plugin-astro` aus der Wurzel; Lock-Datei ist `bun.lock`).
+- Typcheck: Spielskript hat keinen; für `tools/` laufen ruff, pylint und mypy im Format-Befehl.
 - Eigener Validator: `py -3.14 tools/validation/validate_<name>.py --path . --strict` (ohne `--strict` Exit 0 trotz
   Fehlern).
-- Eigene Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`.
-- Formatieren und Commit-Hook (`.pre-commit-config.yaml`), Git Bash, Dateien vorgemerkt:
-  `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`.
+- Eine Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`.
+- Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
+  `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
+  die Fixer sonst Hunderte Altdateien umschreiben. Keine Git- oder Claude-Hooks im Projekt.
 - Starten zum Ansehen: entfällt; das Spiel (HOI4) startet nur die Nutzerin.
+- Alles Weitere prüft die CI (`pc1-ci.yml`, Check `pruefen`). Ist sie rot: `docs/ci.md`.
 
-**Nutzer-Abnahme** (Erleben wird so belegt)
+## Abweichend von AGENTS.md
 
-- Keine Bilder; Beleg ist die Ausgabe eines Mess- oder Prüfbefehls. Workflow `belege.yml` (`tools/belege.mjs`) liest am
-  Entwurfs-PR die Zeile `Leistung: <befehl>` und legt die Ausgabe vorher (main, einmal je Stand unter
-  `D:/loop-wt/vorher/Millennium-Dawn/<sha>/`) und nachher als PR-Kommentar „Belege …“ ab.
-- Erlaubte Befehle: `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
-  `py -3.14 tools/analysis/event_load.py --tag <TAG>`, `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`.
-- Eine Zeile `Bild-Zustände:` beantwortet die Belege-Stufe mit „keine Bilder“.
-- Spielwirkung im Spiel messen (Messläufe, Profiler): Projekt HOI4-MD-Performance (`D:/HOI4-MD-Performance/CLAUDE.md`),
-  nur auf Wort der Nutzerin.
-
-**CI** (`.github/workflows/pc1-ci.yml`, Check `pruefen`, eine volle Prüfung vor dem Merge)
-
-- Runner `pc1-millennium-dawn` (Label `pc1`), Ordner `D:/Tools/actions-runner/millennium-dawn`; Plätze über
-  `D:/Tools/actions-runner/pruefe-allein.ps1`, Prüfgrenze 60 min, 4 von 6 Kernen.
-- Läuft am PR ab `ready_for_review` und auf main, nie am Entwurf. Arbeitskopie `D:/MD-CI` (venv Python 3.14).
-- Befehl: `node tools/pc1/pruefen.mjs --stichprobe 1` (je Validator eine vp-Aufgabe `val-<name>`, höchstens 3 zugleich,
-  je 2 Worker). Das Log endet mit `pruefen: <N> Aufgaben, <T> aus dem Speicher, <N-T> geprüft, Trefferquote <T/N> %`.
-  Reine Doku-PRs überspringen ihn. Gleiche Befunde und Exitcode wie `run_all_validators.py --strict` (ruft `_run_suite`).
-- Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache
-  `D:/MD-CI/.validation_cache/`; beide bleiben zwischen Läufen. Ziel am PR: Trefferquote >= 80 %; gemessen am Ein-Datei-PR
-  (`common/decisions/France.txt`): 38 %, weil die meisten Validatoren alle Skriptordner lesen.
-- Test-Wächter (Schritt „Wächter“ am PR): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest `--selbsttest`.
-  Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten in `validation_config.json`;
-  PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>` je Fund, danach `gh run rerun`.
-- Belege-Stufe (`belege.yml`) am Entwurfs-PR; kein Mutationstest vorhanden.
-- Regel-Wächter (`tools/regel_waechter.py`, Schritt „Regel-Waechter“ in `pc1-ci.yml`, lokal
-  `py -3.14 tools/regel_waechter.py --base origin/main`): prüft nur neue Zeilen gegen main. Rot bei Sleep, Polling oder
-  Retry in Tests, Lint-/Typ-Unterdrückung ohne Grund in derselben Zeile, Kommentarblock über 4 Zeilen, `git stash` in
-  Skripten, Import über die Grenze unten, `CLAUDE.md`/`AGENTS.md` wächst ohne PR-Zeile `Regeltext wächst: <Grund>`.
-  Tabellentest: `tools/tests/regel_waechter_test.py`.
-- Architekturgrenzen (vom Wächter geprüft): `tools/validation` importiert nie `tools/analysis`; `tools/validation`
-  importiert nie `tools/tests`.
-- MD-eigene Workflows (`test-suite.yml` u. a.) bleiben unverändert und laufen im Fork nicht; `AGENTS.md` „GitHub CI“
-  heißt hier `pc1-ci.yml`.
-- Rote Aufgabe nachstellen: den roten Validator aus dem CI-Log einzeln mit `--strict`.
-- Bauen: Workflow `issue-bau` mit haupt `D:/Millennium-Dawn`, repo `Juliusicon/Millennium-Dawn`, projekt
-  `millennium-dawn`, `schlank: true`. Planen: Workflow `issue-plan`.
-
-**Projekt-Fallen**
-
-- `tools/tests/assets/md_art_convert_test.py` scheitert unter Windows schon beim Sammeln (`convert` ist dort kein
-  ImageMagick); `pytest` über alle Tests darum nur gezielt je Datei.
-- `tools/analysis/tick_audit.py` überzählt Global-Flag-Wächter.
-- `.gitattributes`: `eol=lf`, Karten-CSV `crlf`; `.txt` UTF-8 ohne BOM, englische Lokalisation mit BOM.
+- „GitHub CI“ heißt hier `pc1-ci.yml` auf PC1; Inhalte prüft sie am PR.
+- Hooks sind nicht installiert: „staged-file hooks“ und „CI and hooks differ“ gelten nicht; `pre-commit install`
+  nicht ausführen, formatiert wird mit dem Format-Befehl oben.
+- Statt `python -m pytest` über alles die eigene Testdatei; `tools/tests/assets/md_art_convert_test.py` scheitert unter
+  Windows schon beim Sammeln.
 
 ## Pull Requests
 
-- Spielwirkung ausdrücklich nennen (was sich für Spielende ändert, wer es gewählt hat).
-- Sagen, ob im Spiel gemessen; ohne Messung „nicht im Spiel gemessen“.
-- Leistungsziel: PR-Zeile `Leistung: <erlaubter Befehl>`.
-- Spieldateien: `Changelog.txt`-Zeilen laut `AGENTS.md`.
-- Schwächt der PR einen Test oder trägt er eine neue Ausnahme in `validation_config.json` ein: je Fund die Zeile
-  `Test geändert: <Datei:Zeile> – <Grund>`.
+- Spielwirkung ausdrücklich nennen (was sich für Spielende ändert, wer es gewählt hat) und sagen, ob im Spiel gemessen;
+  ohne Messung „nicht im Spiel gemessen“.
+- Ohne Bildschirm: keine Bilder; Beleg ist die Ausgabe eines Messbefehls. PR-Zeile `Leistung: <befehl>` mit
+  `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
+  `py -3.14 tools/analysis/event_load.py --tag <TAG>` oder
+  `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`; `belege.yml` legt vorher/nachher als
+  PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
+- Spielwirkung im Spiel messen (Messläufe, Profiler): Projekt `D:/HOI4-MD-Performance`, nur auf Wort der Nutzerin.
 - Produktentscheidung: neuer Abschnitt in `docs/entscheidungen.md`.
+- Bauen: Workflow `issue-bau` (haupt `D:/Millennium-Dawn`, repo `Juliusicon/Millennium-Dawn`, projekt
+  `millennium-dawn`, `schlank: true`). Planen: `issue-plan`.
 
 ## Wo Code liegt
 
-- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/` – Spieldaten (HOI4-Skript)
+- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/` – Spieldaten (HOI4-Skript), Upstream
 - `tools/` – Python: `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
-- `.claude/docs/` – Referenzen für HOI4-Skript (Liste in `AGENTS.md`)
+- `tools/pc1/`, `tools/belege.mjs`, `vite.config.ts` – CI des Forks (`docs/ci.md`)
+- `.claude/docs/` – Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`)
 - `docs/` – Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
-- `.github/workflows/pc1-ci.yml`, `belege.yml`, `tools/belege.mjs` – nur im Fork
-- `D:/MD-CI` – Arbeitskopie der CI; `D:/MD-upstream` – Worktree alter Upstream-Zweige `perf/*`
+- `D:/MD-upstream` – Worktree alter Upstream-Zweige `perf/*`
+
+## Projekt-Fallen
+
+- `tools/analysis/tick_audit.py` überzählt Global-Flag-Wächter.
+- `.gitattributes`: `eol=lf`, Karten-CSV `crlf`; `.txt` UTF-8 ohne BOM, englische Lokalisation mit BOM.
 
 ## Geschmack
 
-- Kein Stilleitfaden mit Referenzbildern (§0); Code-Stil: `docs/src/content/resources/code-stylization-guide.md`,
-  Python: `tools/README.md`.
+- Kein Stilleitfaden mit Referenzbildern (§0): der Fork ändert keine Optik. Code-Stil:
+  `docs/src/content/resources/code-stylization-guide.md`, Python: `tools/README.md`.
 - Upstream-Stil übernehmen: Tabs, Klammer auf derselben Zeile, kleine Namen nach `TAG_`; neue Inhalte als Skript in den
   vorhandenen Dateien, keine Parameter für scripted effects.
