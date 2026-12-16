@@ -74,6 +74,13 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
   Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten in `validation_config.json`;
   PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>` je Fund, danach `gh run rerun`.
 - Belege-Stufe (`belege.yml`) am Entwurfs-PR; kein Mutationstest vorhanden.
+- Regel-Wächter (`tools/regel_waechter.py`, Schritt „Regel-Waechter“ in `pc1-ci.yml`, lokal
+  `py -3.14 tools/regel_waechter.py --base origin/main`): prüft nur neue Zeilen gegen main. Rot bei Sleep, Polling oder
+  Retry in Tests, Lint-/Typ-Unterdrückung ohne Grund in derselben Zeile, Kommentarblock über 4 Zeilen, `git stash` in
+  Skripten, Import über die Grenze unten, `CLAUDE.md`/`AGENTS.md` wächst ohne PR-Zeile `Regeltext wächst: <Grund>`.
+  Tabellentest: `tools/tests/regel_waechter_test.py`.
+- Architekturgrenzen (vom Wächter geprüft): `tools/validation` importiert nie `tools/analysis`; `tools/validation`
+  importiert nie `tools/tests`.
 - MD-eigene Workflows (`test-suite.yml` u. a.) bleiben unverändert und laufen im Fork nicht; `AGENTS.md` „GitHub CI“
   heißt hier `pc1-ci.yml`.
 - Rote Aufgabe nachstellen: den roten Validator aus dem CI-Log einzeln mit `--strict`.
