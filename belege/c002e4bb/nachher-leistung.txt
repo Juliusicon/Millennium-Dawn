@@ -1,0 +1,25 @@
+Exit 0
+Bedarf 1 Kerne (Verlauf, kurz, Nachrang), erhalten 1; frei 2 von 10 Kernen (gebucht 0, wirksam 0,0, gemessen 7,7), 0 Läufe, RAM frei 13,2 GB, Worker 1, Browser 1 nach 27 s; Start: py -3.14 tools/validation/validate_air_wings.py --path . --strict --no-color
+
+################################################################################
+MILLENNIUM DAWN AIR WINGS
+################################################################################
+Mod path: D:\loop-wt\millennium-dawn-belege-pc1-millennium-dawn\
+Worker processes: 6
+  131 files | 2006 wings | 30967 aircraft | 152 carrier wings
+  361 mergeable groups | 2006 -> 1502 wings after merging all
+  USA_2000_bba.txt: 353 -> 264 wings
+  SOV_2000_bba.txt: 117 -> 117 wings
+  CHI_2000_bba.txt: 105 -> 80 wings
+  RAJ_2000_bba.txt: 80 -> 47 wings
+  UKR_2000_bba.txt: 70 -> 43 wings
+  FRA_2000_bba.txt: 49 -> 31 wings
+  LBA_2000_bba.txt: 45 -> 25 wings
+  ENG_2000_bba.txt: 42 -> 25 wings
+  BRA_2000_bba.txt: 39 -> 26 wings
+  PER_2000_bba.txt: 36 -> 26 wings
+  land_air_wing_size: 50 x1, 48 x1, 24 x5, 12 x9, 6 x2
+
+################################################################################
+✓ VALIDATION COMPLETE - NO ISSUES FOUND
+################################################################################
