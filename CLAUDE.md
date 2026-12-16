@@ -70,6 +70,9 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
 - Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache
   `D:/MD-CI/.validation_cache/`; beide bleiben zwischen Läufen. Ziel am PR: Trefferquote >= 80 %; gemessen am Ein-Datei-PR
   (`common/decisions/France.txt`): 38 %, weil die meisten Validatoren alle Skriptordner lesen.
+- Test-Wächter (Schritt „Wächter“ am PR): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest `--selbsttest`.
+  Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten in `validation_config.json`;
+  PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>` je Fund, danach `gh run rerun`.
 - Belege-Stufe (`belege.yml`) am Entwurfs-PR; kein Mutationstest vorhanden.
 - MD-eigene Workflows (`test-suite.yml` u. a.) bleiben unverändert und laufen im Fork nicht; `AGENTS.md` „GitHub CI“
   heißt hier `pc1-ci.yml`.
@@ -90,6 +93,8 @@ billiger rechnen. Regeln aus `AGENTS.md` gelten; hier nur Fork-Eigenes. Skill-Ka
 - Sagen, ob im Spiel gemessen; ohne Messung „nicht im Spiel gemessen“.
 - Leistungsziel: PR-Zeile `Leistung: <erlaubter Befehl>`.
 - Spieldateien: `Changelog.txt`-Zeilen laut `AGENTS.md`.
+- Schwächt der PR einen Test oder trägt er eine neue Ausnahme in `validation_config.json` ein: je Fund die Zeile
+  `Test geändert: <Datei:Zeile> – <Grund>`.
 - Produktentscheidung: neuer Abschnitt in `docs/entscheidungen.md`.
 
 ## Wo Code liegt

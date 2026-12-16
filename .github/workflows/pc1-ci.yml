@@ -42,6 +42,18 @@ jobs:
           git -C $env:CI_DIR clean -q -fdx -e .venv -e .validation_cache -e node_modules
           git -C $env:CI_DIR log -1 --oneline
 
+      # Test guard: a PR that weakens a pytest file or adds an exemption to validation_config.json needs the PR line
+      # "Test geändert: <Datei:Zeile> – <Grund>" per finding. After adding the line, `gh run rerun` (editing the body does not trigger the run).
+      - name: Wächter
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ env.CI_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/pc1/waechter.mjs --selbsttest
+          if ($LASTEXITCODE) { exit 1 }
+          node tools/pc1/waechter.mjs --basis HEAD^1 --pr ${{ github.event.pull_request.number }}
+
       # A PR of docs only (Markdown, docs/, issue templates, LICENSE) has no behaviour; validating it would only keep PC1 busy.
       - name: Umfang
         if: github.event_name == 'pull_request'
