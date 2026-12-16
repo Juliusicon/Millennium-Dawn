@@ -516,7 +516,7 @@ usa_pre_f35_a10_cas = {
 				avionics_type_slot = avionics_manned_2
 				wingform_type_slot = wing_straight
 				special_slot_type_1 = spec_countermeasures_2
-				special_slot_type_2 = spec_protection_1
+				special_slot_type_2 = spec_protection_2
 				special_slot_type_3 = spec_redundant_2
 				special_slot_type_4 = spec_tgp_1
 			}
@@ -1767,7 +1767,7 @@ usa_post_f35_b2 = {
 				engine_type_slot = engine_jet_quad_3
 				avionics_type_slot = avionics_manned_3
 				wingform_type_slot = wing_flyingwing
-				special_slot_type_1 = spec_countermeasures_3
+				special_slot_type_1 = spec_countermeasures_2
 				special_slot_type_2 = spec_stealthshape_3
 				special_slot_type_3 = spec_stealthmats_3
 				special_slot_type_4 = empty
@@ -1806,11 +1806,11 @@ usa_post_f35_b2 = {
 				fixed_auxiliary_weapon_slot_2 = weap_int_ag_strat_2
 				fixed_auxiliary_weapon_slot_3 = weap_int_ag_strat_2
 				engine_type_slot = engine_jet_quad_3
-				avionics_type_slot = avionics_manned_3
+				avionics_type_slot = avionics_manned_2
 				wingform_type_slot = wing_flyingwing
-				special_slot_type_1 = spec_countermeasures_3
-				special_slot_type_2 = spec_stealthshape_3
-				special_slot_type_3 = spec_stealthmats_3
+				special_slot_type_1 = spec_countermeasures_2
+				special_slot_type_2 = spec_stealthshape_4
+				special_slot_type_3 = spec_stealthmats_1
 				special_slot_type_4 = empty
 				special_slot_type_5 = {
 					any_of = {
@@ -2322,7 +2322,7 @@ usa_post_f35_light_cas = {
 						spec_tgp_1
 					}
 				}
-				special_slot_type_5 = spec_thrust_vector_2
+				special_slot_type_5 = empty
 			}
 			upgrades = {
 				plane_bba_engine_upgrade = 4
