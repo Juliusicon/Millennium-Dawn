@@ -61,12 +61,13 @@ jobs:
       - name: Regel-Wächter
         if: github.event_name == 'pull_request'
         working-directory: ${{ env.CI_DIR }}
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr view ${{ github.event.pull_request.number }} -R ${{ github.repository }} --json body --jq .body > "$RUNNER_TEMP/pr.txt"
-          python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text "$RUNNER_TEMP/pr.txt"
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+          gh pr view ${{ github.event.pull_request.number }} -R ${{ github.repository }} --json body --jq .body | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/pr.txt"
+          python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text "$env:RUNNER_TEMP/pr.txt"
+          exit $LASTEXITCODE
 
       - name: Python environment
         if: env.NUR_DOKU != '1'
