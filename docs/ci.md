@@ -6,7 +6,7 @@
   `D:/Tools/actions-runner/pruefe-allein.ps1`, Prüfgrenze 60 min, 4 von 6 Kernen.
 - Arbeitskopie `D:/MD-CI` (venv Python 3.14, bleibt zwischen Läufen).
 - Befehl: `node tools/pc1/pruefen.mjs --stichprobe 1` (je Validator eine vp-Aufgabe `val-<name>`, höchstens 3 zugleich,
-  je 2 Worker). Gleiche Befunde und Exitcode wie `run_all_validators.py --strict`. Das Log endet mit
+  Aufgaben × Worker ≤ gebuchte Kerne `PRUEF_WORKER`, ohne Sperre 3 × 2). Gleiche Befunde und Exitcode wie `run_all_validators.py --strict`. Das Log endet mit
   `pruefen: <N> Aufgaben, <T> aus dem Speicher, <N-T> geprüft, Trefferquote <T/N> %`. Reine Doku-PRs (Markdown, `docs/`,
   Issue-Vorlagen, LICENSE) überspringen ihn.
 - Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache

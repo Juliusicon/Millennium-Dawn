@@ -37,15 +37,16 @@ if (python === undefined) {
   process.exit(1);
 }
 
-// At most 3 validators at once with 2 workers each: 6 logical cores, inside the 8 the CI hands out (affinity 0xFF).
+// Behind the lock the cores it grants (PRUEF_WORKER), else 6: at most 3 validators at once, the rest as workers each.
 // split_cpu_budget gives a single validator all cores otherwise.
-const PARALLEL = 3;
+const budget = Number(process.env['PRUEF_WORKER'] ?? 0) || 6;
+const PARALLEL = Math.min(3, budget);
 const run = randomBytes(8).toString('hex');
 const env = {
   ...process.env,
   VITE_CACHE_PATH: cache,
   PRUEFEN_LAUF: run,
-  MD_MAX_WORKERS: '2',
+  MD_MAX_WORKERS: String(Math.max(1, Math.floor(budget / PARALLEL))),
   PATH: `${python}${path.delimiter}${process.env['PATH'] ?? ''}`,
   PYTHONUTF8: '1',
 };

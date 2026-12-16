@@ -146,9 +146,9 @@ jobs:
             Set-Content $merker $hash
           }
 
-      # Full checks on PC1 are capped by pruefe-allein.ps1 (3 per repo, 3 across all repos). pruefen.mjs asks for a place
-      # only if a validator misses the result store (<.git>/vp-cache) and ends with the hit rate; one hit is re-run as a
-      # sample. Child processes inherit the affinity: 8 logical CPUs = 4 of the 6 cores.
+      # Full checks on PC1 book cores through pruefe-allein.ps1. pruefen.mjs asks for cores only if a validator misses
+      # the result store (<.git>/vp-cache), runs at most PRUEF_WORKER processes and ends with the hit rate; one hit is
+      # re-run as a sample. Child processes inherit the affinity: 8 logical CPUs = 4 of the 6 cores.
       - name: MD validators
         if: env.NUR_DOKU != '1'
         working-directory: ${{ env.CI_DIR }}
