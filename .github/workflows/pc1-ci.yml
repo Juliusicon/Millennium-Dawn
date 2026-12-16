@@ -48,15 +48,6 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           node tools/pc1/waechter.mjs --basis HEAD^1 --pr ${{ github.event.pull_request.number }}
 
-      - name: Regel-Wächter
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
-          gh pr view ${{ github.event.pull_request.number }} -R ${{ github.repository }} --json body --jq .body | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/pr.txt"
-          python -X utf8 D:/Bauablauf/werkzeuge/waechter.py --basis HEAD^1 --pr-text "$env:RUNNER_TEMP/pr.txt"
-          exit $LASTEXITCODE
-
   # Named pruefen like every other repo: D:/Tools/actions-runner/merge-gruen.sh merges only on a green check of that name.
   pruefen:
     # Drafts get only the Belege run (belege.yml); issue-bau marks the PR ready after review and fix, and

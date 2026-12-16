@@ -26,8 +26,8 @@ Ziel: dasselbe Spiel billiger rechnen. `AGENTS.md` ist Upstream-Text und bleibt 
 ## Drei Arten, dir zu schaden
 
 1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort der Nutzerin.
-   Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/`, `.waechter.json`,
-   `docs/ci.md`, die Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
+   Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`,
+   die Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
 2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
    `D:/loop-wt/` und PR.
 3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
