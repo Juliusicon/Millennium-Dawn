@@ -1653,7 +1653,7 @@ helicopter_operator = {
 				fixed_ship_auxillary_slot = module_esm_2
 				fixed_ship_battery_slot = module_light_flight_deck_3
 				front_1_custom_slot = module_helipads_3
-				mid_1_custom_slot = module_naval_vls_cells_64
+				mid_1_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_3
 				fixed_ship_missile_ammo_slot = module_naval_ammo_air_defense_4
 			}
@@ -1681,7 +1681,7 @@ helicopter_operator = {
 				fixed_ship_auxillary_slot = module_esm_3
 				fixed_ship_battery_slot = module_light_flight_deck_3
 				front_1_custom_slot = module_helipads_3
-				mid_1_custom_slot = module_naval_vls_cells_64
+				mid_1_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_3
 				fixed_ship_missile_ammo_slot = module_naval_ammo_air_defense_5
 			}
@@ -1884,7 +1884,7 @@ lhd_heli_operator = {
 				fixed_ship_auxillary_slot = module_esm_2
 				fixed_ship_battery_slot = module_light_flight_deck_1
 				front_1_custom_slot = module_helipads_3
-				mid_1_custom_slot = module_naval_vls_cells_64
+				mid_1_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_3
 				fixed_ship_missile_ammo_slot = module_naval_ammo_air_defense_4
 			}
@@ -1912,7 +1912,7 @@ lhd_heli_operator = {
 				fixed_ship_auxillary_slot = module_esm_3
 				fixed_ship_battery_slot = module_light_flight_deck_1
 				front_1_custom_slot = module_helipads_3
-				mid_1_custom_slot = module_naval_vls_cells_64
+				mid_1_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_3
 				fixed_ship_missile_ammo_slot = module_naval_ammo_air_defense_5
 			}

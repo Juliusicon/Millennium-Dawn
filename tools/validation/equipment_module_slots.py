@@ -42,7 +42,7 @@ import logging
 import os
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -53,6 +53,10 @@ from shared_utils import find_matching_brace, strip_comments, strip_inline_comme
 # so the ship/land-air split needs no per-hull annotation.
 _SHIP_HULL_MARKERS = ("screen_ship", "capital_ship", "= submarine", "= carrier")
 
+_STAT_RE = {
+    stat: re.compile(r"\b" + stat + r"\s*=\s*(-?\d+(?:\.\d+)?)")
+    for stat in ("weight", "thrust")
+}
 _NAME_BLOCK_RE = re.compile(r"([A-Za-z_][\w.]*)\s*=\s*\{")
 _ASSIGN_RE = re.compile(r"([A-Za-z_]\w*)\s*[=<>]\s*")
 _CATEGORY_TOKEN_RE = re.compile(r"[A-Za-z_]\w*")
@@ -251,6 +255,7 @@ class _Hull:
     type_override: Optional[str] = None
     allowed_types: Optional[Set[str]] = None
     is_archetype: bool = False
+    weight: Optional[float] = None
 
 
 def parse_hulls(text: str) -> Dict[str, _Hull]:
@@ -296,6 +301,7 @@ def parse_hulls(text: str) -> Dict[str, _Hull]:
             ):
                 continue
             override = re.search(r"\btype_override\s*=\s*(\w+)", body)
+            weight = _STAT_RE["weight"].search(body)
             hulls[hull] = _Hull(
                 slots=slots,
                 archetype=arch,
@@ -308,6 +314,7 @@ def parse_hulls(text: str) -> Dict[str, _Hull]:
                 allowed_types=_named_type_tokens(text, hlo, hhi, "allowed_types")
                 or None,
                 is_archetype=is_archetype,
+                weight=float(weight.group(1)) if weight else None,
             )
     return hulls
 
@@ -471,6 +478,41 @@ def _module_slot_unlocks(text: str, lo: int, hi: int) -> Dict[str, Set[str]]:
 
 
 @dataclass
+class _ModuleStats:
+    """What a plane module adds to weight and thrust. ``mission_min``/``max``
+    bound the extra weight of its ``mission_type_stats`` blocks (0 when it has
+    none); a field is None until the module or its ``parent`` declares it."""
+
+    weight: Optional[float] = None
+    thrust: Optional[float] = None
+    mission_min: Optional[float] = None
+    mission_max: Optional[float] = None
+
+
+def _parse_module_stats(text: str, lo: int, hi: int) -> _ModuleStats:
+    stats = _ModuleStats()
+    missions: List[float] = []
+    saw_missions = False
+    for key, blo, bhi, _ in _iter_blocks(text, lo, hi):
+        if key == "add_stats" and stats.weight is None and stats.thrust is None:
+            body = _depth0_text(text, blo, bhi)
+            for stat in ("weight", "thrust"):
+                found = _STAT_RE[stat].search(body)
+                if found:
+                    setattr(stats, stat, float(found.group(1)))
+        elif key == "mission_type_stats":
+            saw_missions = True
+            for inner, ilo, ihi, _ in _iter_blocks(text, blo, bhi):
+                if inner == "add_stats":
+                    found = _STAT_RE["weight"].search(_depth0_text(text, ilo, ihi))
+                    missions.append(float(found.group(1)) if found else 0.0)
+    if saw_missions:
+        stats.mission_min = min(missions, default=0.0)
+        stats.mission_max = max(missions, default=0.0)
+    return stats
+
+
+@dataclass
 class _ModuleIndex:
     category: Dict[str, str]
     unlocks: Dict[str, Dict[str, Set[str]]]
@@ -479,6 +521,8 @@ class _ModuleIndex:
     parent: Dict[str, str]
     added_types: Dict[str, Set[str]]
     exact_category_forbids: Dict[str, Dict[str, Set[str]]]
+    stats: Dict[str, _ModuleStats] = field(default_factory=dict)
+    forbid_categories: Dict[str, Set[str]] = field(default_factory=dict)
 
 
 def parse_equipment_modules(text: str) -> _ModuleIndex:
@@ -494,6 +538,8 @@ def parse_equipment_modules(text: str) -> _ModuleIndex:
     parent: Dict[str, str] = {}
     added_types: Dict[str, Set[str]] = {}
     exact_category: Dict[str, Dict[str, Set[str]]] = {}
+    stats: Dict[str, _ModuleStats] = {}
+    forbid_categories: Dict[str, Set[str]] = {}
     n = len(text)
     containers = [
         (blo, bhi)
@@ -525,6 +571,10 @@ def parse_equipment_modules(text: str) -> _ModuleIndex:
             added = _named_type_tokens(text, mlo, mhi, "add_equipment_type")
             if added:
                 added_types[mod] = added
+            stats[mod] = _parse_module_stats(text, mlo, mhi)
+            banned = _named_type_tokens(text, mlo, mhi, "forbid_module_categories")
+            if banned:
+                forbid_categories[mod] = banned
             for key, blo, bhi, _ in _iter_blocks(text, mlo, mhi):
                 if key == "forbid_equipment_type_exact_match_for_category":
                     for category, hull_type in re.findall(
@@ -534,7 +584,15 @@ def parse_equipment_modules(text: str) -> _ModuleIndex:
                             category, set()
                         ).add(hull_type)
     return _ModuleIndex(
-        mods, unlocks, forbid_types, forbid_exact, parent, added_types, exact_category
+        mods,
+        unlocks,
+        forbid_types,
+        forbid_exact,
+        parent,
+        added_types,
+        exact_category,
+        stats,
+        forbid_categories,
     )
 
 
@@ -561,6 +619,32 @@ def _inherit_module_forbids(
     return {name: types for name, types in resolved.items() if types}
 
 
+def _inherit_module_stats(
+    declared: Dict[str, _ModuleStats], parents: Dict[str, str]
+) -> Dict[str, _ModuleStats]:
+    """Fill each stat a module leaves out from its ``parent`` chain."""
+
+    def resolve(name: str, seen: frozenset) -> _ModuleStats:
+        own = declared.get(name, _ModuleStats())
+        parent = parents.get(name)
+        if parent is None or parent in seen or parent not in declared:
+            return own
+        up = resolve(parent, seen | {name})
+        return _ModuleStats(
+            *(
+                mine if mine is not None else theirs
+                for mine, theirs in (
+                    (own.weight, up.weight),
+                    (own.thrust, up.thrust),
+                    (own.mission_min, up.mission_min),
+                    (own.mission_max, up.mission_max),
+                )
+            )
+        )
+
+    return {name: resolve(name, frozenset()) for name in declared}
+
+
 @dataclass
 class EquipmentIndex:
     """Everything a variant check needs about the equipment tree."""
@@ -585,6 +669,10 @@ class EquipmentIndex:
     hull_allowed_types: Dict[str, Set[str]]
     module_added_types: Dict[str, Set[str]]
     module_exact_category_forbids: Dict[str, Dict[str, Set[str]]]
+    hull_weight: Dict[str, float] = field(default_factory=dict)
+    module_stats: Dict[str, _ModuleStats] = field(default_factory=dict)
+    module_forbid_categories: Dict[str, Set[str]] = field(default_factory=dict)
+    upgrade_thrust: Dict[str, float] = field(default_factory=dict)
 
 
 # ---- variant module assignments -------------------------------------------
@@ -677,6 +765,9 @@ KIND_LABELS = {
     "unknown_name_group": "unknown name_group",
     "name_group_country": "name_group for another country",
     "unknown_model": "unknown model",
+    "thrust_below_weight": "thrust below weight",
+    "thrust_below_weight_worst_case": "thrust below weight in the worst case",
+    "forbidden_module_category": "module category forbidden by another module",
 }
 
 # Their engine effect comes from tooling or designer behavior, not an engine
@@ -686,6 +777,7 @@ ADVISORY_KINDS = {
     "ship_upgrade",
     "role_icon_out_of_range",
     "name_group_country",
+    "thrust_below_weight_worst_case",
 }
 
 
@@ -813,6 +905,128 @@ def _flag_count_limits(
 
 
 _Assignments = List[Tuple[str, List[str], int]]
+
+
+class _Choice(NamedTuple):
+    """One slot's possible modules, as the extremes the check compares."""
+
+    light: float
+    heavy: float
+    thrust_low: float
+    thrust_high: float
+
+
+def _slot_choice(refs: List[str], index: EquipmentIndex) -> Optional[_Choice]:
+    """Weight and thrust extremes over every module *refs* may resolve to, or
+    None when a reference has no known stats (the slot cannot be judged)."""
+    options: List[_ModuleStats] = []
+    for ref in refs:
+        if ref == "empty":
+            options.append(_ModuleStats(0.0, 0.0, 0.0, 0.0))
+        elif ref in index.module_stats:
+            options.append(index.module_stats[ref])
+        else:
+            members = [
+                index.module_stats[mod]
+                for mod, cat in index.module_category.items()
+                if cat == ref and mod in index.module_stats
+            ]
+            if not members:
+                return None
+            options.extend(members)
+    if not options:
+        return None
+    return _Choice(
+        min((o.weight or 0) + (o.mission_min or 0) for o in options),
+        max((o.weight or 0) + (o.mission_max or 0) for o in options),
+        min(o.thrust or 0 for o in options),
+        max(o.thrust or 0 for o in options),
+    )
+
+
+def _upgrade_thrust_range(
+    text: str, vlo: int, vhi: int, index: EquipmentIndex
+) -> Tuple[float, float]:
+    """(least, most) thrust the variant's own ``upgrades`` can add. Levels the
+    text cannot prove count from 0 up to the upgrade's ``max_level``."""
+    low = high = 0.0
+    for key, ulo, uhi, _ in _iter_blocks(text, vlo, vhi):
+        if key != "upgrades":
+            continue
+        for upgrade, levels, _ in _upgrade_entries(text, ulo, uhi):
+            per_level = index.upgrade_thrust.get(upgrade)
+            if not per_level:
+                continue
+            levels = levels or [0, index.upgrade_max.get(upgrade, 0)]
+            low += min(levels) * per_level
+            high += max(levels) * per_level
+    return low, high
+
+
+def _thrust_weight_findings(
+    text: str,
+    vlo: int,
+    vhi: int,
+    index: EquipmentIndex,
+    hull: str,
+    assignments: _Assignments,
+    line: int,
+) -> Iterable[Finding]:
+    """A plane its engines cannot lift: even the lightest build is heavier than
+    the strongest thrust (error), or only the heaviest build outweighs the
+    weakest thrust (advisory). Hulls without a weight or any engine are skipped."""
+    airframe = index.hull_weight.get(hull)
+    choices = [_slot_choice(refs, index) for _, refs, _ in assignments]
+    if airframe is None or None in choices:
+        return
+    picked = [c for c in choices if c]
+    up_low, up_high = _upgrade_thrust_range(text, vlo, vhi, index)
+    best = sum(c.thrust_high for c in picked) + up_high
+    if best <= 0:
+        return
+    worst = sum(c.thrust_low for c in picked) + up_low
+    lightest = airframe + sum(c.light for c in picked)
+    heaviest = airframe + sum(c.heavy for c in picked)
+    if lightest > best:
+        yield Finding(
+            line,
+            "thrust_below_weight",
+            f"hull '{hull}' weighs at least {lightest:g} (airframe {airframe:g} "
+            f"plus the lightest modules) but its thrust is at most {best:g}",
+            hull,
+        )
+    elif heaviest > worst:
+        yield Finding(
+            line,
+            "thrust_below_weight_worst_case",
+            f"hull '{hull}' can weigh {heaviest:g} (heaviest modules and "
+            f"mission) against as little as {worst:g} thrust",
+            hull,
+        )
+
+
+def _forbidden_category_problems(
+    index: EquipmentIndex, hull: str, assignments: _Assignments
+) -> Iterable[Tuple[int, str, str]]:
+    """``forbid_module_categories``: an equipped module refuses every module of
+    the named categories in the other slots. Mixed ``any_of`` choices stay
+    unjudged, like the count limits."""
+    identities = [
+        (slot, _assignment_identities(refs, index), off)
+        for slot, refs, off in assignments
+    ]
+    for slot, identity, _ in identities:
+        banned = index.module_forbid_categories.get(identity[0]) if identity else None
+        if not banned or not identity or identity[0] is None:
+            continue
+        for other_slot, other, off in identities:
+            if other_slot != slot and other and other[1] in banned:
+                yield (
+                    off,
+                    "forbidden_module_category",
+                    f"'{identity[0]}' in {slot} forbids category {other[1]} "
+                    f"in {other_slot} on hull '{hull}'",
+                )
 
 
 def _type_override_problems(
@@ -1023,9 +1237,13 @@ def _check_variant(
     _flag_required_slots(findings, slots, hull, mods_line, filled)
 
     _flag_count_limits(findings, index, hull, assignments, mods_line)
+    findings.extend(
+        _thrust_weight_findings(text, vlo, vhi, index, hull, assignments, mods_line)
+    )
     for off, kind, message in (
         *_type_override_problems(index, hull, assignments),
         *_exact_category_problems(index, hull, assignments),
+        *_forbidden_category_problems(index, hull, assignments),
     ):
         line = mods_line + text.count("\n", mods_span[0], off)
         findings.append(Finding(line, kind, message, hull))
@@ -1448,12 +1666,29 @@ def _parse_upgrade_levels(texts: Iterable[str]) -> Dict[str, int]:
     return levels
 
 
+def _parse_upgrade_thrust(texts: Iterable[str]) -> Dict[str, float]:
+    """upgrade -> thrust added per level (``add_stats = { thrust = N }``)."""
+    thrust: Dict[str, float] = {}
+    for raw in texts:
+        text = blank_comments(raw)
+        for _, lo, hi, _ in _iter_blocks(text, 0, len(text)):
+            for name, ulo, uhi, _ in _iter_blocks(text, lo, hi):
+                for key, alo, ahi, _ in _iter_blocks(text, ulo, uhi):
+                    found = key == "add_stats" and _STAT_RE["thrust"].search(
+                        _depth0_text(text, alo, ahi)
+                    )
+                    if found:
+                        thrust[name] = float(found.group(1))
+    return thrust
+
+
 def build_indexes(
     hull_texts: List[str],
     module_texts: List[str],
     upgrade_texts: Iterable[str] = (),
 ) -> EquipmentIndex:
     """Build the index from the raw text of the equipment definition files."""
+    upgrade_texts = list(upgrade_texts)
     hulls: Dict[str, _Hull] = {}
     duplicates: Dict[str, str] = {}
     dup_types: Dict[str, Set[str]] = {}
@@ -1473,6 +1708,7 @@ def build_indexes(
     hull_upgrades = _resolve_up_chain(hulls, "upgrades")
     type_overrides = _resolve_up_chain(hulls, "type_override")
     allowed_types = _resolve_up_chain(hulls, "allowed_types")
+    hull_weight = _resolve_up_chain(hulls, "weight")
     archetypes = {name for name, hull in hulls.items() if hull.is_archetype}
     archetypes.update(dup for dup, src in duplicates.items() if src in archetypes)
     hull_sources = {name: name for name in hulls}
@@ -1488,6 +1724,7 @@ def build_indexes(
     _clone_family(hull_upgrades, duplicates)
     _clone_family(type_overrides, duplicates)
     _clone_family(allowed_types, duplicates)
+    _clone_family(hull_weight, duplicates)
     _apply_duplicate_types(hull_types, duplicates, dup_types)
 
     module_category: Dict[str, str] = {}
@@ -1497,6 +1734,8 @@ def build_indexes(
     added_types: Dict[str, Set[str]] = {}
     exact_category: Dict[str, Dict[str, Set[str]]] = {}
     parents: Dict[str, str] = {}
+    module_stats: Dict[str, _ModuleStats] = {}
+    forbid_categories: Dict[str, Set[str]] = {}
     for text in module_texts:
         parsed_mods = parse_equipment_modules(strip_comments(text))
         module_category.update(parsed_mods.category)
@@ -1506,9 +1745,13 @@ def build_indexes(
         added_types.update(parsed_mods.added_types)
         exact_category.update(parsed_mods.exact_category_forbids)
         parents.update(parsed_mods.parent)
+        module_stats.update(parsed_mods.stats)
+        forbid_categories.update(parsed_mods.forbid_categories)
     forbid_types = _inherit_module_forbids(forbid_types, parents)
     forbid_exact = _inherit_module_forbids(forbid_exact, parents)
     added_types = _inherit_module_forbids(added_types, parents)
+    forbid_categories = _inherit_module_forbids(forbid_categories, parents)
+    module_stats = _inherit_module_stats(module_stats, parents)
 
     slot_unlocks: Dict[str, Dict[str, Set[str]]] = {}
     categories: Set[str] = set(module_category.values())
@@ -1542,6 +1785,10 @@ def build_indexes(
         allowed_types,
         added_types,
         exact_category,
+        hull_weight,
+        module_stats,
+        forbid_categories,
+        _parse_upgrade_thrust(upgrade_texts),
     )
 
 
