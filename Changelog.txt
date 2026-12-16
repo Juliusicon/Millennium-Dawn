@@ -1290,6 +1290,7 @@ Localization:
  - [UKR] Changed some localisation for Helicopter and Aircraft modules.
 
 Performance:
+ - The Ukrainian stored-equipment list count now runs only when you click in the list, after storage decisions and weekly, instead of daily.
  - Reduced the temporary civil-war country tag pool from 75 to 50 to reduce save data (Issue #7085).
  - Removed redundant scope checks from satellite access, peace deals, and other scripts without changing their rules (Issue #6796).
  - Merged starting air wings with the same base, aircraft type, variant, owner, and experience (up to 100 aircraft each); carrier wings are unchanged and the aircraft count stays the same.
