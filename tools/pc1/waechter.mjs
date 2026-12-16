@@ -178,15 +178,27 @@ function zeitgrenzen(h) {
 
 const AUSNAHME_NAME = /exempt|pending_review|allow|ignore|skip/i;
 
-/** Neue Einträge in Ausnahmelisten von validation_config.json (alt und neu als JSON gelesen), mit Zeile im neuen Stand. */
+/** validation_config.json im Stand des PR ist kein gültiges JSON; keine PR-Zeile deckt das. */
+export class UngueltigesJson extends Error {}
+
+/**
+ * Neue Einträge in Ausnahmelisten von validation_config.json (alt und neu als JSON gelesen), mit Zeile im neuen Stand.
+ * Ist der neue Stand kein JSON, wirft sie UngueltigesJson. Ist nur die Basis kaputt, ist ein Vergleich unmöglich: ein
+ * Fund in Zeile 1, den eine PR-Zeile „Test geändert:“ bewusst freigibt.
+ */
 export function konfig(alt, neu) {
-  let a;
   let n;
   try {
-    a = JSON.parse(alt);
     n = JSON.parse(neu);
-  } catch {
-    return []; // kein JSON mehr: ein anderer Schritt der CI wird rot
+  } catch (fehler) {
+    throw new UngueltigesJson(`validation_config.json ist kein gültiges JSON (${fehler.message}). Datei reparieren.`);
+  }
+  let a;
+  try {
+    a = JSON.parse(alt);
+  } catch (fehler) {
+    const art = `Basis kein gültiges JSON (${fehler.message}); neue Ausnahmen nicht feststellbar`;
+    return [{ datei: 'validation_config.json', zeile: 1, lo: 1, hi: 1, art }];
   }
   const zeilen = zeilenVon(neu);
   const zeileVon = marken => {
@@ -395,7 +407,12 @@ function konfigFaelle() {
     ['Fall ausgenommen (validation_config.json, p/pending_review: "b")', 'Fall ausgenommen (validation_config.json, q/skip_x: "z")'],
     'Liste und neuer Abschnitt',
   );
-  assert.deepEqual(konfig('kaputt', '{}'), [], 'kein JSON');
+  assert.deepEqual(
+    konfig('{"a": ', '{}').map(x => `${x.zeile} ${x.art.split(' (')[0]}`),
+    ['1 Basis kein gültiges JSON'],
+    'Basis kein JSON',
+  );
+  assert.throws(() => konfig('{}', '{"a": '), UngueltigesJson, 'neuer Stand kein JSON');
 }
 
 function dateiFaelle() {
@@ -497,6 +514,13 @@ function lauf(basis, prNummer, textDatei) {
 const a = process.argv.slice(2);
 const wert = name => a[a.indexOf(name) + 1];
 if (a.includes('--selbsttest')) selbsttest();
-else if (a.includes('--basis') && (a.includes('--pr') || a.includes('--text')))
-  lauf(wert('--basis'), wert('--pr'), a.includes('--text') ? wert('--text') : null);
+else if (a.includes('--basis') && (a.includes('--pr') || a.includes('--text'))) {
+  try {
+    lauf(wert('--basis'), wert('--pr'), a.includes('--text') ? wert('--text') : null);
+  } catch (fehler) {
+    if (!(fehler instanceof UngueltigesJson)) throw fehler;
+    console.log(`ROT ${fehler.message}`);
+    process.exitCode = 1;
+  }
+}
 else throw new Error('node tools/pc1/waechter.mjs --selbsttest | --basis <ref> (--pr <nr> | --text <datei>)');
