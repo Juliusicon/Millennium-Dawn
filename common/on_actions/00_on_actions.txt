@@ -93,6 +93,7 @@ on_actions = {
 					automation_mio_unlock = yes
 				}
 				set_party_positions = yes
+				# Refreshes the counter values in the player's topbar slots
 				if = { limit = { check_variable = { topbar_array^num > 0 } }
 					add_to_variable = { BI_topbar_update = 1 }
 				}

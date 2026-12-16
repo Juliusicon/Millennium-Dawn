@@ -683,6 +683,7 @@ scripted_gui = {
 		}
 	}
 
+	# No dirty: it shows any owner's state values, which no player-only counter tracks
 	economic_state_view = {
 		context_type = selected_state_context
 		window_name = "state_economic_ui_view"

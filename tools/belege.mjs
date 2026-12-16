@@ -20,6 +20,7 @@ const VORHER = path.join('D:/loop-wt/vorher/Millennium-Dawn', A.basis);
 const SPERRE = 'D:/Tools/actions-runner/pruefe-allein.ps1';
 const ZWEIG = `bilder/pr-${A.pr}`;
 const ORDNER = `belege/${A.kopf.slice(0, 8)}`;
+// Nur Lesewerkzeuge: statische Tick-Kosten, Ereignislast und einzelne Validatoren.
 const MESSUNG = /^py -3\.14 tools\/(analysis\/(tick_audit|event_load)|validation\/validate_[a-z_]+)\.py( [\w=.,/-]+)*$/;
 const ZEILEN = 40;
 

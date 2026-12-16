@@ -1783,6 +1783,8 @@ def test_depth0_text_matches_the_character_walk():
                 )
 
 
+# Planes: airframe weight 10, two engines (thrust 30 / 60), a light and a heavy
+# avionics, and a module that refuses the `plane_bomb_category`.
 PLANE_HULLS = """
 equipments = {
 \ttest_plane = {
