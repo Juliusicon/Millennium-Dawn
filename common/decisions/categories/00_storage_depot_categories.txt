@@ -1,0 +1,9 @@
+storage_depot_category = {
+	allowed = { stor_is_depot_country = yes }
+	visible = { check_variable = { stor_total > 0 } }
+	visible_when_empty = yes
+
+	icon = GFX_decisions_category_tanks
+	priority = 16
+	scripted_gui = storage_depot_gui
+}

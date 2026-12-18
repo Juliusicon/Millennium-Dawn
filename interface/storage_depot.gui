@@ -1,0 +1,137 @@
+guiTypes = {
+	# Storage list in the "Storage Depots" decision category (storage_depot_gui).
+	# Same size and sprites as the Ukrainian list in UKR_reactivate_sov_storage.gui.
+	containerWindowType = {
+		name = "storage_depot_window"
+		position = { x = 5 y = 0 }
+		size = { width = 500 height = 496 }
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_transparent"
+		}
+
+		instantTextBoxType = {
+			name = "storage_depot_title"
+			position = { x = 0 y = 8 }
+			font = "hoi_20b"
+			text = "STOR_TITLE"
+			format = center
+			maxWidth = 500
+			maxHeight = 24
+		}
+
+		gridboxType = {
+			name = "storage_depot_grid"
+			position = { x = 10 y = 38 }
+			size = { width = 480 height = 448 }
+			slotsize = { width = 480 height = 28 }
+			format = "UPPER_LEFT"
+			max_slots_horizontal = 1
+		}
+	}
+
+	# One row of storage_depot_grid: a section header (row value above 1000) or a type.
+	containerWindowType = {
+		name = "storage_depot_row"
+		size = { width = 480 height = 28 }
+
+		buttonType = {
+			name = "storage_depot_header_btn"
+			position = { x = 0 y = 2 }
+			size = { x = 480 y = 24 }
+			quadTextureSprite = "GFX_tiling_sort_button"
+			clicksound = click_default
+			pdx_tooltip = "STOR_HEADER_TT"
+		}
+
+		iconType = {
+			name = "storage_depot_header_open"
+			spriteType = "GFX_expand_collapse_sideways"
+			frame = 1
+			position = { x = 8 y = 4 }
+			alwaystransparent = yes
+		}
+
+		iconType = {
+			name = "storage_depot_header_closed"
+			spriteType = "GFX_expand_collapse_sideways"
+			frame = 2
+			position = { x = 8 y = 4 }
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "storage_depot_header_name"
+			position = { x = 34 y = 6 }
+			font = "hoi_16mbs"
+			text = "[stor_row_name]"
+			format = left
+			fixedsize = yes
+			maxWidth = 226
+			maxHeight = 18
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "storage_depot_header_count"
+			position = { x = 330 y = 6 }
+			font = "hoi_16mbs"
+			text = "STOR_ROW_COUNT"
+			format = right
+			fixedsize = yes
+			maxWidth = 138
+			maxHeight = 18
+			alwaystransparent = yes
+		}
+
+		buttonType = {
+			name = "storage_depot_item_btn"
+			position = { x = 22 y = 2 }
+			size = { x = 458 y = 24 }
+			quadTextureSprite = "GFX_tiling_sort_button"
+			clicksound = click_default
+			pdx_tooltip = "STOR_ITEM_TT"
+		}
+
+		iconType = {
+			name = "storage_depot_item_selected"
+			spriteType = "GFX_expand_collapse_sideways"
+			frame = 2
+			position = { x = 8 y = 4 }
+			alwaystransparent = yes
+		}
+
+		iconType = {
+			name = "storage_depot_item_icon"
+			spriteType = "GFX_SOV_LAND_T_55A"
+			position = { x = 28 y = 1 }
+			scale = 0.38
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "storage_depot_item_name"
+			position = { x = 92 y = 6 }
+			font = "hoi_16mbs"
+			text = "[stor_row_name]"
+			format = left
+			fixedsize = yes
+			maxWidth = 166
+			maxHeight = 18
+			alwaystransparent = yes
+		}
+
+		instantTextBoxType = {
+			name = "storage_depot_item_count"
+			position = { x = 336 y = 6 }
+			font = "hoi_16mbs"
+			text = "STOR_ROW_COUNT"
+			format = right
+			fixedsize = yes
+			maxWidth = 132
+			maxHeight = 18
+			alwaystransparent = yes
+		}
+	}
+}

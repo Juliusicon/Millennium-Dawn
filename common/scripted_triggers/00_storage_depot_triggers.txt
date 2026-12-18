@@ -1,0 +1,4 @@
+# Countries with a storage depot. Each issue that adds a depot country extends the list.
+stor_is_depot_country = {
+	original_tag = SOV
+}

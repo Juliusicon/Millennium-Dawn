@@ -1,0 +1,9 @@
+# Starting stock per depot country: one line per type,
+#   set_variable = { stor_count^<id> = N } # <type>, source: <publication, edition, page>
+# Ids are listed in 00_storage_depot_catalog.txt. A number goes in only with a source; avoid counting what the
+# country's OOB in history/units already fields as deployed.
+
+# Russia. No entries yet: IISS The Military Balance 2000-2001 ("in store") and the CFE data exchange of 1 Jan 2000
+# are not reachable from here, and later counts (2016, 2021 satellite surveys) describe another year.
+stor_stock_sov = {
+}

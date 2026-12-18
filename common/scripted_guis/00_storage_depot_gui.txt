@@ -1,0 +1,56 @@
+scripted_gui = {
+	# Storage list in the "Storage Depots" category. Rows come from stor_refresh; v is the row value.
+	storage_depot_gui = {
+		context_type = decision_category
+		window_name = "storage_depot_window"
+		dirty = stor_dirty
+
+		dynamic_lists = {
+			storage_depot_grid = {
+				array = stor_rows
+				entry_container = "storage_depot_row"
+			}
+		}
+
+		effects = {
+			storage_depot_header_btn_click = {
+				set_temp_variable = { stor_click_row = v }
+				stor_toggle_row = yes
+			}
+			storage_depot_item_btn_click = {
+				set_temp_variable = { stor_click_row = v }
+				stor_toggle_row = yes
+			}
+		}
+
+		triggers = {
+			storage_depot_header_btn_visible = { check_variable = { v > 1000 } }
+			storage_depot_header_open_visible = {
+				check_variable = { v > 1000 }
+				check_variable = { stor_open_section = v }
+			}
+			storage_depot_header_closed_visible = {
+				check_variable = { v > 1000 }
+				NOT = { check_variable = { stor_open_section = v } }
+			}
+			storage_depot_item_btn_visible = { check_variable = { v < 1000 } }
+			storage_depot_item_selected_visible = {
+				check_variable = { v < 1000 }
+				check_variable = { stor_selected = v }
+			}
+			storage_depot_item_icon_visible = { check_variable = { v < 1000 } }
+			storage_depot_header_name_visible = { check_variable = { v > 1000 } }
+			storage_depot_header_count_visible = { check_variable = { v > 1000 } }
+			storage_depot_item_name_visible = { check_variable = { v < 1000 } }
+			storage_depot_item_count_visible = { check_variable = { v < 1000 } }
+		}
+
+		properties = {
+			storage_depot_item_icon = {
+				image = "[stor_row_icon]"
+			}
+		}
+
+		ai_enabled = { always = no }
+	}
+}
