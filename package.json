@@ -11,8 +11,8 @@
     "prettier-plugin-astro": "^0.14.1",
     "vite-plus": "1.6.0"
   },
-  "//overrides": "The Windows native package of vite-plus comes from the fork with a result cache per task (and per test file, unused here): a hit whose archive is missing is a miss and runs again (Juliusicon/vite-plus release v1.6.0-units.8, built from Juliusicon/vite-task@8d37386).",
+  "//overrides": "The Windows native package of vite-plus comes from the fork with a result cache per task (and per test file, unused here): a hit whose archive is missing is a miss and runs again (Juliusicon/vite-plus release v1.6.0-units.9, built from Juliusicon/vite-task@8d37386).",
   "overrides": {
-    "@voidzero-dev/vite-plus-win32-x64-msvc": "https://github.com/Juliusicon/vite-plus/releases/download/v1.6.0-units.8/voidzero-dev-vite-plus-win32-x64-msvc-1.6.0.tgz"
+    "@voidzero-dev/vite-plus-win32-x64-msvc": "https://github.com/Juliusicon/vite-plus/releases/download/v1.6.0-units.9/voidzero-dev-vite-plus-win32-x64-msvc-1.6.0.tgz"
   }
 }
