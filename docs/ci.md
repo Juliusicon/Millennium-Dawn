@@ -4,18 +4,19 @@
   `ready_for_review` und auf main, nie am Entwurf. Runner `pc1-millennium-dawn`, `-2`, `-3` in
   `D:/Tools/actions-runner/millennium-dawn*`; der Job verlangt das Label `pc1`. Plätze über
   `D:/Tools/actions-runner/pruefe-allein.ps1`, Prüfgrenze 60 min, 4 von 6 Kernen.
-- Arbeitskopie `D:/MD-CI` (venv Python 3.14, bleibt zwischen Läufen).
 - Befehl: `node tools/pc1/pruefen.mjs --stichprobe 1` (je Validator eine vp-Aufgabe `val-<name>`, höchstens 3 zugleich,
   Aufgaben × Worker ≤ gebuchte Kerne `PRUEF_WORKER`, ohne Sperre 3 × 2). Gleiche Befunde und Exitcode wie `run_all_validators.py --strict`. Das Log endet mit
   `pruefen: <N> Aufgaben, <T> aus dem Speicher, <N-T> geprüft, Trefferquote <T/N> %`. Reine Doku-PRs (Markdown, `docs/`,
   Issue-Vorlagen, LICENSE) überspringen ihn.
-- Ergebnis-Speicher: `D:/MD-CI/.git/vp-cache` (gilt für alle Arbeitskopien desselben `.git`), dazu der Validator-Cache
-  `D:/MD-CI/.validation_cache/`. Ziel am PR: Trefferquote ≥ 80 %; die meisten Validatoren lesen alle Skriptordner und
+- Arbeitskopie `D:/MD-CI` (venv Python 3.14, bleibt zwischen Läufen). Ergebnis-Speicher (vite-plus, eine Aufgabe je
+  Validator in `vite.config.ts`; spielt ein grünes Ergebnis ab, wenn keine gelesene Datei sich änderte):
+  `D:/MD-CI/.git/vp-cache`, gilt für alle Arbeitskopien desselben `.git`. Dazu der Validator-Cache
+  `D:/MD-CI/.validation_cache/` (innerer Cache eines Validators, überspringt Dateien nach mtime/Größe oder Inhalt). Ziel am PR: Trefferquote ≥ 80 %; die meisten Validatoren lesen alle Skriptordner und
   verfehlen es darum.
 - Python-Werkzeuge (Schritt am PR, nur bei geänderten `tools/**/*.py`): ruff, black, pylint und mypy über
   `pre-commit run <hook> --files <geänderte Dateien>` (Versionen aus `.pre-commit-config.yaml`), danach pytest über die
   Testdateien, deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
-- Belege-Stufe (`belege.yml`, `tools/belege.mjs`) am Entwurfs-PR: führt den Befehl der Zeile `Leistung:` vorher (main,
+- Belege-Stufe (`belege.yml`, `tools/belege.mjs`) an jedem PR-Stand, auch am Entwurf: führt den Befehl der Zeile `Leistung:` vorher (main,
   einmal je Stand unter `D:/loop-wt/vorher/Millennium-Dawn/<sha>/`) und nachher aus und legt beides als PR-Kommentar
   „Belege …“ ab. Kein Mutationstest.
 - Job `waechter` am PR vor `pruefen`, auch bei `edited` (geänderter PR-Text): eigener flacher Klon je Runner im

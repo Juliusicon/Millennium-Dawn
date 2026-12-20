@@ -2,14 +2,15 @@
 
 @AGENTS.md
 
-Eigener Fork der Hearts-of-Iron-IV-Mod Millennium Dawn (MD) für Performance-Arbeit auf dem Windows-PC der Nutzerin.
-Ziel: dasselbe Spiel billiger rechnen. `AGENTS.md` ist Upstream-Text und bleibt unverändert; Abweichungen stehen hier.
+Eigener Fork der Hearts-of-Iron-IV-Mod Millennium Dawn (MD) auf dem Windows-PC des Nutzers: dasselbe Spiel billiger
+rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Designer, Luftwaffe; `docs/entscheidungen.md`).
+`AGENTS.md` ist Upstream-Text; die Fork-Abweichungen davon stehen unten.
 
 ## Unverhandelbar
 
 - Kein Spielverlust: keine Länder entfernen, KI nicht schwächen, keine Systeme abschalten; gleiche Ergebnisse billiger
   rechnen (`docs/entscheidungen.md` 0001).
-- Spürbare Spielwirkung nur, wenn die Nutzerin sie gewählt hat (0001).
+- Spürbare Spielwirkung nur, wenn der Nutzer sie gewählt hat (0001).
 - Alle Arbeit und PRs nur im Fork, weil Upstream ein fremdes Projekt ist.
 
 ## Glossar
@@ -18,16 +19,15 @@ Ziel: dasselbe Spiel billiger rechnen. `AGENTS.md` ist Upstream-Text und bleibt 
 - **Upstream**: `MillenniumDawn/Millennium-Dawn` (CC-BY-SA-4.0), Remote `upstream`, Push gesperrt (`pushurl DISABLED`).
 - **Playset Novum-Fork**: aktives Launcher-Playset; lädt diesen Klon über `mod/md_fork.mod` im HOI4-Benutzerordner.
 - **Validator**: Prüfskript `tools/validation/validate_<name>.py`; alle zusammen `run_all_validators.py`.
-- **Validator-Cache**: `.validation_cache/`, überspringt Dateien nach mtime/Größe oder Inhalt; innerer Cache eines Validators.
-- **Ergebnis-Speicher**: vite-plus (`vp run`), eine Aufgabe je Validator in `vite.config.ts`; spielt ein grünes Ergebnis
-  ab, wenn keine gelesene Datei sich änderte.
 - **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tick_audit.py`).
+- **Fokusbaum-Standard**: Maßstab für jeden Fokusbaum, `.claude/docs/focus-tree-standard.md` (0003).
 
 ## Drei Arten, dir zu schaden
 
-1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort der Nutzerin.
-   Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`,
-   die Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
+1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort des Nutzers,
+   auch der offene alte Upstream-PR #7197. Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`,
+   `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in
+   einen Upstream-Zweig.
 2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
    `D:/loop-wt/` und PR.
 3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
@@ -53,7 +53,7 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
   die Fixer sonst Hunderte Altdateien umschreiben. Keine Git- oder Claude-Hooks im Projekt.
-- Starten zum Ansehen: entfällt; das Spiel (HOI4) startet nur die Nutzerin.
+- Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel (Messung, Profiler) über `D:/HOI4-MD-Performance`.
 - Alles Weitere prüft die CI (`pc1-ci.yml`, Check `pruefen`). Ist sie rot: `docs/ci.md`.
 
 ## Abweichend von AGENTS.md
@@ -63,6 +63,10 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
   nicht ausführen, formatiert wird mit dem Format-Befehl oben.
 - Statt `python -m pytest` über alles die eigene Testdatei; `tools/tests/assets/md_art_convert_test.py` scheitert unter
   Windows schon beim Sammeln.
+- Der Fork hat Upstream-Doku um Verweise auf `focus-tree-standard.md` ergänzt: `AGENTS.md`,
+  `.claude/docs/content-guidelines.md`, `documentation-references.md`, `focus-tree-reference.md`, die Skills
+  `content-review`, `new-focus`, `rework-brief`, `docs/src/content/resources/content-review-guide.md`,
+  `tools/validation/README.md`. Beim Upstream-Abgleich diese Stellen erhalten.
 
 ## Pull Requests
 
@@ -73,17 +77,18 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
   `py -3.14 tools/analysis/event_load.py --tag <TAG>` oder
   `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`; `belege.yml` legt vorher/nachher als
   PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
-- Spielwirkung im Spiel messen (Messläufe, Profiler): Projekt `D:/HOI4-MD-Performance`, nur auf Wort der Nutzerin.
 - Produktentscheidung: neuer Abschnitt in `docs/entscheidungen.md`.
 - Bauen: Workflow `issue-bau` (haupt `D:/Millennium-Dawn`, repo `Juliusicon/Millennium-Dawn`, projekt
   `millennium-dawn`, `schlank: true`). Planen: `issue-plan`.
+- Issue, PR und CI nur für Spielinhalt und Assets; CLAUDE.md, docs, Workflows, CI-Einstellungen sowie Prüf- und
+  Messwerkzeuge gehen direkt auf main.
 
 ## Wo Code liegt
 
 - `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten (HOI4-Skript), Upstream
 - `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
 - `tools/pc1/`, `tools/belege.mjs`, `vite.config.ts`: CI des Forks (`docs/ci.md`)
-- `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`)
+- `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`); eigen ist nur `focus-tree-standard.md`
 - `docs/`: Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
 - `D:/MD-upstream`: Worktree alter Upstream-Zweige `perf/*`
 
@@ -94,7 +99,7 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
 
 ## Geschmack
 
-- Kein Stilleitfaden mit Referenzbildern (§0): der Fork ändert keine Optik. Code-Stil:
+- Kein Stilleitfaden mit Referenzbildern. Maßstab für Fokusbäume: `.claude/docs/focus-tree-standard.md`. Code-Stil:
   `docs/src/content/resources/code-stylization-guide.md`, Python: `tools/README.md`.
 - Upstream-Stil übernehmen: Tabs, Klammer auf derselben Zeile, kleine Namen nach `TAG_`; neue Inhalte als Skript in den
   vorhandenen Dateien, keine Parameter für scripted effects.

@@ -56,7 +56,7 @@ All rules except the two review sections are counted by script from game files. 
 
 ## Rules
 
-Each rule has an id. A checker reports violations under that id.
+Each rule has an id.
 
 | Id                    | Section        | Number                                                                          |
 | --------------------- | -------------- | ------------------------------------------------------------------------------- |
