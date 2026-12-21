@@ -47,9 +47,10 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 ## Jede Stelle treffen
 
 Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
-in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein neuer Validator braucht:
-Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py` (die CI liest die Liste über
-`node tools/pc1/validator_einzeln.mjs --liste`). Im PR nennen, welche zutrafen.
+in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein geänderter
+Upstream-Validator (Python) braucht seine Testdatei unter `tools/tests/validation/`; die CI liest die Liste aus
+`run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks entstehen in
+TypeScript. Im PR nennen, welche zutrafen.
 
 ## Prüfen
 
