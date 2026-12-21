@@ -7,7 +7,7 @@
     "vite": "^8.0.8"
   },
   "devDependencies": {
-    "@juliusicon/pruefen": "file:vendor/pruefen-1.0.13.tgz",
+    "@juliusicon/pruefen": "file:vendor/pruefen-1.1.0.tgz",
     "jscpd": "^5.0.16",
     "prettier-plugin-astro": "^0.14.1",
     "vite-plus": "1.6.0"
