@@ -1,12 +1,12 @@
 # CI
 
-- Workflow `.github/workflows/ci.yml` ruft nur `Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@a866d911…`
-  (Vorlage `ci-baustein.yml`); Pflicht-Check `pruefen / pruefen`, eine volle Prüfung vor dem Merge, nie am Entwurf. Runner
-  `pc1-millennium-dawn`, `-2`, `-3` (Label `pc1`), Arbeitskopie `D:/loop-wt/millennium-dawn-ci[-N]` (Worktree von
-  `D:/Millennium-Dawn`, dessen Spieldateien bleiben unberührt). Alle Werte stehen in `pruefung.json`, der Baustein
-  `pruefen` in `vendor/pruefen-<version>.tgz` (Update-PR `vendor: pruefen <version>` aus game-slop). Actions des Forks:
-  „selected“ mit dem einen Muster `Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@*`; die Upstream-Workflows
-  bleiben abgeschaltet.
+- Workflow `.github/workflows/ci.yml` ruft nur `./.github/workflows/geteilt-pruefen.yml` (Vorlage `ci-baustein.yml`);
+  Pflicht-Check `pruefen / pruefen`, eine volle Prüfung vor dem Merge, nie am Entwurf. `geteilt-pruefen.yml` ist
+  bytegleich zu game-slop `a866d911a45aab04355c44f5c6640aba13478269`, weil ein öffentlicher Fork keinen Workflow des
+  privaten game-slop aufrufen kann (`workflow was not found`); bei einem neuen Stand in game-slop die Datei ersetzen.
+  Actions des Forks bleiben `local_only`, die Upstream-Workflows abgeschaltet. Runner `pc1-millennium-dawn`, `-2`, `-3`
+  (Label `pc1`), Arbeitskopie `D:/loop-wt/millennium-dawn-ci[-N]` (Worktree von `D:/Millennium-Dawn`, dessen Spieldateien
+  bleiben unberührt). Alle Werte stehen in `pruefung.json`, der Baustein `pruefen` in `vendor/pruefen-<version>.tgz`.
 - Job-Grenze: `job-minuten` 43 ist die Zahl aus `einstellung.mjs pruefung.json grenze` (15 Warten + `minuten` 23 × 1,5^k je
   Versuch + 5 Holen), `minuten` die längste gemessene volle Prüfung (1328 s, Lauf 49790750444, 0 % aus dem Speicher),
   `versuche` 1; rot am Zeitlimit heißt `minuten` hoch und `job-minuten` neu rechnen, nie eine Zahl von Hand.

@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@a866d911a45aab04355c44f5c6640aba13478269
+    uses: ./.github/workflows/geteilt-pruefen.yml
     with:
       haupt: D:/Millennium-Dawn
       job-minuten: 43
