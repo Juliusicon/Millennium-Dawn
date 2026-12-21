@@ -28,7 +28,7 @@ jobs:
       github.event_name != 'pull_request' ||
       (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.body != null))
     concurrency:
-      group: ci-${{ github.event.pull_request.number || github.sha }}
+      group: ci-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: [self-hosted, pc1]
     timeout-minutes: ${{ inputs.job-minuten }}
