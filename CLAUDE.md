@@ -25,10 +25,9 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 ## Drei Arten, dir zu schaden
 
 1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort des Nutzers,
-   auch der offene alte Upstream-PR #7197. Fork-Dateien (`ci.yml`, `geteilt-pruefen.yml`, `belege.yml`, `pruefung.json`, `belege.json`,
-   `vendor/`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen `@juliusicon/pruefen`, `vite-plus` und `overrides` in
-   `package.json`) kommen nie in
-   einen Upstream-Zweig.
+   auch der offene alte Upstream-PR #7197. Fork-Dateien (`ci.yml`, `geteilt-pruefen.yml`,
+   `belege.yml`, `pruefung.json`, `belege.json`, `vendor/`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen
+   `@juliusicon/pruefen`, `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
 2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
    `D:/loop-wt/` und PR.
 3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
