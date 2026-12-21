@@ -38,14 +38,14 @@ const OHNE = ['!.git', '!.git/**', '!.venv', '!.venv/**', ...['.ruff_cache', '.m
 const AUTO = { input: [{ auto: true as const }, 'pyproject.toml', ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
 
 // The same list run_all_validators.py runs, including its excluded scripts.
-const names = execFileSync('python', ['-m', 'tools.pc1.validator_einzeln', '--liste'], { encoding: 'utf8' })
+const names = execFileSync('node', ['tools/pc1/validator_einzeln.mjs', '--liste'], { encoding: 'utf8' })
   .split(/\r?\n/)
   .filter(n => n.length > 0);
 
 const tasks: Record<string, Task> = {};
 for (const name of names)
   tasks[`val-${name}`] = {
-    command: `python -m tools.pc1.validator_einzeln ${name} --path . --strict --no-color`,
+    command: `node tools/pc1/validator_einzeln.mjs ${name} --path . --strict --no-color`,
     cache: AUTO,
   };
 tasks['lauf'] = { command: `node -e "" ${process.env['PRUEFEN_LAUF'] ?? 'manuell'}`, cache: false };

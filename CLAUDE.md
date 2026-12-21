@@ -39,7 +39,7 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
 in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein neuer Validator braucht:
 Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py` (die CI liest die Liste über
-`python -m tools.pc1.validator_einzeln --liste`). Im PR nennen, welche zutrafen.
+`node tools/pc1/validator_einzeln.mjs --liste`). Im PR nennen, welche zutrafen.
 
 ## Prüfen
 

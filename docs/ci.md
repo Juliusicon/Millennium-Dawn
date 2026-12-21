@@ -17,7 +17,8 @@
   mypy über `pre-commit run <hook> --files` auf die geänderten `tools/**/*.py`, danach pytest über die Testdateien,
   deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
 - Ergebnis-Speicher: je Validator eine Aufgabe `val-<name>` in `vite.config.ts` (Liste über
-  `python -m tools.pc1.validator_einzeln --liste`, gleiche Befunde und Exitcode wie `run_all_validators.py --strict`), über
+  `node tools/pc1/validator_einzeln.mjs --liste`; Liste, Zusatz-Schalter, Kerne und Interpreter fragt sie per `python -c`
+  aus `run_all_validators.py` ab, gleiche Aufrufzeile und Exitcode wie `run_all_validators.py --strict`), über
   `vp run` mit dem vite-plus-Fork, Speicher `D:/Millennium-Dawn/.git/vp-cache`. Der Schlüssel besteht aus den gelesenen
   Dateien und `pyproject.toml`, ohne `.venv` und Werkzeug-Caches. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
   läuft alles; das Log nennt die Trefferquote, Ziel ≥ 80 %. Je Lauf wird ein zufälliger Treffer ohne Speicher
