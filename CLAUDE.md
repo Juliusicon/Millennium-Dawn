@@ -13,6 +13,16 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 - Spürbare Spielwirkung nur, wenn der Nutzer sie gewählt hat (0001).
 - Alle Arbeit und PRs nur im Fork, weil Upstream ein fremdes Projekt ist.
 
+## Arbeitsweise
+
+- Stack: je Platz gilt die Wahl in `D:/Game-Slop/docs/stack.md`; die Plätze dieses Projekts stehen in
+  `D:/Game-Slop/tools/baustein/projekte.json`. Eine Bibliothek, ein Testrahmen oder eine Sprache außerhalb davon ist eine
+  Frage an den Nutzer, kein Bauschritt.
+- Neues entsteht über `pkit neu <typ>` und die Bausteine (`pkit katalog`); Einstellungen für Typen, Lint, Format und Tests
+  kommen aus dem Baustein und werden hier nicht gelockert.
+- Rot im Stack-Abgleich der CI heißt: Code an den Stack angleichen; die Ausnahmeliste des Projekts schrumpft nur.
+- Ein Testrahmen je Sprache laut Stack; ein Test in einem anderen Rahmen zieht beim Anfassen dorthin um.
+
 ## Glossar
 
 - **Fork**: `Juliusicon/Millennium-Dawn`; Klon `D:/Millennium-Dawn` ist zugleich der Spielordner.
