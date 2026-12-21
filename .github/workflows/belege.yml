@@ -1,13 +1,8 @@
-# Fork-only, like pc1-ci.yml: keep out of upstream PRs.
-# Evidence on the draft PR (tools/belege.mjs) before the review judges it: output of the measurement or validator named
-# in the PR line "Leistung:", before (main) and after. No images: the game (HOI4) is never started for evidence.
-# Not a check: the full check is pc1-ci.yml after review and fix (ready_for_review). issue-bau waits for this run via
-# ci-warten.sh … Belege; merge-gruen.sh only looks at "pruefen".
 name: Belege
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, converted_to_draft]
 
 permissions:
   contents: write
@@ -15,35 +10,47 @@ permissions:
 
 jobs:
   belege:
+    if: github.event.pull_request.draft
     concurrency:
       group: belege-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     runs-on: [self-hosted, pc1]
     timeout-minutes: 60
     env:
-      # The CI clone (pc1-ci.yml) owns the objects; D:/Millennium-Dawn is the loaded game and stays untouched.
-      HAUPT: D:/MD-CI
+      HAUPT: D:/Millennium-Dawn
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+      BASIS: ${{ github.event.pull_request.base.sha }}
+      KOPF: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Stand holen
         shell: pwsh
         run: |
-          if (-not (Test-Path "$env:HAUPT/.git")) {
-            git clone -q --filter=blob:none --no-checkout https://github.com/${{ github.repository }}.git $env:HAUPT
-            if ($LASTEXITCODE) { exit 1 }
-          }
-          # Own worktree per runner; belege.mjs switches it between base and head.
-          $wt = "D:/loop-wt/millennium-dawn-belege-$env:RUNNER_NAME"
+          $wt = 'D:/loop-wt/' + ($env:RUNNER_NAME -replace '^pc1-millennium-dawn', 'millennium-dawn-belege')
+          if ($wt -notmatch 'millennium-dawn-belege(-\d+)?$') { throw "Unbekannter Runner $env:RUNNER_NAME" }
           "WT=$wt" | Add-Content $env:GITHUB_ENV
-          git -C $env:HAUPT fetch -q --no-tags --no-write-fetch-head origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/belege/pr-${{ github.event.pull_request.number }}" "+refs/heads/main:refs/belege/main"
+          git -C $env:HAUPT fetch -q --no-tags --no-write-fetch-head origin "+refs/pull/${env:PR}/head:refs/belege/pr-$env:PR" "+refs/heads/main:refs/belege/main"
           if ($LASTEXITCODE) { exit 1 }
           if (-not (Test-Path $wt)) { git -C $env:HAUPT worktree add -q --detach $wt refs/belege/main; if ($LASTEXITCODE) { exit 1 } }
-          # The script always comes from the PR head, even if the base does not know it yet.
-          # Redirect through cmd: the PowerShell pipeline would re-encode non-ASCII text.
-          cmd /c "git -C ""$env:HAUPT"" show ${{ github.event.pull_request.head.sha }}:tools/belege.mjs > ""$wt.belege.mjs"""
+          $summen = @(git -C $env:HAUPT show "${env:KOPF}:vendor/SHA256SUMS" | Select-String '^([0-9a-f]{64})  (pruefen-\d+\.\d+\.\d+\.tgz)$')
+          if ($summen.Count -ne 1) { throw 'vendor/SHA256SUMS nennt nicht genau ein pruefen-<version>.tgz' }
+          $hash, $datei = $summen[0].Matches[0].Groups[1, 2].Value
+          # Redirect through cmd: the PowerShell pipeline would re-encode bytes and non-ASCII text.
+          cmd /c "git -C ""$env:HAUPT"" show ${env:KOPF}:vendor/$datei > ""$wt.$datei"""
+          if ($LASTEXITCODE) { exit 1 }
+          if ((Get-FileHash "$wt.$datei").Hash -ne $hash) { throw "vendor/$datei weicht von vendor/SHA256SUMS ab" }
+          Remove-Item -Recurse -Force "$wt.pruefen" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory "$wt.pruefen" | Out-Null
+          # The tar of Git for Windows would read "D:" as a remote host; the one of Windows knows drives.
+          & "$env:SystemRoot/System32/tar.exe" -xzf "$wt.$datei" -C "$wt.pruefen"
+          if ($LASTEXITCODE) { exit 1 }
+          cmd /c "git -C ""$env:HAUPT"" show ${env:KOPF}:belege.json > ""$wt.belege.json"""
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Messung
         shell: pwsh
         working-directory: ${{ env.WT }}
-        run: node "$env:WT.belege.mjs" --pr=${{ github.event.pull_request.number }} --repo=${{ github.repository }} --basis=${{ github.event.pull_request.base.sha }} --kopf=${{ github.event.pull_request.head.sha }}
+        run: |
+          node "$env:WT.pruefen/pruefen/belege.mjs" "--pr=$env:PR" "--repo=$env:REPO" "--basis=$env:BASIS" "--kopf=$env:KOPF" "--konfig=$env:WT.belege.json"
+          exit $LASTEXITCODE

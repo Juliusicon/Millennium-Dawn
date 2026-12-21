@@ -25,13 +25,15 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 ## Drei Arten, dir zu schaden
 
 1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort des Nutzers,
-   auch der offene alte Upstream-PR #7197. Fork-Dateien (`pc1-ci.yml`, `belege.yml`, `tools/belege.mjs`,
-   `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen `vite-plus` und `overrides` in `package.json`) kommen nie in
+   auch der offene alte Upstream-PR #7197. Fork-Dateien (`ci.yml`, `belege.yml`, `pruefung.json`, `belege.json`,
+   `vendor/`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen `@juliusicon/pruefen`, `vite-plus` und `overrides` in
+   `package.json`) kommen nie in
    einen Upstream-Zweig.
 2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
    `D:/loop-wt/` und PR.
-3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
-   ein Upstream-Abgleich neue Workflows, sofort abschalten; geprüft wird über `pc1-ci.yml`.
+3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `selected` (nur
+   `Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@*` erlaubt). Bringt ein Upstream-Abgleich neue Workflows, sofort
+   abschalten; geprüft wird über `ci.yml`.
 
 ## Jede Stelle treffen
 
@@ -54,11 +56,13 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
   die Fixer sonst Hunderte Altdateien umschreiben. Keine Git- oder Claude-Hooks im Projekt.
 - Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel (Messung, Profiler) über `D:/HOI4-MD-Performance`.
-- Alles Weitere prüft die CI (`pc1-ci.yml`, Check `pruefen`). Ist sie rot: `docs/ci.md`.
+- Validatoren über den Ergebnis-Speicher wie die CI: `node tools/pc1/validatoren.mjs --aufgabe val-<name>` (ohne
+  `--aufgabe` alle).
+- Alles Weitere prüft die CI (`ci.yml`, Check `pruefen / pruefen`). Ist sie rot: `docs/ci.md`.
 
 ## Abweichend von AGENTS.md
 
-- „GitHub CI“ heißt hier `pc1-ci.yml` auf PC1; Inhalte prüft sie am PR.
+- „GitHub CI“ heißt hier `ci.yml` auf PC1; Inhalte prüft sie am PR.
 - Hooks sind nicht installiert: „staged-file hooks“ und „CI and hooks differ“ gelten nicht; `pre-commit install`
   nicht ausführen, formatiert wird mit dem Format-Befehl oben.
 - Statt `python -m pytest` über alles die eigene Testdatei; `tools/tests/assets/md_art_convert_test.py` scheitert unter
@@ -87,7 +91,7 @@ Testdatei unter `tools/tests/validation/` und Aufnahme in `run_all_validators.py
 
 - `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten (HOI4-Skript), Upstream
 - `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
-- `tools/pc1/`, `tools/belege.mjs`, `vite.config.ts`: CI des Forks (`docs/ci.md`)
+- `tools/pc1/`, `pruefung.json`, `belege.json`, `vite.config.ts`: CI des Forks (`docs/ci.md`), Baustein `pruefen` in `vendor/`
 - `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`); eigen ist nur `focus-tree-standard.md`
 - `docs/`: Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
 - `D:/MD-upstream`: Worktree alter Upstream-Zweige `perf/*`

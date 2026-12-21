@@ -1,38 +1,53 @@
 # CI
 
-- Workflow `.github/workflows/pc1-ci.yml`, Pflicht-Check `pruefen`, eine volle Prüfung vor dem Merge. Läuft am PR ab
-  `ready_for_review` und auf main, nie am Entwurf. Runner `pc1-millennium-dawn`, `-2`, `-3` in
-  `D:/Tools/actions-runner/millennium-dawn*`; der Job verlangt das Label `pc1`. Plätze über
-  `D:/Tools/actions-runner/pruefe-allein.ps1`, Prüfgrenze 60 min, 4 von 6 Kernen.
-- Befehl: `node tools/pc1/pruefen.mjs --stichprobe 1` (je Validator eine vp-Aufgabe `val-<name>`, höchstens 3 zugleich,
-  Aufgaben × Worker ≤ gebuchte Kerne `PRUEF_WORKER`, ohne Sperre 3 × 2). Gleiche Befunde und Exitcode wie `run_all_validators.py --strict`. Das Log endet mit
-  `pruefen: <N> Aufgaben, <T> aus dem Speicher, <N-T> geprüft, Trefferquote <T/N> %`. Reine Doku-PRs (Markdown, `docs/`,
-  Issue-Vorlagen, LICENSE) überspringen ihn.
-- Arbeitskopie `D:/MD-CI` (venv Python 3.14, bleibt zwischen Läufen). Ergebnis-Speicher (vite-plus, eine Aufgabe je
-  Validator in `vite.config.ts`; spielt ein grünes Ergebnis ab, wenn keine gelesene Datei sich änderte):
-  `D:/MD-CI/.git/vp-cache`, gilt für alle Arbeitskopien desselben `.git`. Dazu der Validator-Cache
-  `D:/MD-CI/.validation_cache/` (innerer Cache eines Validators, überspringt Dateien nach mtime/Größe oder Inhalt). Ziel am PR: Trefferquote ≥ 80 %; die meisten Validatoren lesen alle Skriptordner und
-  verfehlen es darum.
-- Python-Werkzeuge (Schritt am PR, nur bei geänderten `tools/**/*.py`): ruff, black, pylint und mypy über
-  `pre-commit run <hook> --files <geänderte Dateien>` (Versionen aus `.pre-commit-config.yaml`), danach pytest über die
-  Testdateien, deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
-- Belege-Stufe (`belege.yml`, `tools/belege.mjs`) an jedem PR-Stand, auch am Entwurf: führt den Befehl der Zeile `Leistung:` vorher (main,
-  einmal je Stand unter `D:/loop-wt/vorher/Millennium-Dawn/<sha>/`) und nachher aus und legt beides als PR-Kommentar
-  „Belege …“ ab. Kein Mutationstest.
-- Job `waechter` am PR vor `pruefen`, auch bei `edited` (geänderter PR-Text): eigener flacher Klon je Runner im
-  Runner-Arbeitsordner (Tiefe 2, Blobs bei Bedarf, nur `tools/pc1` ausgecheckt). Ist er rot, läuft `pruefen` nicht; ein
-  berichtigter PR-Text startet beide neu, die Validatoren kommen dann aus dem Ergebnis-Speicher.
-- Test-Wächter (Schritt „Wächter“ im Job `waechter`): `node tools/pc1/waechter.mjs --basis HEAD^1 --pr <nr>`, Selbsttest
-  `--selbsttest`. Schützt `tools/tests/**/*_test.py`, `conftest.py`, `[tool.pytest.ini_options]` und die Ausnahmelisten
-  in `validation_config.json`; je Fund die PR-Zeile `Test geändert: <Datei:Zeile> – <Grund>`.
-- MD-eigene Workflows (`test-suite.yml` u. a.) bleiben unverändert und laufen im Fork nicht.
+- Workflow `.github/workflows/ci.yml` ruft nur `Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@a866d911…`
+  (Vorlage `ci-baustein.yml`); Pflicht-Check `pruefen / pruefen`, eine volle Prüfung vor dem Merge, nie am Entwurf. Runner
+  `pc1-millennium-dawn`, `-2`, `-3` (Label `pc1`), Arbeitskopie `D:/loop-wt/millennium-dawn-ci[-N]` (Worktree von
+  `D:/Millennium-Dawn`, dessen Spieldateien bleiben unberührt). Alle Werte stehen in `pruefung.json`, der Baustein
+  `pruefen` in `vendor/pruefen-<version>.tgz` (Update-PR `vendor: pruefen <version>` aus game-slop). Actions des Forks:
+  „selected“ mit dem einen Muster `Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@*`; die Upstream-Workflows
+  bleiben abgeschaltet.
+- Job-Grenze: `job-minuten` 43 ist die Zahl aus `einstellung.mjs pruefung.json grenze` (15 Warten + `minuten` 23 × 1,5^k je
+  Versuch + 5 Holen), `minuten` die längste gemessene volle Prüfung (1328 s, Lauf 49790750444, 0 % aus dem Speicher),
+  `versuche` 1; rot am Zeitlimit heißt `minuten` hoch und `job-minuten` neu rechnen, nie eine Zahl von Hand.
+- Abhängigkeiten (`pruefung.json`): `.venv` mit Python 3.14 und den Gruppen `runtime` und `test` aus `pyproject.toml`,
+  `node_modules` per `npm install --no-package-lock` (Merker über `package.json` und `bun.lock`).
+- Befehl: `node tools/pc1/validatoren.mjs --stichprobe 1`, eine Hülle um `pruefe()` aus dem Baustein: Python aus der
+  `.venv`, höchstens 3 Validatoren zugleich, `MD_MAX_WORKERS` = gebuchte Kerne / 3. Am PR zuerst ruff, black, pylint und
+  mypy über `pre-commit run <hook> --files` auf die geänderten `tools/**/*.py`, danach pytest über die Testdateien,
+  deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
+- Ergebnis-Speicher: je Validator eine Aufgabe `val-<name>` in `vite.config.ts` (Liste über
+  `python -m tools.pc1.validator_einzeln --liste`, gleiche Befunde und Exitcode wie `run_all_validators.py --strict`), über
+  `vp run` mit dem vite-plus-Fork, Speicher `D:/Millennium-Dawn/.git/vp-cache`. Der Schlüssel besteht aus den gelesenen
+  Dateien und `pyproject.toml`, ohne `.venv` und Werkzeug-Caches. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
+  läuft alles; das Log nennt die Trefferquote, Ziel ≥ 80 %. Je Lauf wird ein zufälliger Treffer ohne Speicher
+  nachgerechnet; eine Abweichung ist rot. Daneben der innere Validator-Cache `.validation_cache/` je Arbeitskopie.
+- Ein PR nur aus Doku (Markdown, `docs/`, Issue-Vorlagen, LICENSE) überspringt die Prüfung, außer den Dateien, die
+  Validatoren lesen (`.claude/docs/typo-watchlist.md`, `resources/documentation/{modifiers,loc_objects}_documentation.md`).
+- Belege-Stufe (`belege.yml`) am Entwurfs-PR: `belege.mjs` aus dem Baustein mit `belege.json`. Sie führt den Befehl der
+  Zeile `Leistung:` A-B-B-A aus (main, Kopf, Kopf, main) und legt das als PR-Kommentar „Belege …“ ab; erlaubt sind
+  `py -3.14 tools/analysis/{tick_audit,event_load}.py …` und `py -3.14 tools/validation/validate_<name>.py …`. Bilder
+  gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
+- Vier Prüfungen (Wächter `{baustein}/waechter.mjs alle`, Einstellung `waechter` in `pruefung.json`):
+  - Abgeschwächte Tests: in `tools/tests/**/*_test.py` und `conftest.py` eine geänderte oder gelöschte Assertion,
+    `skip`/`xfail`, `collect_ignore`, `--deselect`/`--ignore` oder höhere Zeitgrenze nur mit PR-Zeile
+    `Test geändert: <Datei:Zeile> – <Grund>`.
+  - Große Dateien: neue Datei über 512 KB oder binär ist rot, außer in den Spielordnern bis zu ihrer größten Datei
+    (`waechter.repo.erlaubt`).
+  - Rauchtest: keiner, weil das Spiel nur der Nutzer startet; Läufe im Spiel gehen über `D:/HOI4-MD-Performance`.
+  - Budget gegen main: keins (Issue #49).
+- Unterdrückungen: neue `@ts-ignore`, `@ts-expect-error` oder `eslint-disable` in `.ts`/`.mjs` sind rot.
+- Nachlauf auf main: alles, was die Test-Karte im PR nicht auswählt.
 
 ## Rote Aufgabe nachstellen
 
-Den roten Validator aus dem CI-Log einzeln: `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`.
-Roter Schritt „Python-Werkzeuge“: den Format-Befehl aus `CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
+Den roten Validator aus dem Log einzeln: `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`, über
+den Speicher `node tools/pc1/validatoren.mjs --aufgabe val-<name>`. Rote Python-Werkzeuge: den Format-Befehl aus
+`CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
 
 ## Fallen der Prüf-Werkzeuge
 
 - `tools/tests/assets/md_art_convert_test.py` scheitert unter Windows schon beim Sammeln (`convert` ist dort kein
   ImageMagick); `pytest` darum nur gezielt je Datei.
+- `Test geändert:` kann keine Datei in der Repo-Wurzel nennen (die PR-Zeile verlangt einen `/` im Pfad); darum stehen
+  `pyproject.toml` und `validation_config.json` nicht unter `waechter.tests`.

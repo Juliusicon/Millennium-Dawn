@@ -1,0 +1,16 @@
+name: CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pruefen:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: Juliusicon/game-slop/.github/workflows/geteilt-pruefen.yml@a866d911a45aab04355c44f5c6640aba13478269
+    with:
+      haupt: D:/Millennium-Dawn
+      job-minuten: 43

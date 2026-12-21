@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { auswahlAufgabe } from '@juliusicon/pruefen/karte';
 import { defineConfig } from 'vite-plus';
 
 /**
- * Result store of the CI (vite-plus, `vp run`), called through tools/pc1/pruefen.mjs: one task per validator.
+ * Result store of the CI (vite-plus, `vp run`), called through tools/pc1/validatoren.mjs: one task per validator.
  *
  * Each task remembers which files its run read ({ auto: true }). If none changed, vp replays the last result instead of
  * running the validator again; the store lies in the shared git folder, so a PR run and the run on main after the merge
@@ -18,7 +19,8 @@ type Task = {
 
 /**
  * What is not part of the state and looks different in every checkout is no input: everything from .gitignore (the
- * validator cache, node_modules, caches), `.git` (a file in a worktree, a folder in the main folder) and bytecode.
+ * validator cache, node_modules, caches), `.git` (a file in a worktree, a folder in the main folder), bytecode, the
+ * caches of the Python tools and the `.venv` of each checkout; pyproject.toml, which defines the `.venv`, is an input instead.
  */
 function ausGitignore(): string[] {
   return readFileSync('.gitignore', 'utf8')
@@ -31,9 +33,9 @@ function ausGitignore(): string[] {
       return [`!${pattern}`, `!${pattern}/**`];
     });
 }
-const OHNE = ['!.git', '!.git/**', '!**/__pycache__/**', '!**/*.pyc', ...ausGitignore()];
-// MD_MAX_WORKERS is how pruefen.mjs splits the cores between the validators running at once; it does not change a result.
-const AUTO = { input: [{ auto: true as const }, ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
+const OHNE = ['!.git', '!.git/**', '!.venv', '!.venv/**', ...['.ruff_cache', '.mypy_cache', '.pytest_cache'].flatMap(c => [`!${c}`, `!${c}/**`]), '!**/__pycache__/**', '!**/*.pyc', ...ausGitignore()];
+// MD_MAX_WORKERS is how validatoren.mjs splits the cores between the validators running at once; it does not change a result.
+const AUTO = { input: [{ auto: true as const }, 'pyproject.toml', ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
 
 // The same list run_all_validators.py runs, including its excluded scripts.
 const names = execFileSync('python', ['-m', 'tools.pc1.validator_einzeln', '--liste'], { encoding: 'utf8' })
@@ -48,5 +50,7 @@ for (const name of names)
   };
 tasks['lauf'] = { command: `node -e "" ${process.env['PRUEFEN_LAUF'] ?? 'manuell'}`, cache: false };
 tasks['alles'] = { command: 'node -e ""', dependsOn: ['lauf', ...Object.keys(tasks).filter(t => t !== 'lauf')], cache: false };
+const auswahl = auswahlAufgabe(tasks);
+if (auswahl !== undefined) tasks['auswahl'] = auswahl;
 
 export default defineConfig({ run: { tasks } });
