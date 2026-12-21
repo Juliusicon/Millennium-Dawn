@@ -2,7 +2,7 @@
 
 - Workflow `.github/workflows/ci.yml` ruft nur `./.github/workflows/geteilt-pruefen.yml` (Vorlage `ci-baustein.yml`);
   Pflicht-Check `pruefen / pruefen`, eine volle Prüfung vor dem Merge, nie am Entwurf. `geteilt-pruefen.yml` ist
-  bytegleich zu game-slop `a866d911a45aab04355c44f5c6640aba13478269`, weil ein öffentlicher Fork keinen Workflow des
+  bytegleich zu game-slop `5900cea2304032b30f61344caaf97754e29887fd`, weil ein öffentlicher Fork keinen Workflow des
   privaten game-slop aufrufen kann (`workflow was not found`); bei einem neuen Stand in game-slop die Datei ersetzen.
   Actions des Forks bleiben `local_only`, die Upstream-Workflows abgeschaltet. Runner `pc1-millennium-dawn`, `-2`, `-3`
   (Label `pc1`), Arbeitskopie `D:/loop-wt/millennium-dawn-ci[-N]` (Worktree von `D:/Millennium-Dawn`, dessen Spieldateien
@@ -31,7 +31,8 @@
 - Vier Prüfungen (Wächter `{baustein}/waechter.mjs alle`, Einstellung `waechter` in `pruefung.json`):
   - Abgeschwächte Tests: in `tools/tests/**/*_test.py` und `conftest.py` eine geänderte oder gelöschte Assertion,
     `skip`/`xfail`, `collect_ignore`, `--deselect`/`--ignore` oder höhere Zeitgrenze nur mit PR-Zeile
-    `Test geändert: <Datei:Zeile> – <Grund>`.
+    `Test geändert: <Datei:Zeile> – <Grund>`; ebenso jede Änderung an `pyproject.toml` und `validation_config.json`
+    (`waechter.tests.geschuetzt`).
   - Große Dateien: neue Datei über 512 KB oder binär ist rot, außer in den Spielordnern bis zu ihrer größten Datei
     (`waechter.repo.erlaubt`).
   - Rauchtest: keiner, weil das Spiel nur der Nutzer startet; Läufe im Spiel gehen über `D:/HOI4-MD-Performance`.
@@ -49,5 +50,3 @@ den Speicher `node tools/pc1/validatoren.mjs --aufgabe val-<name>`. Rote Python-
 
 - `tools/tests/assets/md_art_convert_test.py` scheitert unter Windows schon beim Sammeln (`convert` ist dort kein
   ImageMagick); `pytest` darum nur gezielt je Datei.
-- `Test geändert:` kann keine Datei in der Repo-Wurzel nennen (die PR-Zeile verlangt einen `/` im Pfad); darum stehen
-  `pyproject.toml` und `validation_config.json` nicht unter `waechter.tests`.

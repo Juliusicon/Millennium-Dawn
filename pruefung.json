@@ -16,7 +16,8 @@
   "waechter": {
     "tests": {
       "dateien": ["tools/tests/**/*_test.py", "tools/tests/**/conftest.py"],
-      "muster": { ".py": ["\\bcollect_ignore", "--(?:deselect|ignore|ignore-glob)\\b"] }
+      "muster": { ".py": ["\\bcollect_ignore", "--(?:deselect|ignore|ignore-glob)\\b"] },
+      "geschuetzt": ["pyproject.toml", "validation_config.json"]
     },
     "repo": {
       "grenze_kb": 512,
