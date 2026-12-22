@@ -1,4 +1,5 @@
 {
+  "type": "module",
   "scripts": {
     "jscpd": "jscpd tools --config .jscpd.json"
   },
@@ -7,13 +8,25 @@
     "vite": "^8.0.8"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@juliusicon/eslint": "file:vendor/eslint-1.1.0.tgz",
     "@juliusicon/pruefen": "file:vendor/pruefen-1.1.1.tgz",
+    "@juliusicon/tsconfig": "file:vendor/tsconfig-1.0.0.tgz",
+    "@types/node": "26.6.5",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
     "jscpd": "^5.0.16",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "^0.14.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.77.0",
     "vite-plus": "1.6.0"
   },
   "//overrides": "The Windows native package of vite-plus comes from the fork with a result cache per task (and per test file, unused here): a hit whose archive is missing is a miss and runs again (Juliusicon/vite-plus release v1.6.0-units.9, built from Juliusicon/vite-task@8d37386).",
   "overrides": {
     "@voidzero-dev/vite-plus-win32-x64-msvc": "https://github.com/Juliusicon/vite-plus/releases/download/v1.6.0-units.9/voidzero-dev-vite-plus-win32-x64-msvc-1.6.0.tgz"
-  }
+  },
+  "prettier": "@juliusicon/eslint/prettier.json"
 }
