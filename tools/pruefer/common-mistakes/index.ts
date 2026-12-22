@@ -296,7 +296,7 @@ const alsBefunde = (
   category: string,
 ): Befund[] => funde.map(([line, message]) => ({ severity, category, message, file: relativ(mod, datei), line }));
 
-/** The common-mistakes validator over a whole mod (validate_common_mistakes.py). */
+/** The common-mistakes validator over a whole mod. */
 export const commonMistakes: Pruefer = {
   titel: 'COMMON SCRIPTING MISTAKE VALIDATION',
   pruefe(mod: string): Befund[] {

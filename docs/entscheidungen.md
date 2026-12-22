@@ -14,7 +14,7 @@ Produktregeln des Nutzers für `Juliusicon/Millennium-Dawn`, je ein Abschnitt mi
 - Startgeschwader in `history/units/*_bba.txt` mit gleicher Provinz, gleichem Flugzeugtyp, gleicher Variante, gleichem
   Besitzer und gleicher Start-Erfahrung (fehlende Erfahrung ist ein eigener Wert) werden zu Geschwadern mit höchstens
   100 Flugzeugen. Trägergeschwader (`cv_*`) bleiben unangetastet. Die Flugzeugsumme je Besitzer, Typ, Variante und
-  Erfahrung bleibt gleich. Werkzeug: `tools/validation/validate_air_wings.py` (`--fix --fix-tags <TAG,…>`).
+  Erfahrung bleibt gleich. Werkzeug: `node tools/pruefer/pruefe.ts air-wings --path . --fix --fix-tags <TAG,…>`.
 - Spielwirkung: Staffelnamen jenseits des ersten Geschwaders einer Gruppe entfallen. Gewählt vom Nutzer.
 
 ## 0003 Fokusbäume auf hohem Standard

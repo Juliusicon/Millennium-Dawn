@@ -291,6 +291,13 @@ export function zaehle(s: string, teil: string, start = 0, ende = s.length): num
 const ZAHL = /^[+-]?(?:(?:\d(?:_?\d)*)(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:[eE][+-]?\d(?:_?\d)*)?$/;
 const SONDER = /^([+-]?)(inf|infinity|nan)$/i;
 
+/** `int(s)` for base 10; a string Python rejects throws as Python raises ValueError. */
+export function pyInt(s: string): number {
+  const t = strip(s);
+  if (!/^[+-]?\d+(?:_\d+)*$/.test(t)) throw new Error(`invalid literal for int() with base 10: ${s}`);
+  return Number(t.replaceAll('_', ''));
+}
+
 /** `float(s)`, or null where Python raises ValueError. */
 export function pyFloat(s: string): number | null {
   const t = strip(s);
