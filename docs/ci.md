@@ -31,8 +31,12 @@
   Validatoren lesen (`.claude/docs/typo-watchlist.md`, `resources/documentation/{modifiers,loc_objects}_documentation.md`).
 - Belege-Stufe (`belege.yml`) am Entwurfs-PR: `belege.mjs` aus dem Baustein mit `belege.json`. Sie führt den Befehl der
   Zeile `Leistung:` A-B-B-A aus (main, Kopf, Kopf, main) und legt das als PR-Kommentar „Belege …“ ab; erlaubt sind
-  `py -3.14 tools/analysis/{tick_audit,event_load}.py …` und `py -3.14 tools/validation/validate_<name>.py …`. Bilder
-  gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
+  `py -3.14 tools/analysis/{tick_audit,event_load}.py …`, `py -3.14 tools/validation/validate_<name>.py …` und
+  `node tools/pc1/inhalt-probe.mjs` (Kennzahl `inhalt_pr_s`: Wandzeit von `validatoren.mjs --stichprobe 0` gegen `HEAD^`
+  für die zehn neuen Inhaltsdateien von PR #90 auf dem Stand, in einer Wegwerf-Arbeitskopie `<arbeitskopie>-gegenprobe`;
+  ein Lauf-Kennzeichen am Dateiende hält den Ergebnis-Speicher kalt). `node_modules` bleibt zwischen den Läufen und
+  kommt neu, wenn sich `package.json` oder `bun.lock` ändert. Ein weiterer Messbefehl ist eine Alternative in
+  `belege.json` `leistung.muster`. Bilder gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
 - Vier Prüfungen (Wächter `{baustein}/waechter.mjs alle`, Einstellung `waechter` in `pruefung.json`):
   - Abgeschwächte Tests: in `tools/tests/**/*_test.py` und `conftest.py` eine geänderte oder gelöschte Assertion,
     `skip`/`xfail`, `collect_ignore`, `--deselect`/`--ignore` oder höhere Zeitgrenze nur mit PR-Zeile

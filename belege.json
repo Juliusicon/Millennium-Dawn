@@ -2,14 +2,16 @@
   "schema": "belege/1",
   "projekt": "Millennium-Dawn",
   "bilder": null,
-  "abhaengigkeiten": [],
+  "abhaengigkeiten": [
+    { "lock": ["package.json", "bun.lock"], "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]] }
+  ],
   "vorbereiten": [],
-  "behalten": [],
+  "behalten": ["node_modules"],
   "auchIgnoriertes": true,
   "leistung": {
-    "muster": "^py -3\\.14 tools/(analysis/(tick_audit|event_load)|validation/validate_[a-z_]+)\\.py( [\\w=.,/-]+)*$",
-    "befehl": ["py"],
-    "ab": 1
+    "muster": "^(?:py -3\\.14 tools/(?:analysis/(?:tick_audit|event_load)|validation/validate_[a-z_]+)\\.py( [\\w=.,/-]+)*|node tools/pc1/inhalt-probe\\.mjs)$",
+    "befehl": [],
+    "ab": 0
   },
   "ausgabe": null
 }
