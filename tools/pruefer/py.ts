@@ -367,3 +367,20 @@ export function vergleiche(a: string, b: string): number {
 }
 
 export const sortiert = (werte: Iterable<string>): string[] => [...werte].sort(vergleiche);
+
+const ESCAPES: Record<string, string> = { '\\': '\\\\', '\t': '\\t', '\n': '\\n', '\r': '\\r' };
+const druckbar = (code: number): boolean => (code >= 0x20 && code < 0x7f) || (code > 0xa0 && code !== 0xad);
+
+/** `repr(s)` of a Python str whose characters lie in Latin-1, as the mesh parsers decode names. */
+export function strRepr(s: string): string {
+  const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
+  let aus = '';
+  for (const c of s) {
+    const code = da(c.codePointAt(0));
+    if (c === quote) aus += `\\${c}`;
+    else if (ESCAPES[c] !== undefined) aus += ESCAPES[c];
+    else if (code > 0xff || druckbar(code)) aus += c;
+    else aus += `\\x${code.toString(16).padStart(2, '0')}`;
+  }
+  return `${quote}${aus}${quote}`;
+}

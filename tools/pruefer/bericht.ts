@@ -46,6 +46,7 @@ export function berichtText(
   ausgabe: string | undefined,
   log: readonly string[],
   befunde: readonly Befund[],
+  modus?: string,
 ): string {
   const fehler = befunde.filter(b => b.severity === 'error').length;
   const warnungen = befunde.length - fehler;
@@ -56,6 +57,7 @@ export function berichtText(
     `Mod path: ${mitPfadEnde(mod)}`,
     'Worker processes: 1',
   ];
+  if (modus !== undefined) zeilen.push(`Mode: ${modus}`);
   if (ausgabe !== undefined) zeilen.push(`Output file: ${ausgabe}`);
   zeilen.push(...log, ...befundZeilen(befunde), `\n${STRICH}`);
   if (befunde.length === 0) zeilen.push('✓ VALIDATION COMPLETE - NO ISSUES FOUND');
