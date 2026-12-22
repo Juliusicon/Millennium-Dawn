@@ -437,7 +437,7 @@ Content validators run in CI via matrix strategy. See `validation/README.md` for
 
 The common-mistakes validator is the TypeScript port in `tools/pruefer/common-mistakes/`
 (`node tools/pruefer/pruefe.ts common-mistakes --path . --strict`). `linting/check_common_mistakes.py`
-remains the library that the decisions, events and equipment-variants validators and `fix_log_ids.py` import.
+remains the library that the decisions and events validators, `validation/equipment_variant_context.py` and `fix_log_ids.py` import.
 
 ### Standardization (`standardization/`)
 

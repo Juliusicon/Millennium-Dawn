@@ -332,7 +332,7 @@ backlogs live in GitHub issues, not here. Pipeline rules:
   scope and literal state IDs match. `ROOT`, `PREV`, country tags, `random_list`
   buckets, and earlier sibling effects are not followed, so a warning is a review lead.
 
-## validate_equipment_variants.py
+## equipment-variants (`node tools/pruefer/pruefe.ts equipment-variants`)
 
 - `equipment-variant-unavailable` (ERROR): an effect sequence creates a named variant
   without an assured enabling technology, then uses it in `add_equipment_production`,

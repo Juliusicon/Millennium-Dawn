@@ -46,6 +46,7 @@ from equipment_module_slots import (
     check_created_variants,
     created_variant_spans,
     entity_names_from_text,
+    equipment_unlocks,
     parse_variant_names,
     role_strip_frames,
 )
@@ -62,7 +63,6 @@ from shared_utils import (
     read_text_under,
     validation_config,
 )
-from validate_equipment_variants import equipment_unlocks
 from validator_common import (
     BaseValidator,
     Issue,

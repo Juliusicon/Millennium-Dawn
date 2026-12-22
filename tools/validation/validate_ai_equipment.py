@@ -26,11 +26,11 @@ from equipment_module_slots import (
     check_target_variant_role_icons,
     check_target_variant_upgrades,
     check_target_variants,
+    equipment_unlocks,
     role_strip_frames,
 )
 from equipment_variant_context import VariantContext, script_nodes, value
 from shared_utils import atomic_write_text, list_files, strip_inline_comment
-from validate_equipment_variants import equipment_unlocks
 from validator_common import BaseValidator, Issue, Severity, run_validator_main
 
 # The engine's "not an archetype" rule is documented for create_equipment_variant.

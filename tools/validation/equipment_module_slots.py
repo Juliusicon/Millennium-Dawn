@@ -149,6 +149,25 @@ def blank_comments(text: str) -> str:
     return "\n".join(lines)
 
 
+_LITERAL_RE = re.compile(r"[A-Za-z_][\w.-]*\Z")
+
+
+def equipment_unlocks(text, kind="enable_equipments"):
+    """Map equipment or module tokens to their explicit enabling technologies."""
+    text = blank_comments(text)
+    result = {}
+    for container, lo, hi, _ in _iter_blocks(text, 0, len(text)):
+        if container != "technologies":
+            continue
+        for tech, tlo, thi, _ in _iter_blocks(text, lo, hi):
+            for key, elo, ehi, _ in _iter_blocks(text, tlo, thi):
+                if key == kind:
+                    for equipment in _depth0_text(text, elo, ehi).split():
+                        if _LITERAL_RE.fullmatch(equipment):
+                            result.setdefault(equipment, set()).add(tech)
+    return result
+
+
 # ---- hull slot rules -------------------------------------------------------
 
 
