@@ -71,7 +71,6 @@ known-first-party = ["common"]
 # re-exports run_validator_main from shared_utils). pyflakes can't see the
 # downstream consumers and flags the imports as unused — never auto-strip them.
 "tools/shared_utils.py" = ["F401"]
-"tools/loc.py" = ["F401"]
 "tools/logging_tool.py" = ["F401"]
 "tools/standardization/common_utils.py" = ["F401"]
 "tools/validation/validator_common.py" = ["F401"]

@@ -1,10 +1,8 @@
-"""The "find unreferenced X" analysis tools and calculate_days.py."""
+"""find_idea_references.py and its shared "find unreferenced X" harness."""
 
 import sys
 
-import calculate_days
 import find_idea_references as ideas
-import find_scripted_loc_references as scripted_loc
 import pytest
 from shared.suite import write_tree
 
@@ -88,79 +86,6 @@ def test_idea_references(tmp_path, monkeypatch, files, expected):
 
 def test_idea_search_with_no_names_finds_nothing(tmp_path):
     assert ideas.make_idea_searcher([tmp_path])([]) == {}
-
-
-_LOC_SOURCE = "common/scripted_localisation/TST.txt"
-
-# case: (scripted localisation file text, extracted names)
-_LOC_NAME_CASES = {
-    "defined_text names": (
-        "defined_text = {\n\tname = GetOne\n}\ndefined_text = {\n\tname = GetTwo\n}\n",
-        ["GetOne", "GetTwo"],
-    ),
-    "a repeated name once": ("name = GetOne\nname = GetOne\n", ["GetOne"]),
-    "name with trailing tokens": ("name = GetOne # note\n", []),
-}
-
-
-@pytest.mark.parametrize(
-    ("text", "names"), _LOC_NAME_CASES.values(), ids=_LOC_NAME_CASES
-)
-def test_extract_scripted_loc_names(tmp_path, text, names):
-    path = write_tree(tmp_path, {_LOC_SOURCE: text}) / _LOC_SOURCE
-    assert scripted_loc.extract_scripted_loc_names(path) == names
-
-
-# case: (files, (file, line) references to GetOne)
-_LOC_REFERENCE_CASES = {
-    "own definition line is not a reference": (
-        {_LOC_SOURCE: "defined_text = {\n\tname = GetOne\n}\n"},
-        [],
-    ),
-    "another file's name line is a reference": (
-        {"common/scripted_localisation/other.txt": "name = GetOne\n"},
-        [("common/scripted_localisation/other.txt", 1)],
-    ),
-    "bracketed use in localisation": (
-        {"localisation/english/a_l_english.yml": ' A:0 "[GetOne]"\n'},
-        [("localisation/english/a_l_english.yml", 1)],
-    ),
-    "bare word in localisation": (
-        {"localisation/english/a_l_english.yml": ' A:0 "GetOne"\n'},
-        [],
-    ),
-    "non-yml file under localisation": (
-        {"localisation/english/notes.txt": "[GetOne]\n"},
-        [],
-    ),
-    "gui text": (
-        {"interface/a.gui": 'text = "[GetOne]"\n'},
-        [("interface/a.gui", 1)],
-    ),
-    "one reference per line": (
-        {"events/e.txt": "desc = GetOne GetOne\n"},
-        [("events/e.txt", 1)],
-    ),
-}
-
-
-@pytest.mark.parametrize(
-    ("files", "expected"), _LOC_REFERENCE_CASES.values(), ids=_LOC_REFERENCE_CASES
-)
-def test_scripted_loc_references(tmp_path, monkeypatch, files, expected):
-    monkeypatch.setattr(scripted_loc, "REPO_ROOT", tmp_path)
-    write_tree(tmp_path, files)
-    dirs = [tmp_path / d for d in (*scripted_loc.SEARCH_DIRS, "common")]
-    search = scripted_loc.make_scripted_loc_searcher(dirs, tmp_path / _LOC_SOURCE)
-
-    refs = search(["GetOne"])
-
-    assert [(rel, line) for rel, line, _text in refs["GetOne"]] == expected
-
-
-def test_scripted_loc_search_with_no_names_finds_nothing(tmp_path):
-    search = scripted_loc.make_scripted_loc_searcher([tmp_path], tmp_path / "x.txt")
-    assert search([]) == {}
 
 
 @pytest.fixture
@@ -258,58 +183,3 @@ def test_finder_exits_without_ideas(tmp_path, monkeypatch, files, message):
 
     with pytest.raises(SystemExit, match=message):
         _run_ideas(monkeypatch, _IDEAS_FILE, "--no-report")
-
-
-def test_scripted_loc_finder_reports_an_unused_name(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(scripted_loc, "REPO_ROOT", tmp_path)
-    write_tree(
-        tmp_path,
-        {
-            _LOC_SOURCE: "defined_text = {\n\tname = GetUsed\n}\n"
-            "defined_text = {\n\tname = GetUnused\n}\n",
-            "localisation/english/a_l_english.yml": ' A:0 "[GetUsed]"\n',
-        },
-    )
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        ["find_scripted_loc_references.py", str(tmp_path / _LOC_SOURCE), "--no-report"],
-    )
-
-    scripted_loc.main()
-
-    out = capsys.readouterr().out
-    assert "  - GetUnused\n" in out
-    assert "  - GetUsed\n" not in out
-
-
-# case: (answers, printed lines)
-_DAY_CASES = {
-    "start date": (["2000.1.1"], ["Days since 2000: 0"]),
-    "later year and month": (["2001.3.2"], ["Days since 2000: 425"]),
-    "year before 2000": (["1999.1.1"], ["Error: Year is less than 2000."]),
-    "month out of range": (["2000.13.1"], ["Error: Month out of range."]),
-    "no leap day": (["2004.2.29"], ["Error: Days out of range."]),
-    "loop keeps asking": (
-        ["2000.0.1", "2000.12.31"],
-        ["Error: Month out of range.", "Days since 2000: 364"],
-    ),
-}
-
-
-@pytest.mark.parametrize(("answers", "printed"), _DAY_CASES.values(), ids=_DAY_CASES)
-def test_calculate_days(monkeypatch, capsys, answers, printed):
-    pending = iter(answers)
-
-    def answer(_prompt):
-        try:
-            return next(pending)
-        except StopIteration:
-            raise EOFError from None
-
-    monkeypatch.setattr("builtins.input", answer)
-
-    with pytest.raises(EOFError):
-        calculate_days.main()
-
-    assert capsys.readouterr().out.splitlines() == printed

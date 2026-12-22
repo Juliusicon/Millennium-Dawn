@@ -19,9 +19,6 @@
 # md-fix-styling runs on commit and normalizes only staged-diff lines, so a
 # legacy file never becomes a whole-file whitespace rewrite. It writes the
 # worktree and does not git-add the result; stage the fix and retry the commit.
-# md-standardize is disabled: re-enabling it would silently reformat whole
-# legacy files on any commit that touches them, and the validate_standardization
-# report is likewise unwired from pre-commit and CI (manual-only tooling).
 # Run tools/standardization/standardize.py on files you touch, by hand.
 # Bulk legacy passes are opt-in via direct fixer flags:
 #   python3 tools/linting/fix_styling.py --mode all --fix-indent
@@ -204,12 +201,6 @@ repos:
         files: '\.txt$'
         exclude: 'Changelog\.txt$|AUTHORS\.txt$|descriptions.*\.txt$'
         pass_filenames: false
-      # - id: md-standardize
-      #   name: MD Standardize (auto-fix ideas/events/decisions/focuses)
-      #   entry: python3 tools/standardize_staged.py
-      #   language: system
-      #   files: '(common/(national_focus|decisions|ideas)|events)/.*\.txt$'
-      #   pass_filenames: true
       - id: md-validate-content
         name: MD Validate (commit-stage content validators, in parallel)
         # One process fans the run-on-commit validators out concurrently instead

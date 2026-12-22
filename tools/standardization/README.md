@@ -30,20 +30,6 @@ Standardizes national focus files according to Millennium Dawn standards.
 python3 standardize_focus_tree.py input.txt -o output.txt --backup --verbose
 ```
 
-### Focus ID Prefixes (`rename_focus_ids.py`)
-
-Renames country focus IDs and their references without rewriting unrelated focus formatting.
-It scans the repository containing the tool by default; use `--root` for another checkout.
-
-**Usage:**
-
-```bash
-python3 rename_focus_ids.py \
-  --focus-file ../../common/national_focus/05_Australia.txt \
-  --localisation-file ../../localisation/english/MD_focus_AST_l_english.yml \
-  --tag AST
-```
-
 ### Events (`standardize_events.py`)
 
 Standardizes event files according to Millennium Dawn standards.
@@ -426,8 +412,7 @@ The check remains manual and is not wired into CI or hooks.
 
 ### standardize_api.py
 
-`standardize_api.py` is the in-memory entry point both the validator and the
-(disabled) `tools/standardize_staged.py` hook drive, so path routing and
+`standardize_api.py` is the in-memory entry point the validator drives, so path routing and
 standardizer selection live in one place:
 
 - `kind_for_path(path)` — `"focus"`, `"event"`, `"decision"`, `"idea"`, `"mio"`,

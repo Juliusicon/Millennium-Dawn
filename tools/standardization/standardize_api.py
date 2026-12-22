@@ -4,9 +4,8 @@
 In-memory standardization for Millennium Dawn script files.
 
 Answers two questions without touching disk: which standardizer owns a path,
-and what that standardizer would write for a given text. The pre-commit router
-(tools/standardize_staged.py) and validate_standardization.py both drive the
-standardizers through here, so routing lives in exactly one place.
+and what that standardizer would write for a given text. validate_standardization.py
+drives the standardizers through here, so routing lives in exactly one place.
 """
 
 import os
