@@ -1,6 +1,6 @@
 """Tests for `report_lib.truncation`."""
 
-from report_lib import MAX_COMMENT_BYTES, truncate_if_needed
+from report_lib.truncation import MAX_COMMENT_BYTES, truncate_if_needed
 
 _TABLES = (
     "## Findings by category\n\n"

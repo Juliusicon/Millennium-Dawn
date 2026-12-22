@@ -1,6 +1,7 @@
 """Tests for `report_lib.dedupe`."""
 
-from report_lib import Issue, Severity, dedupe
+from report_lib.dedupe import dedupe
+from report_lib.models import Issue, Severity
 
 
 def _issue(
