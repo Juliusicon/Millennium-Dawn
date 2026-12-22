@@ -20,10 +20,11 @@
   `node tools/pc1/validator_einzeln.mjs --liste`; Liste, Zusatz-Schalter, Kerne und Interpreter fragt sie per `python -c`
   aus `run_all_validators.py` ab, gleiche Aufrufzeile und Exitcode wie `run_all_validators.py --strict`; ein Name aus dem
   TS-Register `tools/pruefer/liste.ts` startet `node tools/pruefer/pruefe.ts` statt des Python-Skripts gleichen Namens.
-  Dazu `pruefer-typen` (tsc), `pruefer-lint` (ESLint und Prettier über `tools/pruefer`) und `pruefer-<name>` je
-  vitest-Datei unter `tools/pruefer/`), über
-  `vp run` mit dem vite-plus-Fork, Speicher `D:/Millennium-Dawn/.git/vp-cache`. Der Schlüssel besteht aus den gelesenen
-  Dateien und `pyproject.toml`, ohne `.venv` und Werkzeug-Caches. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
+  Dazu `pruefer-typen` (tsc), `pruefer-lint` (ESLint über `eslint.config.js`, `tools/pc1`, `tools/pruefer`, Prettier
+  über `tools/pruefer`) und `pruefer-<name>` je vitest-Datei unter `tools/pruefer/`), über `vp run` mit dem
+  vite-plus-Fork, Speicher `D:/Millennium-Dawn/.git/vp-cache`. Der Schlüssel besteht aus den gelesenen Dateien und
+  `pyproject.toml`, ohne `.venv`, `.git` und Werkzeug-Caches; `val-file-paths` liest seine Dateiliste aus dem Git-Index,
+  darum steht deren Hash als `MD_DATEILISTE` vor seinem Befehl. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
   läuft alles; das Log nennt die Trefferquote, Ziel ≥ 80 %. Je Lauf wird ein zufälliger Treffer ohne Speicher
   nachgerechnet; eine Abweichung ist rot. Daneben der innere Validator-Cache `.validation_cache/` je Arbeitskopie.
 - Ein PR nur aus Doku (Markdown, `docs/`, Issue-Vorlagen, LICENSE) überspringt die Prüfung, außer den Dateien, die

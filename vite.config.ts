@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { auswahlAufgabe } from '@juliusicon/pruefen/karte';
@@ -43,15 +44,24 @@ const names = execFileSync('node', ['tools/pc1/validator_einzeln.mjs', '--liste'
   .split(/\r?\n/)
   .filter(n => n.length > 0);
 
+/**
+ * Validators that take their file list from the git index (`git ls-files`), not from the folders: `.git` is no input,
+ * so the list goes into the key as the prefix variable MD_DATEILISTE; a new, renamed or removed file runs them again.
+ */
+const AUS_DEM_INDEX = new Set(['file-paths']);
+const dateiliste = createHash('sha256')
+  .update(execFileSync('git', ['ls-files', '-z'], { maxBuffer: 256 * 1024 * 1024 }))
+  .digest('hex');
+
 const tasks: Record<string, Task> = {};
 for (const name of names)
   tasks[`val-${name}`] = {
-    command: `node tools/pc1/validator_einzeln.mjs ${name} --path . --strict --no-color`,
+    command: `${AUS_DEM_INDEX.has(name) ? `MD_DATEILISTE=${dateiliste} ` : ''}node tools/pc1/validator_einzeln.mjs ${name} --path . --strict --no-color`,
     cache: AUTO,
   };
 tasks['pruefer-typen'] = { command: 'node node_modules/@typescript/native/bin/tsc -p .', cache: AUTO };
 tasks['pruefer-lint'] = {
-  command: 'node node_modules/eslint/bin/eslint.js . --max-warnings 0 && node node_modules/prettier/bin/prettier.cjs --check tools/pruefer',
+  command: 'node node_modules/eslint/bin/eslint.js eslint.config.js tools/pc1 tools/pruefer --max-warnings 0 && node node_modules/prettier/bin/prettier.cjs --check tools/pruefer',
   cache: AUTO,
 };
 const testDateien = execFileSync('git', ['ls-files', 'tools/pruefer/**/*.test.ts'], { encoding: 'utf8' })
