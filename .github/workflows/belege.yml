@@ -30,8 +30,11 @@ jobs:
           $wt = 'D:/loop-wt/' + ($env:RUNNER_NAME -replace '^pc1-millennium-dawn', 'millennium-dawn-belege')
           if ($wt -notmatch 'millennium-dawn-belege(-\d+)?$') { throw "Unbekannter Runner $env:RUNNER_NAME" }
           "WT=$wt" | Add-Content $env:GITHUB_ENV
-          git -C $env:HAUPT fetch -q --no-tags --no-write-fetch-head origin "+refs/pull/${env:PR}/head:refs/belege/pr-$env:PR" "+refs/heads/main:refs/belege/main"
-          if ($LASTEXITCODE) { exit 1 }
+          $kopf = '${{ github.event.pull_request.head.sha }}'
+          $holen = '-C', $env:HAUPT, 'fetch', '-q', '--no-tags', '--no-write-fetch-head', 'origin', "+${kopf}:refs/belege/pr-$env:PR", '+refs/heads/main:refs/belege/main'
+          git @holen
+          if ($LASTEXITCODE) { Start-Sleep 10; git @holen; if ($LASTEXITCODE) { exit 1 } }
+          if ((git -C $env:HAUPT rev-parse "refs/belege/pr-$env:PR") -ne $kopf) { throw 'Geholter Stand ist nicht der Kopf des PR' }
           if (-not (Test-Path $wt)) { git -C $env:HAUPT worktree add -q --detach $wt refs/belege/main; if ($LASTEXITCODE) { exit 1 } }
           $summen = @(git -C $env:HAUPT show "${env:KOPF}:vendor/SHA256SUMS" | Select-String '^([0-9a-f]{64})  (pruefen-\d+\.\d+\.\d+\.tgz)$')
           if ($summen.Count -ne 1) { throw 'vendor/SHA256SUMS nennt nicht genau ein pruefen-<version>.tgz' }
