@@ -513,7 +513,7 @@ Metrics, reference analysis, and review tools.
 | **calculate_days.py**               | Calculates days from January 1st for the HOI4 date system                                                                                                        |
 | **content_coverage.py**             | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |
 | **estimate_gdp.py**                 | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
-| **event_load.py**                   | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
+| **werkzeuge/messung/event-load.ts** | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
 | **focus_pacing.py**                 | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
 | **focus_reward_audit.py**           | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
 | **headless_run.py**                 | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |

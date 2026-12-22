@@ -1,6 +1,6 @@
 # Reading the tick profiler
 
-Output of `tools/analysis/tick_audit.py`. Read this before explaining why a number looks
+Output of `tools/werkzeuge/messung/tick-audit.ts`. Read this before explaining why a number looks
 the way it does.
 
 ## Engine facts
@@ -65,7 +65,7 @@ Only work reachable from a real recurring hook is counted.
 ## Flags
 
 ```text
-python tools/run.py tick_audit                     # summary + heaviest countries
+node tools/werkzeuge/messung/tick-audit.ts         # summary + heaviest countries
   --cadence daily|weekly|monthly                   # restrict to one beat
   --top N                                           # size of heaviest-country table
   --list hooks|events|decisions|loops|all          # itemize, each with file:line

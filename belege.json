@@ -9,7 +9,7 @@
   "behalten": ["node_modules"],
   "auchIgnoriertes": true,
   "leistung": {
-    "muster": "^(?:py -3\\.14 tools/(?:analysis/(?:tick_audit|event_load)|validation/validate_[a-z_]+)\\.py( [\\w=.,/-]+)*|node tools/pc1/inhalt-probe\\.mjs)$",
+    "muster": "^(?:py -3\\.14 tools/validation/validate_[a-z_]+\\.py( [\\w=.,/-]+)*|node tools/werkzeuge/messung/(?:tick-audit|event-load)\\.ts( [\\w=.,/-]+)*|node tools/pc1/inhalt-probe\\.mjs)$",
     "befehl": [],
     "ab": 0
   },

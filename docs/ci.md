@@ -31,7 +31,7 @@
   Validatoren lesen (`.claude/docs/typo-watchlist.md`, `resources/documentation/{modifiers,loc_objects}_documentation.md`).
 - Belege-Stufe (`belege.yml`) am Entwurfs-PR: `belege.mjs` aus dem Baustein mit `belege.json`. Sie führt den Befehl der
   Zeile `Leistung:` A-B-B-A aus (main, Kopf, Kopf, main) und legt das als PR-Kommentar „Belege …“ ab; erlaubt sind
-  `py -3.14 tools/analysis/{tick_audit,event_load}.py …`, `py -3.14 tools/validation/validate_<name>.py …` und
+  `node tools/werkzeuge/messung/{tick-audit,event-load}.ts …`, `py -3.14 tools/validation/validate_<name>.py …` und
   `node tools/pc1/inhalt-probe.mjs` (Kennzahl `inhalt_pr_s`: Wandzeit von `validatoren.mjs --stichprobe 0` gegen `HEAD^`
   für die zehn neuen Inhaltsdateien von PR #90 auf dem Stand, in einer Wegwerf-Arbeitskopie `<arbeitskopie>-gegenprobe`;
   ein Lauf-Kennzeichen am Dateiende hält den Ergebnis-Speicher kalt). `node_modules` bleibt zwischen den Läufen und

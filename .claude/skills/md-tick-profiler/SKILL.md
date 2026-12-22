@@ -9,7 +9,7 @@ allowed-tools:
 
 # MD Tick Profiler
 
-`tools/analysis/tick_audit.py` reconstructs, statically, what each recurring tick runs.
+`tools/werkzeuge/messung/tick-audit.ts` reconstructs, statically, what each recurring tick runs.
 The game's own `profile` console command measures real time for a bounded workload.
 They answer different questions. Use the static report to find what to measure, and
 native timing to confirm a change matters.
@@ -30,7 +30,7 @@ expected.
 Write to a temp path, then open the HTML (`xdg-open`, `open`, or `start ""`):
 
 ```bash
-python tools/run.py tick_audit --flamegraph "$TMPDIR/md_ticks.html" --tree "$TMPDIR/md_ticks.json"
+node tools/werkzeuge/messung/tick-audit.ts --flamegraph "$TMPDIR/md_ticks.html" --tree "$TMPDIR/md_ticks.json"
 ```
 
 The tree runs root, cadence, on_action hook, scripted effects, then the events and
@@ -48,19 +48,19 @@ matching nodes.
 For exact lists:
 
 ```bash
-python tools/run.py tick_audit
-python tools/run.py tick_audit --list hooks --cadence weekly
-python tools/run.py tick_audit --list events --cadence monthly
-python tools/run.py tick_audit --list decisions --limit 0
-python tools/run.py tick_audit --tag USA
+node tools/werkzeuge/messung/tick-audit.ts
+node tools/werkzeuge/messung/tick-audit.ts --list hooks --cadence weekly
+node tools/werkzeuge/messung/tick-audit.ts --list events --cadence monthly
+node tools/werkzeuge/messung/tick-audit.ts --list decisions --limit 0
+node tools/werkzeuge/messung/tick-audit.ts --tag USA
 ```
 
 ## Spot checks
 
 ```bash
-python tools/run.py tick_audit --spot-check
-python tools/run.py tick_audit --spot-check common/on_actions --fail-on high
-python tools/run.py tick_audit --spot-check common/decisions --format json
+node tools/werkzeuge/messung/tick-audit.ts --spot-check
+node tools/werkzeuge/messung/tick-audit.ts --spot-check common/on_actions --fail-on high
+node tools/werkzeuge/messung/tick-audit.ts --spot-check common/decisions --format json
 ```
 
 Findings carry execution context: a daily global loop ranks above a monthly tagged

@@ -29,7 +29,7 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 - **Upstream**: `MillenniumDawn/Millennium-Dawn` (CC-BY-SA-4.0), Remote `upstream`, Push gesperrt (`pushurl DISABLED`).
 - **Playset Novum-Fork**: aktives Launcher-Playset; lädt diesen Klon über `mod/md_fork.mod` im HOI4-Benutzerordner.
 - **Validator**: Prüfskript `tools/validation/validate_<name>.py`; alle zusammen `run_all_validators.py`.
-- **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tick_audit.py`).
+- **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tools/werkzeuge/messung/tick-audit.ts`).
 - **Fokusbaum-Standard**: Maßstab für jeden Fokusbaum, `.claude/docs/focus-tree-standard.md` (0003).
 
 ## Drei Arten, dir zu schaden
@@ -90,8 +90,8 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 - Spielwirkung ausdrücklich nennen (was sich für Spielende ändert, wer es gewählt hat) und sagen, ob im Spiel gemessen;
   ohne Messung „nicht im Spiel gemessen“.
 - Ohne Bildschirm: keine Bilder; Beleg ist die Ausgabe eines Messbefehls. PR-Zeile `Leistung: <befehl>` mit
-  `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
-  `py -3.14 tools/analysis/event_load.py --tag <TAG>`,
+  `node tools/werkzeuge/messung/tick-audit.ts [--cadence daily|weekly|monthly] [--top N]`,
+  `node tools/werkzeuge/messung/event-load.ts --tag <TAG>`,
   `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color` oder
   `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs); `belege.yml` legt vorher/nachher als
   PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
@@ -112,7 +112,7 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 
 ## Projekt-Fallen
 
-- `tools/analysis/tick_audit.py` überzählt Global-Flag-Wächter.
+- `tools/werkzeuge/messung/tick-audit.ts` überzählt Global-Flag-Wächter.
 - `.gitattributes`: `eol=lf`, Karten-CSV `crlf`; `.txt` UTF-8 ohne BOM, englische Lokalisation mit BOM.
 
 ## Geschmack
