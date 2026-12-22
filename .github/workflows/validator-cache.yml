@@ -7,9 +7,6 @@ on:
   # No path filter: a PR report accepts only its base commit's baseline.
   push:
     branches: [main]
-  # Rebuild nightly so quiet periods and cache eviction do not leave PRs cold.
-  schedule:
-    - cron: "0 7 * * *"
   workflow_dispatch: {}
 
 concurrency:

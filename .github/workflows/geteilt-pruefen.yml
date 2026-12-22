@@ -56,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ref = if ($env:EREIGNIS -eq 'pull_request') { "refs/pull/$env:PR_NUMMER/merge" } else { $env:STAND }
+          $ref = switch ($env:EREIGNIS) { 'pull_request' { "refs/pull/$env:PR_NUMMER/merge" } 'push' { $env:GITHUB_REF } default { $env:STAND } }
           git -C $env:HAUPT fetch -q --no-tags origin "+${ref}:$env:REF"
           if ($LASTEXITCODE) {
             # issue-bau setzt Sammel-PRs auf bereit und mergt sofort; der dadurch ausgelöste Lauf findet die Merge-Ref nicht mehr.
@@ -75,6 +75,7 @@ jobs:
           }
           if ($LASTEXITCODE) { exit 1 }
           if ((git -C $env:WT rev-parse HEAD) -ne (git -C $env:HAUPT rev-parse $env:REF)) { throw 'Arbeitskopie steht nicht auf dem geholten Stand' }
+          "STAND=$(git -C $env:WT rev-parse HEAD)" >> $env:GITHUB_ENV
           git -C $env:WT diff --quiet HEAD --
           if ($LASTEXITCODE) { throw 'Dateien der Arbeitskopie weichen vom geholten Stand ab (gesperrte Datei?)' }
           git -C $env:WT log --oneline -1
@@ -103,6 +104,14 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           "Baustein $datei"
           "BAUSTEIN=$ziel/pruefen" >> $env:GITHUB_ENV
+
+      - name: Puffer
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        run: |
+          $antwort = node "$env:BAUSTEIN/puffer.mjs" pruefe --haupt $env:HAUPT --name ci --stand $env:STAND
+          if ($LASTEXITCODE) { exit 1 }
+          if ($antwort -eq 'warten') { 'FERTIG=1' >> $env:GITHUB_ENV }
 
       - name: Einstellung lesen
         if: env.FERTIG != '1'
@@ -188,7 +197,15 @@ jobs:
           PR_TEXT: ${{ github.event.pull_request.body }}
           # Merge-Stand: HEAD^1 ist main. Am PR wählt die Test-Karte (tools/pruefen/karte.mjs); auf main läuft alles.
           PRUEF_BASIS: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          PRUEF_RANG: ${{ github.event_name == 'push' && 'puffer' || '' }}
         run: |
           $b = $env:PRUEF_BEFEHL | ConvertFrom-Json -NoEnumerate
           & $b[0] @($b | Select-Object -Skip 1)
+          exit $LASTEXITCODE
+
+      - name: Puffer grün merken
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        run: |
+          node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
           exit $LASTEXITCODE

@@ -3,8 +3,6 @@ name: Nightly PR Revalidation
 # Re-runs the validation suite for every open PR after main moves.
 
 on:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
     inputs:
       force:

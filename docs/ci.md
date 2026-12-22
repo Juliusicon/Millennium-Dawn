@@ -2,7 +2,7 @@
 
 - Workflow `.github/workflows/ci.yml` ruft nur `./.github/workflows/geteilt-pruefen.yml` (Vorlage `ci-baustein.yml`);
   Pflicht-Check `pruefen / pruefen`, eine volle Prüfung vor dem Merge, nie am Entwurf. `geteilt-pruefen.yml` ist
-  bytegleich zu game-slop `5900cea2304032b30f61344caaf97754e29887fd`, weil ein öffentlicher Fork keinen Workflow des
+  bytegleich zu game-slop `ca19451d6975ef48aae46e59d1e5cd9afb0de681`, weil ein öffentlicher Fork keinen Workflow des
   privaten game-slop aufrufen kann (`workflow was not found`); bei einem neuen Stand in game-slop die Datei ersetzen.
   Actions des Forks bleiben `local_only`, die Upstream-Workflows abgeschaltet. Runner `pc1-millennium-dawn`, `-2`, `-3`
   (Label `pc1`), Arbeitskopie `D:/loop-wt/millennium-dawn-ci[-N]` (Worktree von `D:/Millennium-Dawn`, dessen Spieldateien
