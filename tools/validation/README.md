@@ -331,7 +331,7 @@ anchor remain unresolved, with one diagnostic for the root cause per tree.
 Existing duplicate-ID and missing/forward-relative-target ERROR checks remain.
 
 Missing `x` or `y` is deliberately unknown, not an assumed zero. The existing
-`tools/analysis/focus_overlap_report.py` defaults omitted axes to zero, while
+`tools/werkzeuge/fokus/focus-overlap-report.ts` defaults omitted axes to zero, while
 [MD MCP's resolver](https://github.com/MillenniumDawn/millennium-dawn-mcp/blob/d3de458fca7c58c74c301df22d373177dc8fdb17/src/md_mcp/analysis/focus_layout.py#L111)
 rejects them. No engine-backed default has been established for this validator;
 the warning identifies a coverage gap, not a proven content defect. Two existing

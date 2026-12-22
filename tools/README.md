@@ -515,7 +515,8 @@ Metrics, reference analysis, and review tools.
 | **estimate_gdp.py**                 | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
 | **event_load.py**                   | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
 | **focus_pacing.py**                 | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
-| **focus_reward_audit.py**           | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
+| **focus-overlap-report.ts**         | `tools/werkzeuge/fokus/`: lists focuses that share a cell in one game state (tree, completed focuses, date), with `--adjacent` and `--map`                       |
+| **focus-reward-audit.ts**           | `tools/werkzeuge/fokus/`: what one tag's focus rewards grant per focus and branch: buildings, money, spirits, variables, fork ranges, stacking                   |
 | **headless_run.py**                 | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |
 | **hoi4_probes/**                    | Script probes that log a country's stats or per-state infrastructure room in a headless run; `headless_run.py probe add TAG` installs them                       |
 | **inspect_save.py**                 | Reports countries in a text save: economy, spending laws, resources, divisions and fielded against needed equipment, production, construction, market, buildings |
@@ -542,7 +543,7 @@ no tag trigger. Only focus logs carry the tag; the rest name countries, so lines
 not by who fired them. Events and options with no `log` line never reach the log
 and read as never fired.
 
-`focus_reward_audit.py --tag TAG` reports what a tag's focus rewards grant. Per
+`node tools/werkzeuge/fokus/focus-reward-audit.ts --tag TAG` reports what a tag's focus rewards grant. Per
 focus it totals buildings by type (direct adds plus the standard effects of
 `00_scripted_effects.txt`, read at run time with their prices), constant treasury
 changes, political power, stability, war support, spirits (permanent, timed,

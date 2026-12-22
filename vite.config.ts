@@ -61,7 +61,7 @@ for (const name of names)
   };
 tasks['pruefer-typen'] = { command: 'node node_modules/@typescript/native/bin/tsc -p .', cache: AUTO };
 tasks['pruefer-lint'] = {
-  command: 'node node_modules/eslint/bin/eslint.js eslint.config.js tools/pc1 tools/pruefer --max-warnings 0 && node node_modules/prettier/bin/prettier.cjs --check tools/pruefer',
+  command: 'node node_modules/eslint/bin/eslint.js eslint.config.js tools/pc1 tools/pruefer tools/werkzeuge --max-warnings 0 && node node_modules/prettier/bin/prettier.cjs --check tools/pruefer tools/werkzeuge',
   cache: AUTO,
 };
 const testDateien = execFileSync('git', ['ls-files', 'tools/pruefer/**/*.test.ts'], { encoding: 'utf8' })

@@ -338,18 +338,110 @@ function exaktDezimal(x: number): { ganz: bigint; nenner: bigint } {
   return e >= 0 ? { ganz: mantisse << BigInt(e), nenner: 1n } : { ganz: mantisse, nenner: 1n << BigInt(-e) };
 }
 
+function gerundet(x: number, stellen: number): bigint {
+  const { ganz, nenner } = exaktDezimal(Math.abs(x));
+  const zaehler = stellen >= 0 ? ganz * 10n ** BigInt(stellen) : ganz;
+  const teiler = stellen >= 0 ? nenner : nenner * 10n ** BigInt(-stellen);
+  let q = zaehler / teiler;
+  const rest = zaehler - q * teiler;
+  if (rest * 2n > teiler || (rest * 2n === teiler && q % 2n === 1n)) q += 1n;
+  return q;
+}
+
 /** `round(x, stellen)` with Python's exact round-half-even on the binary value. */
 export function pyRound(x: number, stellen: number): number {
   if (!Number.isFinite(x) || x === 0) return x;
-  const negativ = x < 0;
-  const { ganz, nenner } = exaktDezimal(Math.abs(x));
-  const skala = 10n ** BigInt(stellen);
-  const zaehler = ganz * skala;
-  let q = zaehler / nenner;
-  const rest = zaehler - q * nenner;
-  if (rest * 2n > nenner || (rest * 2n === nenner && q % 2n === 1n)) q += 1n;
-  const wert = Number(`${q.toString()}e-${stellen}`);
-  return negativ ? -wert : wert;
+  const wert = Number(`${gerundet(x, stellen).toString()}e-${stellen}`);
+  return x < 0 ? -wert : wert;
+}
+
+const vorzeichen = (x: number, plus: boolean): string => (x < 0 || Object.is(x, -0) ? '-' : plus ? '+' : '');
+
+/** `format(x, "g")`, or `format(x, "+g")` with `plus`. */
+export function formatG(x: number, plus = false): string {
+  if (Number.isNaN(x)) return `${plus ? '+' : ''}nan`;
+  const v = vorzeichen(x, plus);
+  if (!Number.isFinite(x)) return `${v}inf`;
+  if (x === 0) return `${v}0`;
+  const stellen = 6;
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let q = gerundet(x, stellen - 1 - e);
+  while (q >= 10n ** BigInt(stellen) || q < 10n ** BigInt(stellen - 1)) {
+    e += q >= 10n ** BigInt(stellen) ? 1 : -1;
+    q = gerundet(x, stellen - 1 - e);
+  }
+  const ziffern = q.toString();
+  const ohneNullen = (s: string): string => s.replace(/0+$/, '');
+  if (e < -4 || e >= stellen) {
+    const rest = ohneNullen(ziffern.slice(1));
+    const exponent = `${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+    return `${v}${ziffern.slice(0, 1)}${rest === '' ? '' : `.${rest}`}e${exponent}`;
+  }
+  const ganz = e >= 0 ? ziffern.slice(0, e + 1) : '0';
+  const bruch = ohneNullen(e >= 0 ? ziffern.slice(e + 1) : `${'0'.repeat(-e - 1)}${ziffern}`);
+  return `${v}${ganz}${bruch === '' ? '' : `.${bruch}`}`;
+}
+
+/** `format(x, f".{stellen}f")`. */
+export function formatF(x: number, stellen: number): string {
+  if (Number.isNaN(x)) return 'nan';
+  if (!Number.isFinite(x)) return `${vorzeichen(x, false)}inf`;
+  const ziffern = gerundet(x, stellen)
+    .toString()
+    .padStart(stellen + 1, '0');
+  const ganz = ziffern.slice(0, ziffern.length - stellen);
+  return `${vorzeichen(x, false)}${ganz}${stellen > 0 ? `.${ziffern.slice(-stellen)}` : ''}`;
+}
+
+/** A value `json.dumps` can write: a `bigint` is a Python int, a `number` a Python float, a `Map` a dict. */
+export type JsonWert =
+  | null
+  | boolean
+  | string
+  | number
+  | bigint
+  | readonly JsonWert[]
+  | ReadonlyMap<string, JsonWert>
+  | { readonly [schluessel: string]: JsonWert | undefined };
+
+const istListe = (w: JsonWert): w is readonly JsonWert[] => Array.isArray(w);
+const istMap = (w: JsonWert): w is ReadonlyMap<string, JsonWert> => w instanceof Map;
+
+function jsonText(s: string): string {
+  let aus = '"';
+  for (const c of s) {
+    const code = da(c.codePointAt(0));
+    if (c === '"' || c === '\\') aus += `\\${c}`;
+    else if (c === '\n') aus += '\\n';
+    else if (c === '\r') aus += '\\r';
+    else if (c === '\t') aus += '\\t';
+    else if (c === '\b') aus += '\\b';
+    else if (c === '\f') aus += '\\f';
+    else if (code >= 0x20 && code < 0x7f) aus += c;
+    else for (let i = 0; i < c.length; i++) aus += `\\u${da(c.charCodeAt(i)).toString(16).padStart(4, '0')}`;
+  }
+  return `${aus}"`;
+}
+
+/** `json.dumps(wert, indent=einzug)` with the default `ensure_ascii`. */
+export function jsonDumps(wert: JsonWert, einzug = 2, tiefe = 0): string {
+  if (wert === null) return 'null';
+  if (typeof wert === 'boolean') return wert ? 'true' : 'false';
+  if (typeof wert === 'string') return jsonText(wert);
+  if (typeof wert === 'bigint') return wert.toString();
+  if (typeof wert === 'number')
+    return Number.isNaN(wert) ? 'NaN' : Number.isFinite(wert) ? floatRepr(wert) : wert > 0 ? 'Infinity' : '-Infinity';
+  const innen = `\n${' '.repeat(einzug * (tiefe + 1))}`;
+  const aussen = `\n${' '.repeat(einzug * tiefe)}`;
+  if (istListe(wert)) {
+    const teile = wert.map(w => jsonDumps(w, einzug, tiefe + 1));
+    return teile.length === 0 ? '[]' : `[${innen}${teile.join(`,${innen}`)}${aussen}]`;
+  }
+  const eintraege: [string, JsonWert | undefined][] = istMap(wert) ? [...wert] : Object.entries(wert);
+  const teile = eintraege.flatMap(([k, w]) =>
+    w === undefined ? [] : [`${jsonText(k)}: ${jsonDumps(w, einzug, tiefe + 1)}`],
+  );
+  return teile.length === 0 ? '{}' : `{${innen}${teile.join(`,${innen}`)}${aussen}}`;
 }
 
 /** Python's `<` on str: code point order. */
