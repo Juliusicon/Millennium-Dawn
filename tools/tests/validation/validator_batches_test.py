@@ -25,7 +25,7 @@ def reuse_repository_import_graph(monkeypatch, repository_import_graph):
 
 
 def test_every_batch_spec_script_exists():
-    assert len(vb.ALL_SPECS) == 49
+    assert len(vb.ALL_SPECS) == 48
     assert not {spec.name for spec in vb.ALL_SPECS} & {
         spec.name for spec in vb.IMPACT_ONLY_SPECS
     }
@@ -46,9 +46,7 @@ def test_batches_cover_every_ci_validator_exactly_once():
 
 def test_core_batch_selects_from_the_core_groups():
     for spec in vb.BATCHES["core"]:
-        # Only common-mistakes also scans the music tree.
-        extra = {"music"} if spec.name == "common-mistakes" else set()
-        assert set(spec.groups) == set(vb._CORE_GROUPS) | extra
+        assert set(spec.groups) == set(vb._CORE_GROUPS)
 
 
 def test_specs_carry_their_opt_in_checks():
@@ -116,11 +114,6 @@ def test_influence_reads_are_advisory_and_selected_for_all_caller_roots():
         assert spec in rvb.selected_specs("targeted-b", {group})
 
 
-def test_music_group_selects_only_common_mistakes():
-    selected = {spec.name for spec in rvb.selected_specs("core", {"music"})}
-    assert selected == {"common-mistakes"}
-
-
 def test_selected_specs_rejects_unknown_batch():
     with pytest.raises(SystemExit, match="Unknown batch"):
         rvb.selected_specs("nope", None)
@@ -148,7 +141,7 @@ def test_shared_module_change_selects_its_transitive_consumers():
 
 @pytest.mark.usefixtures("reuse_repository_import_graph")
 def test_linting_wrapper_change_selects_the_validator_it_wraps():
-    # validate_common_mistakes, validate_decisions, validate_equipment_variants,
+    # validate_decisions, validate_equipment_variants,
     # validate_oob_units, validate_history and its DLC-guard consumer also use the
     # shared parser. Focus trees and variables reach it through validate_events.
     batch, adhoc = vb.select_for_changed_files(
@@ -156,7 +149,6 @@ def test_linting_wrapper_change_selects_the_validator_it_wraps():
     )
     assert {spec.name for spec in batch} == {
         "ai-equipment",
-        "common-mistakes",
         "decisions",
         "entity-references",
         "equipment-variants",

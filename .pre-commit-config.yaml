@@ -232,6 +232,13 @@ repos:
         # Each run validates the whole staged set, so pre-commit must not
         # split the file list across parallel copies.
         require_serial: true
+      - id: md-validate-common-mistakes
+        name: MD Validate common scripting mistakes
+        entry: node tools/pruefer/pruefe.ts common-mistakes --path . --strict --no-color
+        language: system
+        files: '\.txt$'
+        exclude: 'Changelog\.txt$|AUTHORS\.txt$|descriptions.*\.txt$'
+        pass_filenames: false
       - id: md-validate-defines
         name: MD Validate defines against vanilla
         entry: >-

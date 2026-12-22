@@ -61,7 +61,7 @@ def test_discovery_hides_tests_and_validation_libraries():
         }
         & tools.keys()
     )
-    assert "validate_common_mistakes" in tools
+    assert "validate_style" in tools
 
 
 def test_discovery_includes_balance_scripts():

@@ -49,8 +49,8 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
 in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein geänderter
 Upstream-Validator (Python) braucht seine Testdatei unter `tools/tests/validation/`; die CI liest die Liste aus
-`run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks entstehen in
-TypeScript. Im PR nennen, welche zutrafen.
+`run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks und Ports entstehen in
+TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`). Im PR nennen, welche zutrafen.
 
 ## Prüfen
 
@@ -58,10 +58,13 @@ TypeScript. Im PR nennen, welche zutrafen.
   als Kopie von `python.exe`, weil `.pre-commit-config.yaml` `python3` ruft); `python` ist 3.12, Validatoren brauchen
   `py -3.14`. Im Worktree einmal `npm install --no-package-lock --no-audit --no-fund` (Prettier lädt
   `prettier-plugin-astro` aus der Wurzel; Lock-Datei ist `bun.lock`).
-- Typcheck: Spielskript hat keinen; für `tools/` laufen ruff, pylint und mypy im Format-Befehl.
-- Eigener Validator: `py -3.14 tools/validation/validate_<name>.py --path . --strict` (ohne `--strict` Exit 0 trotz
-  Fehlern).
-- Eine Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`.
+- Typcheck: Spielskript hat keinen; für `tools/` laufen ruff, pylint und mypy im Format-Befehl; für `tools/pruefer/`
+  `node_modules/.bin/tsc -p .` und `node_modules/.bin/eslint . --max-warnings 0`.
+- Eigener Validator: `node tools/pruefer/pruefe.ts <name> --path . --strict` für die Namen aus
+  `node tools/pruefer/pruefe.ts --liste`, sonst `py -3.14 tools/validation/validate_<name>.py --path . --strict` (ohne
+  `--strict` Exit 0 trotz Fehlern).
+- Eine Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`; TypeScript
+  `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
   die Fixer sonst Hunderte Altdateien umschreiben. Keine Git- oder Claude-Hooks im Projekt.

@@ -179,10 +179,6 @@ _GOLDEN = {
 def test_golden_selection():
     for path, expected in _GOLDEN.items():
         expected = set(expected)
-        if path.endswith(".txt") and not any(
-            token in path for token in ("Changelog.txt", "AUTHORS.txt", "/descriptions")
-        ):
-            expected.add("validate_common_mistakes")
         expected.add("validate_dynamic_tokens")
         assert _selected(path) == expected, path
 

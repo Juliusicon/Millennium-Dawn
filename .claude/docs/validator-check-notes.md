@@ -1103,7 +1103,7 @@ backlogs live in GitHub issues, not here. Pipeline rules:
 ## validate_style.py and check_common_mistakes.py
 
 - The style check is diff-scoped in the core job. Common mistakes run full-repo in the
-  core batch through `validate_common_mistakes.py` and report ERROR, with
+  TypeScript validator `tools/pruefer/common-mistakes/` and report ERROR, with
   `shadowed-branch` as its own category. It scans `common`, `events`, `history`, and
   `music`.
 - Equipment designer `graphic_db` files get brace matching only. Their layout predates

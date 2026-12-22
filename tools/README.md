@@ -435,9 +435,9 @@ Style checkers, formatters, and encoding validators. These are used in pre-commi
 
 Content validators run in CI via matrix strategy. See `validation/README.md` for the full list and check details.
 
-`validate_common_mistakes.py` owns the fast scripting checks formerly run as a
-separate lint hook. The linting module remains its implementation library and
-direct compatibility entry point.
+The common-mistakes validator is the TypeScript port in `tools/pruefer/common-mistakes/`
+(`node tools/pruefer/pruefe.ts common-mistakes --path . --strict`). `linting/check_common_mistakes.py`
+remains the library that the decisions, events and equipment-variants validators and `fix_log_ids.py` import.
 
 ### Standardization (`standardization/`)
 

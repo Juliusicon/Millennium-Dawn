@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { PRUEFER } from '../pruefer/liste.ts';
 
 const wurzel = path.resolve(import.meta.dirname, '../..');
 
@@ -33,8 +34,28 @@ export function upstream() {
   return JSON.parse(r.stdout);
 }
 
+/** Upstream's validators plus the ones ported to tools/pruefer, which replace a Python script of the same name. */
+export function alle(stand) {
+  const ts = [...PRUEFER].map(([name, p]) => ({ name, label: p.titel.replace('VALIDATION', '').trim(), ts: true }));
+  return [...stand.validatoren.filter(v => !PRUEFER.has(v.name)), ...ts].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
 /** The child process launch_validator() starts, with the flags _run_suite() hands to it. */
 export function aufruf(stand, validator, { pfad, strict, noColor }, ausgabe) {
+  if (validator.ts)
+    return {
+      befehl: process.execPath,
+      args: [
+        path.join(wurzel, 'tools/pruefer/pruefe.ts'),
+        validator.name,
+        '--path',
+        path.resolve(pfad),
+        '--output',
+        path.join(ausgabe, `${validator.name}.txt`),
+        ...(strict ? ['--strict'] : []),
+        ...(noColor ? ['--no-color'] : []),
+      ],
+    };
   return {
     befehl: stand.python,
     args: [
@@ -90,10 +111,10 @@ function main() {
   });
   const stand = upstream();
   if (values.liste) {
-    for (const v of stand.validatoren) console.log(v.name);
+    for (const v of alle(stand)) console.log(v.name);
     return 0;
   }
-  const validator = stand.validatoren.find(v => v.name === positionals[0]);
+  const validator = alle(stand).find(v => v.name === positionals[0]);
   if (validator === undefined || positionals.length !== 1) {
     console.error(`unknown validator ${JSON.stringify(positionals[0])}; --liste prints the names`);
     return 2;

@@ -18,7 +18,10 @@
   deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
 - Ergebnis-Speicher: je Validator eine Aufgabe `val-<name>` in `vite.config.ts` (Liste über
   `node tools/pc1/validator_einzeln.mjs --liste`; Liste, Zusatz-Schalter, Kerne und Interpreter fragt sie per `python -c`
-  aus `run_all_validators.py` ab, gleiche Aufrufzeile und Exitcode wie `run_all_validators.py --strict`), über
+  aus `run_all_validators.py` ab, gleiche Aufrufzeile und Exitcode wie `run_all_validators.py --strict`; ein Name aus dem
+  TS-Register `tools/pruefer/liste.ts` startet `node tools/pruefer/pruefe.ts` statt des Python-Skripts gleichen Namens.
+  Dazu `pruefer-typen` (tsc), `pruefer-lint` (ESLint und Prettier über `tools/pruefer`) und `pruefer-<name>` je
+  vitest-Datei unter `tools/pruefer/`), über
   `vp run` mit dem vite-plus-Fork, Speicher `D:/Millennium-Dawn/.git/vp-cache`. Der Schlüssel besteht aus den gelesenen
   Dateien und `pyproject.toml`, ohne `.venv` und Werkzeug-Caches. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
   läuft alles; das Log nennt die Trefferquote, Ziel ≥ 80 %. Je Lauf wird ein zufälliger Treffer ohne Speicher

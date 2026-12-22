@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { auswahlAufgabe } from '@juliusicon/pruefen/karte';
 import { defineConfig } from 'vite-plus';
 
@@ -46,6 +47,19 @@ const tasks: Record<string, Task> = {};
 for (const name of names)
   tasks[`val-${name}`] = {
     command: `node tools/pc1/validator_einzeln.mjs ${name} --path . --strict --no-color`,
+    cache: AUTO,
+  };
+tasks['pruefer-typen'] = { command: 'node node_modules/@typescript/native/bin/tsc -p .', cache: AUTO };
+tasks['pruefer-lint'] = {
+  command: 'node node_modules/eslint/bin/eslint.js . --max-warnings 0 && node node_modules/prettier/bin/prettier.cjs --check tools/pruefer',
+  cache: AUTO,
+};
+const testDateien = execFileSync('git', ['ls-files', 'tools/pruefer/**/*.test.ts'], { encoding: 'utf8' })
+  .split(/\r?\n/)
+  .filter(d => d.length > 0);
+for (const datei of testDateien)
+  tasks[`pruefer-${path.basename(datei, '.test.ts')}`] = {
+    command: `node node_modules/vite-plus/bin/vp test run ${datei}`,
     cache: AUTO,
   };
 tasks['lauf'] = { command: `node -e "" ${process.env['PRUEFEN_LAUF'] ?? 'manuell'}`, cache: false };
