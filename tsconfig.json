@@ -1,4 +1,4 @@
 {
   "extends": "@juliusicon/tsconfig/node.json",
-  "include": ["tools/pruefer/**/*.ts"]
+  "include": ["tools/pruefer/**/*.ts", "tools/werkzeuge/**/*.ts"]
 }

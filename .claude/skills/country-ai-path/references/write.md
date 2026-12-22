@@ -234,7 +234,7 @@ Name the helper `TAG_ai_alt_path` for the non-historical flags and `TAG_ai_any_p
 include historical too. A single reader outside `ai_will_do` may instead pair the plain trigger with
 its not trigger: `DEN_ai_historical_path = yes` + `DEN_ai_not_historical_path = no` (§8).
 
-`ai_path_report.py` reports both failures: a focus alive under an alt rule only because historical is
+`ai-path-report.ts` reports both failures: a focus alive under an alt rule only because historical is
 on, and a decision gate that is dead under `NO_PATH` or visible during an alt path.
 
 **Precondition.** The collapsed shape is behaviour-identical to the old three-modifier form only
@@ -276,7 +276,7 @@ weighting) keeps its place and form — never fold a guard into a path trigger, 
 Don't write these by hand. Author the mapping and run:
 
 ```bash
-python tools/standardization/apply_ai_path_weights.py --tag DEN --map <file or ->
+node tools/werkzeuge/ki-pfad/apply-ai-path-weights.ts --tag DEN --map <file or ->
 ```
 
 Mapping format — one `group` line per ownership group, an optional `boost` default, then one line

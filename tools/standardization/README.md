@@ -100,7 +100,7 @@ python3 standardize_ideas.py input.txt -o output.txt --backup --verbose
 
 No script sweeps these. `validate_ideas.py` flags `allowed` and `available` blocks on ideas in a slotless category, and equipment bonuses without `instant = yes`. `validate_modifiers.py` flags redundant `enable` gates on dynamic modifiers. Fix new cases by hand.
 
-### AI Path Weights (`apply_ai_path_weights.py`)
+### AI Path Weights (`tools/werkzeuge/ki-pfad/apply-ai-path-weights.ts`)
 
 Writes the `ai_will_do` path modifiers for a country's AI path game rule (issue #3162) from a
 mapping of focus id to ownership group, so the two-line boost/killswitch pair does not have to be
@@ -119,8 +119,8 @@ duplicated focus id, a shared focus file, unbalanced braces, or a rewrite that i
 **Usage:**
 
 ```bash
-python3 apply_ai_path_weights.py --tag DEN --map plan.txt --dry-run
-python3 apply_ai_path_weights.py --tag DEN --map -
+node tools/werkzeuge/ki-pfad/apply-ai-path-weights.ts --tag DEN --map plan.txt --dry-run
+node tools/werkzeuge/ki-pfad/apply-ai-path-weights.ts --tag DEN --map -
 ```
 
 Mapping format (`#` comments allowed):
@@ -135,7 +135,7 @@ DEN_red_bloc socialist 150
 DEN_army_reform -
 ```
 
-Pair it with `tools/analysis/ai_path_report.py`, which decides which focuses belong to which group
+Pair it with `tools/werkzeuge/ki-pfad/ai-path-report.ts`, which decides which focuses belong to which group
 and re-checks the result for killswitch orphans.
 
 ### Military Industrial Organizations (`standardize_mio.py`)

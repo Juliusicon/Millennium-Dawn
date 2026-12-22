@@ -1,6 +1,6 @@
 # AI path audit reference
 
-Read after `ai_path_report.py --tag <TAG>`, never before. The report decides the
+Read after `ai-path-report.ts --tag <TAG>`, never before. The report decides the
 mechanical questions. This file is the judgment it cannot make.
 
 ## What the report already answers

@@ -508,7 +508,7 @@ Metrics, reference analysis, and review tools.
 
 | Script                              | Description                                                                                                                                                      |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ai_path_report.py**               | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans, and the burdens/mechanics the AI must be able to resolve (issue #3162)     |
+| **ai-path-report.ts**               | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans and the burdens the AI must resolve; `tools/werkzeuge/ki-pfad/` (#3162)     |
 | **benchmark_report.py**             | Reports headless runs from game.log and error.log: run comparisons, country series, spreads, wars, decision and option counts, law churn, error shapes           |
 | **calculate_days.py**               | Calculates days from January 1st for the HOI4 date system                                                                                                        |
 | **content_coverage.py**             | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |

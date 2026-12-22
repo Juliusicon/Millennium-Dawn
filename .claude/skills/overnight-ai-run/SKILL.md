@@ -114,7 +114,7 @@ and ask only for the delta:
   measure, and what merged since the last run.
 - **Focus stall causes:** for the countries idle longest in the last run, read their
   completed focuses from a snapshot and classify each frontier focus (mutually
-  exclusive, blocked, zero weight, bypassed, unexplained) with `ai_path_report.py`.
+  exclusive, blocked, zero weight, bypassed, unexplained) with `tools/werkzeuge/ki-pfad/ai-path-report.ts`.
 
 Review each handoff before you use it.
 

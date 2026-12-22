@@ -14,7 +14,7 @@ Requested arguments: $ARGUMENTS
 ## Context budget
 
 Focus trees run 8k–42k lines. **Never read one end to end, and never open another country's tree to
-learn a shape.** Everything you need about the tree comes from `ai_path_report.py`; grep for the
+learn a shape.** Everything you need about the tree comes from `ai-path-report.ts`; grep for the
 specific lines it names. Templates for every artefact are in
 [references/write.md](references/write.md).
 
@@ -30,7 +30,7 @@ Branch `<tag-lower>-ai-paths` off main.
 ## 2. Facts
 
 ```bash
-python tools/analysis/ai_path_report.py --tag TAG
+node tools/werkzeuge/ki-pfad/ai-path-report.ts --tag TAG
 ```
 
 The first line of the report decides which of three shapes you are in:
@@ -72,7 +72,7 @@ Every artefact from [references/write.md](references/write.md). Focus weights ar
 hand: author the mapping and run
 
 ```bash
-python tools/standardization/apply_ai_path_weights.py --tag TAG --map <mapping>
+node tools/werkzeuge/ki-pfad/apply-ai-path-weights.ts --tag TAG --map <mapping>
 ```
 
 Loc drafting and `_desc` sentence-count fixes go to a `localisation-editor` subagent on haiku.
@@ -125,7 +125,7 @@ the default base.
 
 ## 5. Verify
 
-Re-run `ai_path_report.py --tag TAG`: 0 orphans in every state, no additive path modifiers, no
+Re-run `ai-path-report.ts --tag TAG`: 0 orphans in every state, no additive path modifiers, no
 unreferenced flags, rule and wiring clean, a clean `mechanics` section (no burden whose cures are all
 dead in a state, no cure focus at flat base, no AI-untakeable cure decision left without an AI route;
 the `nothing relieves` line is inventory, not a failure — say in the PR which entries you judged
