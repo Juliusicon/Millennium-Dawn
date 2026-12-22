@@ -106,90 +106,6 @@ category name. Do not read it whole. Track a backlog in a GitHub issue, not in a
 - Everything that fans out shares `cpu_budget()` in `tools/shared_utils.py`: 75% of the
   cores locally, all of them on CI. `MD_MAX_WORKERS=N` overrides it.
 
-## CI artifacts and reports
-
-- `test-suite.yml` has read-only repository permissions, including its `report`
-  job. A `pull_request` run, re-runs included, validates its event's head and base. A
-  dispatch looks the PR up, which is the explicit refresh to its live head. The report
-  publisher leaves the PR comment alone when the head has since moved. A head
-  predating the tooling contract stops with one error asking to merge main. The
-  report and base scan run the head's scripts with the workflow's flags, so a new
-  flag joins the contract.
-- `detect-changes` uses `collect_changed_files.py` and `change_groups.py`.
-  `validate-paths` reads the git index. `prepare-workspace` shares one sparse artifact
-  across the core, targeted-a, and targeted-b batches. It has no `.git`, includes
-  only `map/definition.csv` and `map/adjacency_rules.txt` from `map/`, and ships
-  entity definitions from `gfx/entities/` and `gfx/models/` without the model binaries.
-  Decision-icon sizes are checked only where the texture is available.
-- `tools-quality` runs Ruff, Black, pylint, mypy, jscpd, the staged-validator
-  integration, and `validate_tools.py`. Coverage runs on Linux only.
-- `workflow_dispatch` takes `pr_number`, `head_sha`, and `base_sha`, and skips
-  diff-scoped style sections. A PR dispatch requires `head_sha` so its run title
-  pins the validated commit. It runs with main's token and cache scope, so it refuses
-  fork PRs; their `pull_request` runs validate them. `nightly-pr-validation.yml`
-  re-dispatches same-repository PRs with no successful run on their current head and
-  base. `validator-cache.yml` rebuilds main's baseline.
-- `validator-cache.yml` runs on every push to main. It saves each complete run as that
-  commit's baseline (`md-baseline-v1-<os>-<hash>-<sha>-*`), even when the alarm fails.
-  The alarm compares the run with the last accepted one (`md-accepted-v1-*`) and goes
-  red on new errors until they are fixed. Main's run also widens diff-scoped checks to
-  their whole domain through `baseline_args` (party-loc audits every tag).
-- The report restores only the baseline of the PR's merge base, the main commit its
-  content started from, and checks the commit in the meta. Against main's tip, fixes
-  main made after the branch point would read as the PR's findings. When main has not
-  saved one, the advisory `baseline-scan` job scans the merge base in the same run:
-  the PR's tooling over the base content, no shared cache, a 20-minute budget. The
-  report reads its artifact and marks the source. The scan saves no cache entry,
-  because a dispatched run on main would let PR tooling write a main-scoped baseline.
-  With neither, the comparison is unavailable.
-- Main's findings in a file the PR renamed count as the new path's, in the file
-  field and in messages. A finding that names only a basename does not move.
-- Each main finding matches one PR finding with the same category, file, and message.
-  `detect-changes` ships the merge-base diff's hunk headers, so a match also needs the
-  same place: main's line shifted past the PR's edits, or the same changed hunk.
-  Fixing one copy and adding another elsewhere reads NEW, and so does a block moved
-  within a file. Findings with no line or only a basename match by count.
-- Main's findings come only from the validators the PR ran, so a severity difference
-  is a real transition: RAISED (warning to error) or LOWERED (error to warning).
-  This needs batch spec names to equal the script-derived sidecar names.
-- When a PR changes validator code or reference data, both scans use its validators,
-  so findings that code adds to unchanged content read EXISTING. `detect-changes`
-  flags this and the report says so. The base scan also restores main's own baseline
-  of the merge base, keyed by the base's own validator hash, and the report lists per
-  category what the PR's validators add to and drop from it.
-- The validator hash covers `tools/validation` sources and data, `shared_utils.py`,
-  `validation_config.json`, `resources/documentation/`, and the typo watchlist. All
-  four `hashFiles` sites must match, and each checkout must hold those files.
-- `changelog-conflict-fixer.yml` merges main into same-repo PRs whose only conflict is
-  `Changelog.txt`, then dispatches the suite. `changelog-lint.yml` checks entry order
-  and warns, without failing, about exact repeats and untidy entries;
-  `python3 tools/merge_changelog.py --fix` repairs both. Its sparse checkout holds only
-  `Changelog.txt` and `check_changelog.py`, so that script imports no other tools.
-- The report uploads `report.md` and `comment.json` in `validation-report`.
-  `validation-report.yml` publishes the comment after the Test Suite completes,
-  including failed runs. It checks out only the default branch's trusted code and
-  reads the artifact as data outside the checkout. Only this publisher has
-  `pull-requests: write`; its other permissions are `actions: read` and
-  `contents: read`. It has no checks, contents, or issues write access.
-- The publisher verifies the source workflow, repository, run attempt, PR, and
-  validated head against GitHub before writing. Fork runs often have an empty
-  `pull_requests` list, so the pinned run title identifies the target. The PR's
-  head repository and branch must also match the source run. Dispatches can publish
-  only to same-repository PRs. Closed PRs and moved heads are left alone; unreadable
-  PRs and malformed or missing payloads fail publishing. Artifact mentions are
-  disabled. The new workflow must land on the default branch before it can run.
-- The comment lists new findings against main's baseline first, then findings in
-  touched files. A clean run removes the older comment. If change detection
-  succeeds and every validation job is skipped, `--no-tests-selected` also removes
-  the older comment instead of posting an empty report. Empty results without that
-  flag still report missing output. The workflow no longer writes Checks API
-  annotations; the validation jobs and suite gate remain the merge checks. Section
-  titles derive from artifact directory names, so keep those slugs stable.
-- Every validator writes a sidecar, even when clean, and the baseline meta lists them.
-  A missing, extra, or malformed sidecar makes the baseline unavailable, so the report
-  drops the NEW tags instead of reading lost findings as new. `baseline_check.py`
-  refuses a run with no sidecars or a malformed one, and saves neither baseline.
-
 ## Validation config
 
 `validation_config.json` at the repo root holds every suppression list the validators and `tools/analysis/ai_path_report.py` read: false positives, exemptions, and known-good names. To add or drop an entry, edit the JSON, not the validator.
@@ -199,7 +115,7 @@ category name. Do not read it whole. Track a backlog in a GitHub issue, not in a
 - `missing_auto_icon_exempt_categories` matches exact scripted-panel idea categories. It suppresses only absent implicit icons; explicit pictures, case mismatches, and WIP icons pending art are still checked.
 - `shared_utils.validation_config(validator, key)` returns one list. A missing file, section, or key raises, and so does a `version` other than 1.
 - Rule sets that describe the engine (block keywords, vanilla loc keys, placeholder textures, naming-convention prefixes) stay in code. Only lists that silence findings on specific content belong in the config.
-- A config edit behaves like a validator edit. The file is in every disk-cache fingerprint and the CI validator hash, `change_groups.py` runs the full suite for it, and every CI checkout plus `staged_sparse_profile.txt` includes it. CI also scans existing focus files when the config changes; style checks on other files remain diff-scoped. `config_drift_test.py` pins that wiring. The workshop publisher excludes it.
+- A config edit behaves like a validator edit. The file is in every disk-cache fingerprint. CI also scans existing focus files when the config changes; style checks on other files remain diff-scoped. `config_drift_test.py` pins that wiring. The workshop publisher excludes it.
 
 ## Refreshing vanilla-derived data
 

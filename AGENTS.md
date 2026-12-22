@@ -63,7 +63,6 @@ prefixes or session IDs.
   than 25.1 has no `--group`, so install the listed packages by name.
 - For docs-site changes, follow [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 - Standardization: [tools/standardization/README.md](tools/standardization/README.md).
-  Branch summary: `python3 tools/analysis/review_branch.py [base-branch]`.
 - Per-building and resource GDP factors live only in the `@gdp_*` constants of
   `common/scripted_effects/00_money_system.txt`.
 
