@@ -10,7 +10,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@juliusicon/eslint": "file:vendor/eslint-1.2.0.tgz",
-    "@juliusicon/pruefen": "file:vendor/pruefen-1.2.12.tgz",
+    "@juliusicon/pruefen": "file:vendor/pruefen-1.3.0.tgz",
     "@juliusicon/tsconfig": "file:vendor/tsconfig-1.0.0.tgz",
     "@types/node": "26.6.5",
     "@typescript/native": "npm:typescript@7.1.2",
