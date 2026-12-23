@@ -39,6 +39,8 @@ jobs:
       PR_NUMMER: ${{ github.event.pull_request.number }}
       STAND: ${{ github.sha }}
       REPO: ${{ github.repository }}
+      # vcvarsall startet sonst je Aufruf den Telemetrie-Sender (23.12.2026: 15–38 s je Aufruf unter Last).
+      VSCMD_SKIP_SENDTELEMETRY: "1"
     steps:
       - name: Arbeitskopie wählen
         shell: pwsh
@@ -222,8 +224,10 @@ jobs:
           & $b[0] @($b | Select-Object -Skip 1)
           exit $LASTEXITCODE
 
+      # Auf main nach dem Puffer; in der Bauphase (tools/pruefen/bauphase.mjs) wartet der Puffer immer, dann nur im vollen Lauf
+      # per workflow_dispatch am Etappenende.
       - name: Nachlauf (Lieferkette, toter Code, Sanitizer)
-        if: github.event_name == 'push' && env.FERTIG != '1'
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
         shell: pwsh
         working-directory: ${{ env.WT }}
         env:
@@ -234,7 +238,7 @@ jobs:
           exit $LASTEXITCODE
 
       - name: Puffer grün merken
-        if: github.event_name == 'push' && env.FERTIG != '1'
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
         shell: pwsh
         run: |
           node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
