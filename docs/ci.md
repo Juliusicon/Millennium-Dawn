@@ -44,7 +44,11 @@
     (`waechter.tests.geschuetzt`).
   - Große Dateien: neue Datei über 512 KB oder binär ist rot, außer in den Spielordnern bis zu ihrer größten Datei
     (`waechter.repo.erlaubt`).
-  - Rauchtest: keiner, weil das Spiel nur der Nutzer startet; Läufe im Spiel gehen über `D:/HOI4-MD-Performance`.
+  - Rauchtest: die Ablauf-Prüfung (`ablauf` in `pruefung.json`, Baustein `pruefen`), ein Paradox-Abgleich ohne Spielstart
+    unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option
+    müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie;
+    Läufe im Spiel gehen über `D:/HOI4-MD-Performance`. Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
+    „Prüfen“), den Beleg unter `out/belege/` in den PR.
   - Budget gegen main: keins (Issue #49).
 - Unterdrückungen: neue `@ts-ignore`, `@ts-expect-error` oder `eslint-disable` in `.ts`/`.mjs` sind rot.
 - Nachlauf auf main: alles, was die Test-Karte im PR nicht auswählt.

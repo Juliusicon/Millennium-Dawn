@@ -13,6 +13,11 @@
     },
     { "lock": ["package.json", "bun.lock"], "vorhanden": "node_modules/vite-plus", "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]] }
   ],
+  "ablauf": {
+    "adapter": ["node", "tools/pruefer/ablauf/adapter.ts", "{wurzel}"],
+    "ordner": "tools/pruefer/ablauf/aufzeichnungen",
+    "grenze_s": 45
+  },
   "waechter": {
     "tests": {
       "dateien": ["tools/tests/**/*_test.py", "tools/tests/**/conftest.py"],

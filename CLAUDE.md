@@ -53,6 +53,9 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 - Eigener Validator: `node tools/pruefer/pruefe.ts <name> --path . --strict` für die Namen aus
   `node tools/pruefer/pruefe.ts --liste`, sonst `py -3.14 tools/validation/validate_<name>.py --path . --strict` (ohne
   `--strict` Exit 0 trotz Fehlern).
+- Ablauf-Prüfung (Paradox-Abgleich, committeter Stand): `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`;
+  Rot-Beweis `… rot abgleich --stand <sha>`; neu aufnehmen `… aufnehmen abgleich --quelle <Quelle>` mit der Quelle
+  `tools/pruefer/ablauf/aufzeichnungen/abgleich.quelle.jsonl`.
 - Eine Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`; TypeScript
   `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
