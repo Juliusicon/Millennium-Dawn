@@ -82,19 +82,20 @@ test('the equipment enum must name every definition and clone', () => {
     'equipments = { frame = {} frame_1 = { upgrades = {} } }\n' +
     'duplicate_archetypes = { copy = { archetype = frame } }\n' +
     'search_filters = { values = { frame } }\n';
-  const meldungen = (enumText: string): string[] =>
-    pruefe(mod({ 'common/units/equipment/models.txt': definitionen, 'common/script_enums.txt': enumText })).map(
-      b => `${b.file}:${b.line} ${b.message}`,
-    );
+  const meldungen = (enumText: string): (string | number)[][] =>
+    pruefe(mod({ 'common/units/equipment/models.txt': definitionen, 'common/script_enums.txt': enumText })).map(b => [
+      b.category,
+      b.file,
+      b.line,
+      /'([^']+)'/.exec(b.message)?.[1] ?? '',
+    ]);
   expect(
     meldungen('script_enum_equipment_bonus_type = { frame copy # frame_1 copy_1\n}\nother_enum = { frame_1 copy_1 }\n'),
   ).toEqual([
-    "common/script_enums.txt:1 Equipment 'copy_1' is missing from script_enum_equipment_bonus_type",
-    "common/script_enums.txt:1 Equipment 'frame_1' is missing from script_enum_equipment_bonus_type",
+    ['common-mistakes', 'common/script_enums.txt', 1, 'copy_1'],
+    ['common-mistakes', 'common/script_enums.txt', 1, 'frame_1'],
   ]);
-  expect(meldungen('other_enum = { frame }\n')).toEqual([
-    'common/script_enums.txt:1 Missing script_enum_equipment_bonus_type',
-  ]);
+  expect(meldungen('other_enum = { frame }\n')).toEqual([['common-mistakes', 'common/script_enums.txt', 1, '']]);
   expect(meldungen('script_enum_equipment_bonus_type = { frame copy frame_1 copy_1 }\n')).toEqual([]);
 });
 

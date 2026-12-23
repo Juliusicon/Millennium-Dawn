@@ -14,8 +14,7 @@
   `node_modules` per `npm install --no-package-lock` (Merker über `package.json` und `bun.lock`).
 - Befehl: `node tools/pc1/validatoren.mjs --stichprobe 1`, eine Hülle um `pruefe()` aus dem Baustein: Python aus der
   `.venv`, höchstens 3 Validatoren zugleich, `MD_MAX_WORKERS` = gebuchte Kerne / 3. Am PR zuerst ruff, black, pylint und
-  mypy über `pre-commit run <hook> --files` auf die geänderten `tools/**/*.py`, danach pytest über die Testdateien,
-  deren Name zu einer geänderten Datei passt (`<modul>_test.py`).
+  mypy über `pre-commit run <hook> --files` auf die geänderten `tools/**/*.py`; pytest gibt es nicht mehr.
 - Ergebnis-Speicher: je Validator eine Aufgabe `val-<name>` in `vite.config.ts` (Liste über
   `node tools/pc1/validator_einzeln.mjs --liste`; Liste, Zusatz-Schalter, Kerne und Interpreter fragt sie per `python -c`
   aus `run_all_validators.py` ab, gleiche Aufrufzeile und Exitcode wie `run_all_validators.py --strict`; ein Name aus dem
@@ -38,8 +37,8 @@
   kommt neu, wenn sich `package.json` oder `bun.lock` ändert. Ein weiterer Messbefehl ist eine Alternative in
   `belege.json` `leistung.muster`. Bilder gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
 - Vier Prüfungen (Wächter `{baustein}/waechter.mjs alle`, Einstellung `waechter` in `pruefung.json`):
-  - Abgeschwächte Tests: in `tools/tests/**/*_test.py` und `conftest.py` eine geänderte oder gelöschte Assertion,
-    `skip`/`xfail`, `collect_ignore`, `--deselect`/`--ignore` oder höhere Zeitgrenze nur mit PR-Zeile
+  - Abgeschwächte Tests: in `tools/pruefer/**/*.test.ts` eine geänderte oder gelöschte Assertion,
+    `skip`/`xfail` oder höhere Zeitgrenze nur mit PR-Zeile
     `Test geändert: <Datei:Zeile> – <Grund>`; ebenso jede Änderung an `pyproject.toml` und `validation_config.json`
     (`waechter.tests.geschuetzt`).
   - Große Dateien: neue Datei über 512 KB oder binär ist rot, außer in den Spielordnern bis zu ihrer größten Datei
@@ -57,9 +56,4 @@
 
 Den roten Validator aus dem Log einzeln: `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color`, über
 den Speicher `node tools/pc1/validatoren.mjs --aufgabe val-<name>`. Rote Python-Werkzeuge: den Format-Befehl aus
-`CLAUDE.md` auf die genannten Dateien, dann die Testdatei.
-
-## Fallen der Prüf-Werkzeuge
-
-- `tools/tests/assets/md_art_convert_test.py` scheitert unter Windows schon beim Sammeln (`convert` ist dort kein
-  ImageMagick); `pytest` darum nur gezielt je Datei.
+`CLAUDE.md` auf die genannten Dateien.

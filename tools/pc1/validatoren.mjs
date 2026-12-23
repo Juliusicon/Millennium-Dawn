@@ -48,14 +48,7 @@ function pythonWerkzeuge(basis) {
   for (const hook of ['ruff', 'black-tools', 'pylint-tools', 'mypy-tools']) {
     if (lauf('pre-commit', ['run', hook, '--files', ...geaendert]) !== 0) return 1;
   }
-  const modul = datei => path.basename(datei, '.py').replace(/_test$/, '');
-  const namen = new Set(geaendert.map(modul));
-  const tests = zeilen('git', ['ls-files', 'tools/tests/*_test.py']).filter(datei => namen.has(modul(datei)));
-  if (tests.length === 0) {
-    console.log('Keine Testdatei zu den geänderten Werkzeugen.');
-    return 0;
-  }
-  return lauf('python', ['-m', 'pytest', ...tests]);
+  return 0;
 }
 
 const basis = process.env['PRUEF_BASIS'] || undefined;

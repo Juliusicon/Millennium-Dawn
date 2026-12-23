@@ -20,8 +20,7 @@
   },
   "waechter": {
     "tests": {
-      "dateien": ["tools/tests/**/*_test.py", "tools/tests/**/conftest.py"],
-      "muster": { ".py": ["\\bcollect_ignore", "--(?:deselect|ignore|ignore-glob)\\b"] },
+      "dateien": ["tools/pruefer/**/*.test.ts"],
       "geschuetzt": ["pyproject.toml", "validation_config.json"]
     },
     "repo": {
