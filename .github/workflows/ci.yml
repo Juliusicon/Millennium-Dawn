@@ -13,4 +13,4 @@ jobs:
     uses: ./.github/workflows/geteilt-pruefen.yml
     with:
       haupt: D:/Millennium-Dawn
-      job-minuten: 43
+      job-minuten: 112
