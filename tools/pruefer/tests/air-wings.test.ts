@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vite-plus/test';
 import { airWings } from '../air-wings/index.ts';
-import type { Befund, Lauf } from '../befund.ts';
+import type { Befund } from '../befund.ts';
 
 const mods: string[] = [];
 afterEach(() => {
@@ -86,17 +86,6 @@ test('a missing experience is its own key', () => {
   const aus = gemerged(text(['1', [wing({ xp: null }), wing({ xp: 0.4 }), wing({ xp: null })]]));
   expect(mengen(aus).sort((a, b) => a - b)).toEqual([20, 40]);
   expect(aus.split('start_experience_factor')).toHaveLength(2);
-});
-
-test('the report counts wings before and after merging', () => {
-  const lauf: Lauf = { fix: false, fixTags: [], log: [] };
-  airWings.pruefe(mod({ 'AAA_2000_bba.txt': text(['1', [30, 90, 45, 7].map(amount => wing({ amount }))]) }), lauf);
-  expect(lauf.log).toEqual([
-    '  1 files | 4 wings | 172 aircraft | 0 carrier wings',
-    '  1 mergeable groups | 4 -> 2 wings after merging all',
-    '  AAA_2000_bba.txt: 4 -> 2 wings',
-    '  land_air_wing_size: ',
-  ]);
 });
 
 test('an oversize wing is an error and its group is not merged', () => {

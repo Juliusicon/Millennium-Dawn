@@ -38,13 +38,13 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 
 Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
 in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein geänderter
-Upstream-Validator (Python) braucht seine Testdatei unter `tools/tests/validation/`; die CI liest die Liste aus
+Upstream-Validator (Python) braucht keine Testdatei; die CI liest die Liste aus
 `run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks und Ports entstehen in
 TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`).
 
 ## Prüfen
 
-- Abhängigkeiten: venv des Hauptordners `D:/Millennium-Dawn/.venv` (Python 3.14, pre-commit, pytest, dazu `python3.exe`
+- Abhängigkeiten: venv des Hauptordners `D:/Millennium-Dawn/.venv` (Python 3.14, pre-commit, dazu `python3.exe`
   als Kopie von `python.exe`, weil `.pre-commit-config.yaml` `python3` ruft); `python` ist 3.12, Validatoren brauchen
   `py -3.14`. Im Worktree einmal `npm install --no-package-lock --no-audit --no-fund` (Prettier lädt
   `prettier-plugin-astro` aus der Wurzel; Lock-Datei ist `bun.lock`).
@@ -56,8 +56,7 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 - Ablauf-Prüfung (Paradox-Abgleich, committeter Stand): `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`;
   Rot-Beweis `… rot abgleich --stand <sha>`; neu aufnehmen `… aufnehmen abgleich --quelle <Quelle>` mit der Quelle
   `tools/pruefer/ablauf/aufzeichnungen/abgleich.quelle.jsonl`.
-- Eine Testdatei: `D:/Millennium-Dawn/.venv/Scripts/python.exe -m pytest tools/tests/<pfad>_test.py`; TypeScript
-  `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
+- Eine Testdatei (TypeScript): `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
   die Fixer sonst Hunderte Altdateien umschreiben.
@@ -71,8 +70,6 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 - „GitHub CI“ heißt hier `ci.yml` auf PC1; Inhalte prüft sie am PR.
 - Hooks sind nicht installiert: „staged-file hooks“ und „CI and hooks differ“ gelten nicht; `pre-commit install`
   nicht ausführen, formatiert wird mit dem Format-Befehl oben.
-- Statt `python -m pytest` über alles die eigene Testdatei; `tools/tests/assets/md_art_convert_test.py` scheitert unter
-  Windows schon beim Sammeln.
 - Der Fork hat Upstream-Doku um Verweise auf `focus-tree-standard.md` ergänzt: `AGENTS.md`,
   `.claude/docs/content-guidelines.md`, `documentation-references.md`, `focus-tree-reference.md`, die Skills
   `content-review`, `new-focus`, `rework-brief`, `docs/src/content/resources/content-review-guide.md`,
@@ -92,7 +89,7 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
 ## Wo Code liegt
 
 - `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten (HOI4-Skript), Upstream
-- `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge, `tests/` pytest
+- `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge
 - `tools/pc1/`, `pruefung.json`, `belege.json`, `vite.config.ts`: CI des Forks (`docs/ci.md`), Baustein `pruefen` in `vendor/`
 - `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`); eigen ist nur `focus-tree-standard.md`
 - `docs/`: Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks

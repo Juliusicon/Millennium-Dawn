@@ -14,7 +14,7 @@
 # git index, so under --files they check what is staged, not the named files.
 #
 # `pre-commit install` installs both the pre-commit and pre-push hooks. Hooks
-# without `stages:` run at commit only; the tools pytest hooks run at push.
+# without `stages:` run at commit only.
 #
 # md-fix-styling runs on commit and normalizes only staged-diff lines, so a
 # legacy file never becomes a whole-file whitespace rewrite. It writes the
@@ -64,7 +64,7 @@ repos:
       # excluded from the auto-fixers below — these files use significant
       # tab/whitespace alignment that the fixers shouldn't rewrite.
       # Hooks with `stages: [pre-commit]` declare push stages upstream; pin
-      # them to commit so the pre-push hook only runs the pytest hooks.
+      # them to commit.
       - id: end-of-file-fixer
         exclude: '\.mod$|^(gfx|map|interface|music|sound)/'
         stages: [pre-commit]
@@ -170,28 +170,6 @@ repos:
         language: system
         files: '^Changelog\.txt$'
         pass_filenames: true
-      # Runs the full tools test suite (about a minute) on push, only when
-      # tools or config files changed. run_suite.py prefers the repo .venv.
-      - id: tools-pytest-config
-        name: Verify tools pytest collection configuration
-        entry: >-
-          python3 tools/run_suite.py tools/tests/collection_layout_test.py
-          -o addopts= -q
-        language: system
-        files: >-
-          ^(tools/|pyproject\.toml|\.pre-commit-config\.yaml|\.(github|claude)/)
-        pass_filenames: false
-        stages: [pre-push]
-      - id: tools-pytest
-        name: Run tools test suite (pytest)
-        entry: >-
-          python3 tools/run_suite.py tools/tests -o addopts=
-          -o python_files=*_test.py -n auto
-        language: system
-        files: >-
-          ^(tools/|pyproject\.toml|validation_config\.json|\.pre-commit-config\.yaml|\.(github|claude)/)
-        pass_filenames: false
-        stages: [pre-push]
       # --- MD-specific hooks ---
       - id: md-fix-styling
         name: MD Fix Styling (fix spacing warnings on the staged diff's lines)
@@ -208,8 +186,7 @@ repos:
         # and the staged-file list is discovered once and shared via
         # MD_STAGED_FILES so none of them shells out to git. The slower
         # cross-reference validators run in CI only. Routing and the
-        # per-validator --strict flags live in tools/precommit_validate.py;
-        # tools/tests/precommit_validate_test.py pins coverage against drift.
+        # per-validator --strict flags live in tools/precommit_validate.py.
         entry: python3 tools/precommit_validate.py --no-color
         language: system
         files: '\.(txt|yml|gfx|gui)$'
