@@ -2,7 +2,7 @@
 """Refresh every vanilla-derived file the validators read, from a local HOI4 install.
 
 CI has no game installed, so validate_defines, validate_file_paths,
-validate_gfx_references, validate_modifiers and validate_oob_units fall back to
+validate_gfx_references, validate_modifiers and validate_entity_references fall back to
 committed copies of vanilla data. A game update leaves those stale: a modifier Paradox added after
 the last refresh reads as a typo. Run this after a HOI4 version bump, from the
 mod root:
@@ -278,7 +278,7 @@ def _refresh_entities() -> str:
         "vanilla_entities.txt",
         [
             "# Vanilla Hearts of Iron IV entity names, lowercased (base + DLC gfx).",
-            "# Used by validate_oob_units.py so a create_equipment_variant model",
+            "# Used by validate_entity_references.py so a create_equipment_variant model",
             "# naming a vanilla entity is not flagged.",
         ],
         names,

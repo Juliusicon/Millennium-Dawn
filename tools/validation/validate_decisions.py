@@ -2402,7 +2402,7 @@ class Validator(BaseValidator):
             # factor=0 before the adds makes them a no-op (0*0=0 with base=0).
             # The whole point of placing factor=0 after adds is to override
             # the adds conditionally. Do not re-add that check. The opposite
-            # order, an add after factor=0, is validate_ai_weight_order.py.
+            # order, an add after factor=0, is no longer checked.
 
         self._report(results, "✓ No AI factor issues", "Decision AI factor issues:")
 

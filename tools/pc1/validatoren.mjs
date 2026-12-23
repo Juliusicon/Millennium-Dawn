@@ -61,7 +61,7 @@ process.exit(
   await pruefe({
     wurzel,
     ziel: values.aufgabe,
-    umgebung: { PATH, PYTHONUTF8: '1', MD_MAX_WORKERS: String(Math.max(1, Math.floor(budget / PARALLEL))) },
+    umgebung: { PATH, PYTHONUTF8: '1', MD_NO_CACHE: '1', MD_MAX_WORKERS: String(Math.max(1, Math.floor(budget / PARALLEL))) },
     parallel: PARALLEL,
     stichprobe,
     stichprobeMuster: /^val-/,

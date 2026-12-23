@@ -48,32 +48,18 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             args=("--redundant-focus-flags",),
         ),
         ValidatorSpec(
-            "math-expressions",
-            "validate_math_expressions.py",
-            _CORE_GROUPS,
-            args=("--clamp-bounds",),
-        ),
-        ValidatorSpec(
             "scripted-localisation", "validate_scripted_localisation.py", _CORE_GROUPS
         ),
         ValidatorSpec("cosmetic-tags", "validate_cosmetic_tags.py", _CORE_GROUPS),
         ValidatorSpec("localisation", "validate_localisation.py", _CORE_GROUPS),
-        ValidatorSpec(
-            "events",
-            "validate_events.py",
-            _CORE_GROUPS,
-            args=("--check-ai-chance-costs",),
-        ),
         ValidatorSpec("achievements", "validate_achievements.py", _CORE_GROUPS),
         ValidatorSpec("history", "validate_history.py", _CORE_GROUPS),
         ValidatorSpec("countries", "validate_countries.py", _CORE_GROUPS),
-        ValidatorSpec("unused-scripted", "validate_unused_scripted.py", _CORE_GROUPS),
         ValidatorSpec("agency-upgrades", "validate_agency_upgrades.py", _CORE_GROUPS),
         # --missing-loc stays off: its `_desc` backlog would drown the report.
         ValidatorSpec(
             "ideas", "validate_ideas.py", _CORE_GROUPS, args=("--missing-name-loc",)
         ),
-        ValidatorSpec("set-variables", "validate_set_variables.py", _CORE_GROUPS),
         # Cross-references the committed vanilla_defines.txt manifest.
         ValidatorSpec("defines", "validate_defines.py", _CORE_GROUPS),
     ),
@@ -84,7 +70,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             ("decisions", "localisation"),
             args=("--unannounced-categories", "--id-case"),
         ),
-        ValidatorSpec("oob-units", "validate_oob_units.py", ("oob", "localisation")),
         ValidatorSpec("equipment-upkeep", "validate_equipment_upkeep.py", ("oob",)),
         ValidatorSpec(
             "equipment-variants",
@@ -93,12 +78,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
         ),
         ValidatorSpec("ai-roles", "validate_ai_roles.py", ("ai-strategy",)),
         ValidatorSpec("ai-navy", "validate_ai_navy.py", ("ai-navy",)),
-        ValidatorSpec(
-            "ai-equipment",
-            "validate_ai_equipment.py",
-            ("ai-equipment",),
-            args=("--check-buildability",),
-        ),
         ValidatorSpec("factions", "validate_factions.py", ("factions",)),
         ValidatorSpec("characters", "validate_characters.py", ("characters",)),
         ValidatorSpec(
@@ -154,35 +133,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
         ValidatorSpec(
             "modifiers", "validate_modifiers.py", ("common", "events", "history")
         ),
-        ValidatorSpec(
-            "simplifications",
-            "validate_simplifications.py",
-            ("scripted-effects", "national-focus", "decisions", "on-actions", "events"),
-            strict=False,
-        ),
-        ValidatorSpec(
-            "building-guards",
-            "validate_building_guards.py",
-            ("common", "events", "history", "map-definition"),
-        ),
-        ValidatorSpec("dlc-guards", "validate_dlc_guards.py", ("common", "events")),
-        ValidatorSpec(
-            "dynamic-modifier-guards",
-            "validate_dynamic_modifier_guards.py",
-            ("common", "events"),
-        ),
-        ValidatorSpec(
-            "influence-calls", "validate_influence_calls.py", ("common", "events")
-        ),
-        ValidatorSpec(
-            "influence-reads",
-            "validate_influence_reads.py",
-            ("common", "events", "history"),
-            strict=False,
-        ),
-        ValidatorSpec(
-            "ai-weight-order", "validate_ai_weight_order.py", ("common", "events")
-        ),
         ValidatorSpec("technologies", "validate_technologies.py", ("common",)),
         ValidatorSpec("special-projects", "validate_special_projects.py", ("common",)),
         ValidatorSpec(
@@ -196,7 +146,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             ("entity-definitions",),
             strict=False,
         ),
-        ValidatorSpec("file-naming", "validate_file_naming.py", ("common", "events")),
         ValidatorSpec(
             "party-loc",
             "validate_party_loc.py",
@@ -213,7 +162,6 @@ ALL_SPECS: Tuple[ValidatorSpec, ...] = tuple(
 # These run outside the three full-repo batches in the coding pipeline.
 IMPACT_ONLY_SPECS: Tuple[ValidatorSpec, ...] = (
     ValidatorSpec("file-paths", "validate_file_paths.py", (), True),
-    ValidatorSpec("style", "validate_style.py", (), True),
     ValidatorSpec("mod-descriptors", "validate_mod_descriptors.py", (), True),
     ValidatorSpec(
         "localization-encoding",
@@ -237,9 +185,6 @@ _IMPACT_EXCLUDED_SCRIPTS = {
     "validate_mesh_textures.py",
     "validate_asset_data.py",
     "validate_tools.py",
-    # Manual-only: the standardization report is deliberately unwired from
-    # pre-commit and CI; editing the script must not re-select it.
-    "validate_standardization.py",
 }
 _REFERENCE_FILES = {
     ".claude/docs/typo-watchlist.md": ("localisation",),

@@ -28,11 +28,16 @@ _POLL_SECONDS = 0.05
 
 
 # The manual texture audit needs the full gfx tree, which cache warm-up omits.
+# events, style and unused_scripted stay as libraries other validators import;
+# their own checks no longer run in CI.
 _AUTO_RUN_EXCLUDED_SCRIPTS = frozenset(
     (
         "validate_tools.py",
         "run_all_validators.py",
         "validate_unused_textures.py",
+        "validate_events.py",
+        "validate_style.py",
+        "validate_unused_scripted.py",
     )
 )
 

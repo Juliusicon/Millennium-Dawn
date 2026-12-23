@@ -25,7 +25,7 @@
   `pyproject.toml`, ohne `.venv`, `.git` und Werkzeug-Caches; `val-file-paths` liest seine Dateiliste aus dem Git-Index,
   darum steht deren Hash als `MD_DATEILISTE` vor seinem Befehl. Am PR wählt die Test-Karte gegen `HEAD^1`, auf main
   läuft alles; das Log nennt die Trefferquote, Ziel ≥ 80 %. Je Lauf wird ein zufälliger Treffer ohne Speicher
-  nachgerechnet; eine Abweichung ist rot. Daneben der innere Validator-Cache `.validation_cache/` je Arbeitskopie.
+  nachgerechnet; eine Abweichung ist rot. Der innere Validator-Cache `.validation_cache/` je Arbeitskopie ist in der CI aus (`MD_NO_CACHE=1` in `tools/pc1/validatoren.mjs`), damit die Laufzeit nicht an der Arbeitskopie hängt.
 - Ein PR nur aus Doku (Markdown, `docs/`, Issue-Vorlagen, LICENSE) überspringt die Prüfung, außer den Dateien, die
   Validatoren lesen (`.claude/docs/typo-watchlist.md`, `resources/documentation/{modifiers,loc_objects}_documentation.md`).
 - Belege-Stufe (`belege.yml`) am Entwurfs-PR: `belege.mjs` aus dem Baustein mit `belege.json`. Sie führt den Befehl der
