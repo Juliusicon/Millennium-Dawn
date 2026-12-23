@@ -4,7 +4,6 @@
 // (PRUEF_BASIS) the changed tools/**/*.py go through the Python tools first.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { pruefe } from '@juliusicon/pruefen/pruefen';
@@ -27,12 +26,6 @@ const PATH = `${python}${path.delimiter}${process.env['PATH'] ?? ''}`;
 
 const budget = Number(process.env['PRUEF_WORKER'] ?? 0) || 6;
 const PARALLEL = Math.min(3, budget);
-
-try {
-  os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL);
-} catch {
-  console.log('validatoren: no right to lower the priority, normal priority');
-}
 
 function zeilen(befehl, args) {
   const r = spawnSync(befehl, args, { cwd: wurzel, encoding: 'utf8' });
