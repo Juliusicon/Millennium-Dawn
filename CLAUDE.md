@@ -13,16 +13,6 @@ rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Des
 - Spürbare Spielwirkung nur, wenn der Nutzer sie gewählt hat (0001).
 - Alle Arbeit und PRs nur im Fork, weil Upstream ein fremdes Projekt ist.
 
-## Arbeitsweise
-
-- Stack: je Platz gilt die Wahl in `D:/Game-Slop/docs/stack.md`; die Plätze dieses Projekts stehen in
-  `D:/Game-Slop/tools/baustein/projekte.json`. Eine Bibliothek, ein Testrahmen oder eine Sprache außerhalb davon ist eine
-  Frage an den Nutzer, kein Bauschritt.
-- Neues entsteht über `pkit neu <typ>` und die Bausteine (`pkit katalog`); Einstellungen für Typen, Lint, Format und Tests
-  kommen aus dem Baustein und werden hier nicht gelockert.
-- Rot im Stack-Abgleich der CI heißt: Code an den Stack angleichen; die Ausnahmeliste des Projekts schrumpft nur.
-- Ein Testrahmen je Sprache laut Stack; ein Test in einem anderen Rahmen zieht beim Anfassen dorthin um.
-
 ## Glossar
 
 - **Fork**: `Juliusicon/Millennium-Dawn`; Klon `D:/Millennium-Dawn` ist zugleich der Spielordner.
@@ -50,7 +40,7 @@ Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.
 in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein geänderter
 Upstream-Validator (Python) braucht seine Testdatei unter `tools/tests/validation/`; die CI liest die Liste aus
 `run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks und Ports entstehen in
-TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`). Im PR nennen, welche zutrafen.
+TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`).
 
 ## Prüfen
 
@@ -67,7 +57,7 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
   `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
-  die Fixer sonst Hunderte Altdateien umschreiben. Keine Git- oder Claude-Hooks im Projekt.
+  die Fixer sonst Hunderte Altdateien umschreiben.
 - Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel (Messung, Profiler) über `D:/HOI4-MD-Performance`.
 - Validatoren über den Ergebnis-Speicher wie die CI: `node tools/pc1/validatoren.mjs --aufgabe val-<name>` (ohne
   `--aufgabe` alle).
@@ -95,11 +85,6 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
   `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color` oder
   `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs); `belege.yml` legt vorher/nachher als
   PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
-- Produktentscheidung: neuer Abschnitt in `docs/entscheidungen.md`.
-- Bauen: Workflow `issue-bau` (haupt `D:/Millennium-Dawn`, repo `Juliusicon/Millennium-Dawn`, projekt
-  `millennium-dawn`, `schlank: true`). Planen: `issue-plan`.
-- Issue, PR und CI nur für Spielinhalt und Assets; CLAUDE.md, docs, Workflows, CI-Einstellungen sowie Prüf- und
-  Messwerkzeuge gehen direkt auf main.
 
 ## Wo Code liegt
 
