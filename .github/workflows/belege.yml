@@ -2,27 +2,33 @@ name: Belege
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited, converted_to_draft]
+    types: [converted_to_draft]
+  workflow_dispatch:
+    inputs:
+      pr: { required: true, type: string }
+      kopf: { required: true, type: string }
+      basis: { required: true, type: string }
 
 permissions:
   contents: write
   pull-requests: write
+  checks: read
 
 jobs:
   belege:
-    if: github.event.pull_request.draft
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft
     concurrency:
-      group: belege-${{ github.event.pull_request.number }}
+      group: belege-${{ github.event.pull_request.number || inputs.pr }}
       cancel-in-progress: true
     runs-on: [self-hosted, pc1]
     timeout-minutes: 60
     env:
       HAUPT: D:/Millennium-Dawn
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR: ${{ github.event.pull_request.number }}
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
       REPO: ${{ github.repository }}
-      BASIS: ${{ github.event.pull_request.base.sha }}
-      KOPF: ${{ github.event.pull_request.head.sha }}
+      BASIS: ${{ github.event.pull_request.base.sha || inputs.basis }}
+      KOPF: ${{ github.event.pull_request.head.sha || inputs.kopf }}
     steps:
       - name: Stand holen
         shell: pwsh
@@ -30,7 +36,7 @@ jobs:
           $wt = 'D:/loop-wt/' + ($env:RUNNER_NAME -replace '^pc1-millennium-dawn', 'millennium-dawn-belege')
           if ($wt -notmatch 'millennium-dawn-belege(-\d+)?$') { throw "Unbekannter Runner $env:RUNNER_NAME" }
           "WT=$wt" | Add-Content $env:GITHUB_ENV
-          $kopf = '${{ github.event.pull_request.head.sha }}'
+          $kopf = '${{ github.event.pull_request.head.sha || inputs.kopf }}'
           $holen = '-C', $env:HAUPT, 'fetch', '-q', '--no-tags', '--no-write-fetch-head', 'origin', "+${kopf}:refs/belege/pr-$env:PR", '+refs/heads/main:refs/belege/main'
           git @holen
           if ($LASTEXITCODE) { Start-Sleep 10; git @holen; if ($LASTEXITCODE) { exit 1 } }
