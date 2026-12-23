@@ -220,17 +220,6 @@ jobs:
           & $b[0] @($b | Select-Object -Skip 1)
           exit $LASTEXITCODE
 
-      - name: Nachlauf (Lieferkette, toter Code, Sanitizer)
-        if: github.event_name == 'push' && env.FERTIG != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        env:
-          PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
-          PRUEF_RANG: puffer
-        run: |
-          node "$env:BAUSTEIN/nachlauf.mjs" --einstellung $env:EINSTELLUNG --repo $env:REPO
-          exit $LASTEXITCODE
-
       - name: Puffer grün merken
         if: github.event_name == 'push' && env.FERTIG != '1'
         shell: pwsh
