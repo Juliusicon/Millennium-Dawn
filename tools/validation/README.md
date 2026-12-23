@@ -176,8 +176,8 @@ Their list, changed-group selection, and `--strict` gates live in
 `tools/validation/validator_batches.py`.
 
 The commit-stage validators (`validate_common_mistakes`, `validate_style`,
-`validate_oob_units`, `validate_ai_roles`, `validate_ai_navy`,
-`validate_characters`, `validate_ai_equipment`, `validate_agency_upgrades`,
+`validate_ai_roles`, `validate_ai_navy`,
+`validate_characters`, `validate_agency_upgrades`,
 `validate_ideas`, `validate_events`, `validate_dynamic_tokens`, and
 `validate_mios`) run through the
 `md-validate-content` pre-commit hook. It fans them out in parallel through
@@ -195,8 +195,7 @@ PR head and runs the same header checks with `--strict`. Format and mipmap
 violations block changed textures; manual scans report the existing backlog
 as warnings. Mesh audits remain commit-stage only.
 `validate_unused_textures` keeps a `stages: [manual]` hook because CI
-cannot run it. `validate_standardization` is manual-only tooling: run it
-directly for a cleanup pass, it is not wired into either pipeline.
+cannot run it.
 
 `validate_file_paths` runs CI-only in the `prepare-workspace` job of
 `test-suite.yml`. It reads the PR git index rather than the working tree,

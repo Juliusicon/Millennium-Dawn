@@ -649,18 +649,6 @@
       "the_new_look_rudd.1": "Dated poll kept as a retry outside the yearly event table."
     }
   },
-  "validate_oob_units": {
-    "air_assault_templates": {
-      "history/units/SYR_2000_nonnsb.txt:Airborne Commando Regiment": "SYR helicopter-borne battalions (L_Air_assault_Bat), not paratroopers.",
-      "history/units/SYR_2000_nsb.txt:Airborne Commando Bataillon": "SYR helicopter-borne battalions (L_Air_assault_Bat) with helicopter support, not paratroopers.",
-      "history/units/TAJ_2000_nonnsb.txt:Batalyoni Desantii Hujumii": "TAJ air assault battalion (L_Air_assault_Bat), not paratroopers.",
-      "history/units/TAJ_2000_nsb.txt:Batalyoni Desantii Hujumii": "TAJ air assault battalion (L_Air_assault_Bat), not paratroopers.",
-      "history/units/ROJ_2017.txt:Lîwaya Yekîneyên Parastina Gel": "Kurdish for protection force, not a paratrooper name; matches the para pattern by accident.",
-      "history/units/SOV_2000_nsb.txt:Artillery Regiment (VDV)": "Historical VDV artillery regiment. SP guns and AA stay in the formation and are not a paradrop template.",
-      "history/units/SOV_2000_nsb.txt:Parachute Regiment": "Historical VDV parachute regiment. SP artillery and AA stay in the template.",
-      "history/units/SOV_2000_nsb.txt:VDV Brigade": "Historical VDV brigade. SP AA stays in the template."
-    }
-  },
   "validate_scripted_localisation": {
     "false_positives": {
       "root.getname": "Engine getter, not a scripted localisation.",
@@ -686,22 +674,6 @@
     },
     "unused_only_false_positives": {
       "eu_parl_pg_party_": "Preemptive slot library defined for every slot, even unoccupied ones."
-    }
-  },
-  "validate_set_variables": {
-    "false_positives": {
-      "value": "",
-      "days": "",
-      "months": "",
-      "years": "",
-      "hours": "",
-      "@": "",
-      "[": "",
-      "{": "",
-      "var:": "",
-      "temp_": "",
-      "^": "",
-      "anarchist_communism_leader": "Read via check_variable in ZAM_political_leaders, which the reference scan misses."
     }
   },
   "validate_style": {

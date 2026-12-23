@@ -10,7 +10,8 @@ import { defineConfig } from 'vite-plus';
  *
  * Each task remembers which files its run read ({ auto: true }). If none changed, vp replays the last result instead of
  * running the validator again; the store lies in the shared git folder, so a PR run and the run on main after the merge
- * share it. The inner `.validation_cache/` (per file, inside one validator) stays as it is.
+ * share it. The inner `.validation_cache/` (per file, inside one validator) is off in the CI (MD_NO_CACHE=1 in
+ * tools/pc1/validatoren.mjs): its fingerprint follows the mtime of each checkout, so a run's duration would depend on the checkout.
  */
 
 type Task = {
@@ -36,8 +37,9 @@ function ausGitignore(): string[] {
     });
 }
 const OHNE = ['!.git', '!.git/**', '!.venv', '!.venv/**', ...['.ruff_cache', '.mypy_cache', '.pytest_cache'].flatMap(c => [`!${c}`, `!${c}/**`]), '!**/__pycache__/**', '!**/*.pyc', ...ausGitignore()];
-// MD_MAX_WORKERS is how validatoren.mjs splits the cores between the validators running at once; it does not change a result.
-const AUTO = { input: [{ auto: true as const }, 'pyproject.toml', ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS'] };
+// MD_MAX_WORKERS is how validatoren.mjs splits the cores between the validators running at once; MD_NO_CACHE turns the inner
+// validator cache off. Neither changes a result.
+const AUTO = { input: [{ auto: true as const }, 'pyproject.toml', ...OHNE], output: [], untrackedEnv: ['MD_MAX_WORKERS', 'MD_NO_CACHE'] };
 
 // The same list run_all_validators.py runs, including its excluded scripts.
 const names = execFileSync('node', ['tools/pc1/validator_einzeln.mjs', '--liste'], { encoding: 'utf8' })

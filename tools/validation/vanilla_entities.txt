@@ -1,5 +1,5 @@
 # Vanilla Hearts of Iron IV entity names, lowercased (base + DLC gfx).
-# Used by validate_oob_units.py so a create_equipment_variant model
+# Used by validate_entity_references.py so a create_equipment_variant model
 # naming a vanilla entity is not flagged.
 #
 # Regenerate after a HOI4 version bump (game installed), from the mod root:
