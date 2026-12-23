@@ -29,7 +29,7 @@ jobs:
       (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.body != null))
     concurrency:
       group: ci-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' && github.event.action != 'ready_for_review' }}
     runs-on: [self-hosted, pc1]
     timeout-minutes: ${{ inputs.job-minuten }}
     env:
@@ -45,9 +45,9 @@ jobs:
       - name: Arbeitskopie wählen
         shell: pwsh
         run: |
-          # pc1-<name> -> <name>-ci, pc1-<name>-N -> <name>-ci-N
           if ($env:RUNNER_NAME -notmatch '^pc1-([a-z][a-z0-9-]*?)(-\d+)?$') { throw "Unbekannter Runner $env:RUNNER_NAME" }
-          $name = "$($Matches[1])-ci$($Matches[2])"
+          $kurz = if ($Matches[1] -eq 'pool') { ($env:REPO -split '/')[1].ToLower() } else { $Matches[1] }
+          $name = "$kurz-ci$($Matches[2])"
           "WT=$env:ARBEITSORDNER/$name" >> $env:GITHUB_ENV
           "REF=refs/ci/$name" >> $env:GITHUB_ENV
 
@@ -56,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ref = if ($env:EREIGNIS -eq 'pull_request') { "refs/pull/$env:PR_NUMMER/merge" } else { $env:STAND }
+          $ref = switch ($env:EREIGNIS) { 'pull_request' { "refs/pull/$env:PR_NUMMER/merge" } 'push' { $env:GITHUB_REF } default { $env:STAND } }
           git -C $env:HAUPT fetch -q --no-tags origin "+${ref}:$env:REF"
           if ($LASTEXITCODE) {
             # issue-bau setzt Sammel-PRs auf bereit und mergt sofort; der dadurch ausgelöste Lauf findet die Merge-Ref nicht mehr.
@@ -77,6 +77,7 @@ jobs:
           }
           if ($LASTEXITCODE) { exit 1 }
           if ((git -C $env:WT rev-parse HEAD) -ne (git -C $env:HAUPT rev-parse $env:REF)) { throw 'Arbeitskopie steht nicht auf dem geholten Stand' }
+          "STAND=$(git -C $env:WT rev-parse HEAD)" >> $env:GITHUB_ENV
           git -C $env:WT diff --quiet HEAD --
           if ($LASTEXITCODE) { throw 'Dateien der Arbeitskopie weichen vom geholten Stand ab (gesperrte Datei?)' }
           git -C $env:WT log --oneline -1
@@ -106,6 +107,14 @@ jobs:
           "Baustein $datei"
           "BAUSTEIN=$ziel/pruefen" >> $env:GITHUB_ENV
 
+      - name: Puffer
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        run: |
+          $antwort = node "$env:BAUSTEIN/puffer.mjs" pruefe --haupt $env:HAUPT --name ci --stand $env:STAND
+          if ($LASTEXITCODE) { exit 1 }
+          if ($antwort -eq 'warten') { 'FERTIG=1' >> $env:GITHUB_ENV }
+
       - name: Einstellung lesen
         if: env.FERTIG != '1'
         shell: pwsh
@@ -114,7 +123,7 @@ jobs:
           JOB_MINUTEN: ${{ inputs.job-minuten }}
         run: |
           $lesen = "$env:BAUSTEIN/einstellung.mjs", $env:EINSTELLUNG
-          $text = "--pr-text", "$env:RUNNER_TEMP/pr-text.md"
+          $text = @("--pr-text", "$env:RUNNER_TEMP/pr-text.md") + $(if ($env:EREIGNIS -eq 'pull_request') { '--basis', 'HEAD^1' })
           node $lesen grenze --ist $env:JOB_MINUTEN
           if ($LASTEXITCODE) { exit 1 }
           $umgebung = node $lesen env @text
@@ -132,6 +141,19 @@ jobs:
           $b = $env:PRUEF_WAECHTER | ConvertFrom-Json -NoEnumerate
           & $b[0] @($b | Select-Object -Skip 1)
           exit $LASTEXITCODE
+
+      - name: Schon geprüft
+        if: github.event_name == 'pull_request' && env.FERTIG != '1' && (github.event.action == 'edited' || github.event.action == 'ready_for_review')
+        shell: pwsh
+        env:
+          KOPF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $gruen = gh api "repos/$env:REPO/commits/$env:KOPF/check-runs?filter=all&per_page=100" --jq '[.check_runs[] | select((.name == "pruefen" or .name == "pruefen / pruefen") and .conclusion == "success") | .details_url] | first // ""'
+          if ($LASTEXITCODE) { exit 1 }
+          if ($gruen) {
+            "Stand $env:KOPF ist schon grün geprüft ($gruen); nach den Wächtern prüft nichts neu."
+            'FERTIG=1' >> $env:GITHUB_ENV
+          }
 
       - name: Vorher (Format und Syntax)
         if: env.FERTIG != '1'
@@ -190,7 +212,29 @@ jobs:
           PR_TEXT: ${{ github.event.pull_request.body }}
           # Merge-Stand: HEAD^1 ist main. Am PR wählt die Test-Karte (tools/pruefen/karte.mjs); auf main läuft alles.
           PRUEF_BASIS: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          PRUEF_RANG: ${{ github.event_name == 'push' && 'puffer' || '' }}
+          # Rot im Puffer-Lauf: pruefen.mjs sucht per Halbierung den schuldigen Merge seit refs/puffer/ci und meldet ihn als Issue.
+          PRUEF_PUFFER: ${{ github.event_name == 'push' && 'ci' || '' }}
         run: |
           $b = $env:PRUEF_BEFEHL | ConvertFrom-Json -NoEnumerate
           & $b[0] @($b | Select-Object -Skip 1)
           exit $LASTEXITCODE
+
+      - name: Nachlauf (Lieferkette, toter Code, Sanitizer)
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        env:
+          PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
+          PRUEF_RANG: puffer
+        run: |
+          node "$env:BAUSTEIN/nachlauf.mjs" --einstellung $env:EINSTELLUNG --repo $env:REPO
+          exit $LASTEXITCODE
+
+      - name: Puffer grün merken
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        run: |
+          node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
+          exit $LASTEXITCODE
+
