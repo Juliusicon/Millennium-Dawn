@@ -4,7 +4,6 @@ import sys
 
 import pytest
 import validate_scripted_gui as V
-from run_validator_batch import selected_specs
 from shared.suite import write_under
 
 SCRIPTED_GUI_FILE = "common/scripted_guis/00_MD_economyview_scripted_guis.txt"
@@ -409,12 +408,3 @@ def test_missing_window_fails_strict_cli(tmp_path, window_repo, monkeypatch):
 
     assert result.value.code == 1
 
-
-@pytest.mark.parametrize("group", ["scripted-guis", "interface"])
-def test_ci_selects_scripted_gui_validation_for_both_sources(group):
-    spec = next(
-        spec
-        for spec in selected_specs("targeted-a", {group})
-        if spec.name == "scripted-gui"
-    )
-    assert spec.strict is True

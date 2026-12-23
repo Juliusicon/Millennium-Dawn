@@ -31,7 +31,11 @@ def _is_imagemagick(path: str) -> bool:
     """Windows ships its own convert.exe (FAT to NTFS), so ask the binary."""
     try:
         result = subprocess.run(
-            [path, "-version"], capture_output=True, text=True, timeout=30
+            [path, "-version"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=30,
         )
     except (OSError, subprocess.SubprocessError):
         return False

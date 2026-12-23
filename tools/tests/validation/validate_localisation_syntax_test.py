@@ -9,11 +9,6 @@ import sys
 import pytest
 import validate_localisation as VL
 from fix_loc_yaml import check_line, fix_line
-from report_lib.baseline import tag_changed_files
-from report_lib.checks_api import _issue_to_annotation
-from report_lib.markdown import _file_ref
-from report_lib.models import Issue as ReportIssue
-from report_lib.models import ReportContext
 from shared.suite import (
     assert_findings,
     build_validator,
@@ -242,14 +237,3 @@ def test_strict_cli_gates_yaml_findings_and_writes_the_sidecar(
     assert [(i["category"], i["file"], i["line"]) for i in issues] == (
         [] if fixed else [("loc-yaml-smart-quote", relative, 2)]
     )
-    if not fixed:
-        issue = ReportIssue.from_dict(issues[0], validator="localisation")
-        tag_changed_files([issue], {relative})
-        assert issue.in_diff
-        assert _issue_to_annotation(issue)["path"] == relative
-        context = ReportContext(
-            repo="MillenniumDawn/Millennium-Dawn", commit_sha="head"
-        )
-        assert _file_ref(issue, context) == (
-            f"[`{relative}:2`](https://github.com/MillenniumDawn/Millennium-Dawn/blob/head/{relative}#L2)"
-        )

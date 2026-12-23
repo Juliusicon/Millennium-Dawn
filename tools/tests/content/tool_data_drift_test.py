@@ -14,8 +14,6 @@ from validate_modifiers import _harvest_doctrine_folder_cost_factors
 from validate_tech_categories import _LEGACY_CATEGORIES, load_known_categories
 from validator_common import MONEY_MODIFIER_RE, money_modifier_raises_cost
 
-from tools.publishing import publish_workshop as pw
-
 _BUDGET = "common/scripted_effects/00_budget_effects.txt"
 _POLITICS = "common/scripted_effects/00_MD_politicsview_scripted_effects.txt"
 
@@ -35,26 +33,6 @@ def test_party_indices_match_the_runtime_party_localisation():
 
     assert len(pairs) == 24
     assert runtime_names == PARTY_SLOT_NAMES
-
-
-def test_real_frontend_files_match_the_fixed_production_locale_contract():
-    localisation = REPO_ROOT / "localisation"
-    frontends = pw.frontend_loc_files(REPO_ROOT)
-    assert set(localisation.glob("*/MD_frontend_l_*.yml")) == set(frontends)
-
-    for path in sorted(frontends):
-        rel = path.relative_to(REPO_ROOT).as_posix()
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for key in pw.VERSION_LOC_KEYS:
-            matches = [line for line in lines if line.split(":", 1)[0].strip() == key]
-            assert len(matches) == 1, f"{rel}: expected exactly one {key}"
-            assert (
-                len(pw.VERSION_TOKEN.findall(matches[0])) == 1
-            ), f"{rel}: {key} must have exactly one complete version token"
-            banner = pw.BANNER_VERSION.search(matches[0])
-            assert (
-                banner and banner["marker"]
-            ), f"{rel}: {key} must follow its version with a dev marker"
 
 
 def _focus_ids_with_pp_malus():

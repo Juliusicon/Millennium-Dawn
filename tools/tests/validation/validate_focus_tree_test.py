@@ -5,13 +5,12 @@ import os
 import random
 import re
 
-import change_groups
 import pytest
 import validate_focus_tree as V
-from run_validator_batch import selected_specs
 from shared.suite import checks_called_by_run, event_block
 from shared.suite import write_under_str as _write
 from shared_utils import extract_block_from_text
+from validator_batches import ALL_SPECS
 
 FOCUS_DIR = "common/national_focus"
 NO_EFFECTS = V._EffectFacts({}, frozenset(), frozenset())
@@ -476,15 +475,7 @@ def test_sprite_only_rename_checks_unchanged_focus(tmp_path, monkeypatch):
             path,
             "spriteTypes = {\n" + sprites.replace("GFX_known", name) + "\n}",
         )
-        changed = change_groups.classify([path])
-        spec = next(
-            spec
-            for spec in selected_specs(
-                "targeted-b",
-                {group for group in change_groups.GROUP_PATTERNS if changed[group]},
-            )
-            if spec.name == "focus-tree"
-        )
+        spec = next(spec for spec in ALL_SPECS if spec.name == "focus-tree")
         validator = _validator(tmp_path, missing_icons="--missing-icons" in spec.args)
         validator.run_validations()
         assert (

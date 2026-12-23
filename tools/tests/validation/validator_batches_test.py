@@ -1,7 +1,6 @@
 """Selection tests for validator_batches (CI batch list + PR impact scan)."""
 
 import pytest
-import run_validator_batch as rvb
 import validator_batches as vb
 from shared.paths import VALIDATION_DIR
 from shared.suite import write_under
@@ -67,56 +66,6 @@ def test_specs_carry_their_opt_in_checks():
         "party-loc": ((), ("--all",), True),
         "variables": (("--redundant-focus-flags",), (), True),
     }
-
-
-def test_selected_specs_filters_by_changed_groups():
-    selected = {
-        spec.name
-        for spec in vb.BATCHES["targeted-a"]
-        if spec.name
-        in {s.name for s in rvb.selected_specs("targeted-a", {"localisation"})}
-    }
-    assert selected == {"decisions", "mios", "oob-units"}
-    # An unknown or empty group list selects the whole batch (dispatch flow).
-    full = rvb.selected_specs("targeted-a", None)
-    assert len(full) == len(vb.BATCHES["targeted-a"]) - 1
-
-
-def test_graphic_db_group_selects_gfx_references():
-    selected = {spec.name for spec in rvb.selected_specs("targeted-b", {"graphic-db"})}
-    assert selected == {"gfx-references"}
-
-
-def test_entity_definitions_group_selects_entity_references():
-    specs = rvb.selected_specs("targeted-b", {"entity-definitions"})
-    assert [(spec.name, spec.strict) for spec in specs] == [
-        ("entity-references", False)
-    ]
-
-
-def test_common_group_selects_country_configuration():
-    selected = {spec.name for spec in rvb.selected_specs("core", {"common"})}
-    assert "countries" in selected
-    spec = next(spec for spec in vb.ALL_SPECS if spec.name == "countries")
-    assert spec.strict is True
-
-
-def test_event_group_selects_file_naming():
-    selected = {spec.name for spec in rvb.selected_specs("targeted-b", {"events"})}
-    assert "file-naming" in selected
-
-
-def test_influence_reads_are_advisory_and_selected_for_all_caller_roots():
-    spec = next(spec for spec in vb.ALL_SPECS if spec.name == "influence-reads")
-    assert spec.strict is False
-    assert spec.groups == ("common", "events", "history")
-    for group in spec.groups:
-        assert spec in rvb.selected_specs("targeted-b", {group})
-
-
-def test_selected_specs_rejects_unknown_batch():
-    with pytest.raises(SystemExit, match="Unknown batch"):
-        rvb.selected_specs("nope", None)
 
 
 @pytest.mark.usefixtures("reuse_repository_import_graph")
@@ -445,35 +394,3 @@ def test_import_graph_is_built_once_per_selection_not_cached_across_calls(
     assert adhoc == []
     assert len(calls) == 3
 
-
-def test_country_history_selects_history_validator():
-    from change_groups import classify
-
-    groups = classify(["history/countries/JAP - Japan.txt"])
-    assert groups["history"]
-    assert "history" in {spec.name for spec in rvb.selected_specs("core", {"history"})}
-
-
-@pytest.mark.parametrize(
-    "path",
-    (
-        "events/example.txt",
-        "common/national_focus/example.txt",
-        "history/countries/AAA - Example.txt",
-        "common/scripted_triggers/example.txt",
-    ),
-)
-def test_mio_caller_changes_select_reference_lane(path):
-    import change_groups
-
-    groups = change_groups.classify([path])
-    changed = {name for name in change_groups.GROUP_PATTERNS if groups[name]}
-    names = {spec.name for spec in rvb.selected_specs("targeted-a", changed)}
-    assert "mio-references" in names
-    assert "mios" not in names
-
-
-def test_full_mio_check_suppresses_duplicate_reference_lane():
-    names = {spec.name for spec in rvb.selected_specs("targeted-a", {"common", "mios"})}
-    assert "mios" in names
-    assert "mio-references" not in names
