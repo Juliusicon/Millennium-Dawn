@@ -1,0 +1,69 @@
+{
+  "schema": "ablauf/1",
+  "kopf": {
+    "produkt": "millennium-dawn",
+    "art": "ladetest",
+    "quelle": "tools/pruefer/ablauf/aufzeichnungen/abgleich.quelle.jsonl",
+    "samen": 0,
+    "takt_hz": 1,
+    "fingerabdruck": {
+      "globs": [
+        "tools/pruefer/ablauf/*.ts",
+        "vendor/gameslop-paradox-*.tgz"
+      ],
+      "hash": "ba0464b3342a1703a5b62857522bd09a4c899c7848fccacf7c927bafbb73d786"
+    },
+    "rot_gesehen": {
+      "sha": "5b0bb6638198af4b2fdf16670672a5c9aa1aeb12",
+      "datum": "2026-12-23"
+    }
+  },
+  "schritte": [
+    {
+      "t": 0,
+      "art": "befehl",
+      "daten": {
+        "abgleich": "kennungen"
+      }
+    }
+  ],
+  "erwartet": {
+    "marken": [
+      {
+        "name": "tag-datei",
+        "zustand": []
+      },
+      {
+        "name": "ereignis",
+        "zustand": []
+      },
+      {
+        "name": "lokalisierung",
+        "zustand": [
+          "lar_collab_gov.1.d",
+          "lar_collab_gov.1.t",
+          "lar_operative_event.1.a",
+          "lar_operative_event.1.desc",
+          "lar_operative_event.1.t",
+          "lar_operative_event.2.a",
+          "lar_operative_event.2.desc",
+          "lar_operative_event.2.t",
+          "lar_operative_event.3.a",
+          "lar_operative_event.3.desc",
+          "lar_operative_event.3.t",
+          "lar_operative_event.4.a",
+          "lar_operative_event.4.desc",
+          "lar_operative_event.4.t",
+          "lar_operative_event.5.a",
+          "lar_operative_event.5.desc",
+          "lar_operative_event.5.t",
+          "traitors"
+        ]
+      }
+    ],
+    "budget_ms": {
+      "gesamt": 100,
+      "marken": {}
+    }
+  }
+}
