@@ -8,9 +8,9 @@ on:
         type: string
         required: true
       job-minuten:
-        description: Job-Grenze; der erste Schritt rechnet sie aus der Einstellung nach
+        description: ungenutzt; die Zeitgrenze der Prüfung setzt pruefe-allein.ps1 aus pruefen.minuten
         type: number
-        required: true
+        required: false
       arbeitsordner:
         type: string
         default: D:/loop-wt
@@ -24,14 +24,12 @@ on:
 
 jobs:
   pruefen:
-    if: >-
-      github.event_name != 'pull_request' ||
-      (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.body != null))
+    if: github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.body != null
     concurrency:
       group: ci-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' && github.event.action != 'ready_for_review' }}
     runs-on: [self-hosted, pc1]
-    timeout-minutes: ${{ inputs.job-minuten }}
+    timeout-minutes: 720
     env:
       HAUPT: ${{ inputs.haupt }}
       ARBEITSORDNER: ${{ inputs.arbeitsordner }}
@@ -50,6 +48,8 @@ jobs:
           $name = "$kurz-ci$($Matches[2])"
           "WT=$env:ARBEITSORDNER/$name" >> $env:GITHUB_ENV
           "REF=refs/ci/$name" >> $env:GITHUB_ENV
+          Remove-Item "$env:RUNNER_TEMP/funde.txt" -ErrorAction SilentlyContinue
+          "PRUEF_FUNDE=$env:RUNNER_TEMP/funde.txt" >> $env:GITHUB_ENV
 
       - name: Stand holen
         shell: pwsh
@@ -70,7 +70,13 @@ jobs:
             if ($LASTEXITCODE) { exit 1 }
           }
           if (Test-Path $env:WT) {
+            $vorher = git -C $env:WT rev-parse HEAD
             git -C $env:WT checkout -q --detach --force $env:REF
+            # checkout wendet geänderte .gitattributes auf vorhandene Dateien nicht an (CRLF blieb stehen): einmal alles neu schreiben.
+            if (git -C $env:WT diff --name-only $vorher HEAD -- .gitattributes) {
+              git -C $env:WT rm -r -q --cached .
+              git -C $env:WT reset -q --hard
+            }
             git -C $env:WT clean -fdq -e build -e node_modules
           } else {
             git -C $env:HAUPT worktree add -q --detach $env:WT $env:REF
@@ -119,13 +125,9 @@ jobs:
         if: env.FERTIG != '1'
         shell: pwsh
         working-directory: ${{ env.WT }}
-        env:
-          JOB_MINUTEN: ${{ inputs.job-minuten }}
         run: |
           $lesen = "$env:BAUSTEIN/einstellung.mjs", $env:EINSTELLUNG
           $text = @("--pr-text", "$env:RUNNER_TEMP/pr-text.md") + $(if ($env:EREIGNIS -eq 'pull_request') { '--basis', 'HEAD^1' })
-          node $lesen grenze --ist $env:JOB_MINUTEN
-          if ($LASTEXITCODE) { exit 1 }
           $umgebung = node $lesen env @text
           if ($LASTEXITCODE) { exit 1 }
           $umgebung >> $env:GITHUB_ENV
@@ -220,6 +222,17 @@ jobs:
           & $b[0] @($b | Select-Object -Skip 1)
           exit $LASTEXITCODE
 
+      - name: Nachlauf (Lieferkette, toter Code, Sanitizer)
+        if: github.event_name == 'push' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        env:
+          PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
+          PRUEF_RANG: puffer
+        run: |
+          node "$env:BAUSTEIN/nachlauf.mjs" --einstellung $env:EINSTELLUNG --repo $env:REPO
+          exit $LASTEXITCODE
+
       - name: Puffer grün merken
         if: github.event_name == 'push' && env.FERTIG != '1'
         shell: pwsh
@@ -227,3 +240,37 @@ jobs:
           node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
           exit $LASTEXITCODE
 
+      # Belege (belege.yml) erst nach grünem pruefen am selben Kopf, nur am Entwurf und bei „edited“ nur mit geänderter
+      # Belege-Zeile. Anstoß mit der Anmeldung des Runner-Kontos, weil das Token des Laufs keine Workflows starten darf.
+      - name: Belege anstoßen
+        if: success() && github.event_name == 'pull_request' && (env.FERTIG != '1' || github.event.action == 'edited')
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        env:
+          ZWEIG: ${{ github.head_ref }}
+          KOPF: ${{ github.event.pull_request.head.sha }}
+          BASIS: ${{ github.event.pull_request.base.sha }}
+          AKTION: ${{ github.event.action }}
+        run: |
+          if (-not (Test-Path .github/workflows/belege.yml)) { 'Repo ohne belege.yml.'; exit 0 }
+          $entwurf = gh pr view $env:PR_NUMMER --repo $env:REPO --json isDraft --jq .isDraft
+          if ($LASTEXITCODE) { exit 1 }
+          if ($entwurf -ne 'true') { 'Kein Entwurf: Belege nur am Entwurf.'; exit 0 }
+          if ($env:AKTION -eq 'edited') {
+            node "$env:BAUSTEIN/pr-zeilen.mjs" geaendert $env:GITHUB_EVENT_PATH
+            if ($LASTEXITCODE -eq 1) { 'Keine Belege-Zeile geändert, kein neuer Belege-Lauf.'; exit 0 }
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          gh workflow run belege.yml --repo $env:REPO --ref $env:ZWEIG -f pr=$env:PR_NUMMER -f kopf=$env:KOPF -f basis=$env:BASIS
+          if ($LASTEXITCODE) { '::warning::belege.yml nimmt keinen Anstoß (workflow_dispatch mit pr, kopf, basis); dort starten die Belege noch bei jedem Push selbst.' }
+          exit 0
+
+      - name: Hinweise
+        if: success()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path $env:PRUEF_FUNDE)) { 'Keine Hinweise.'; exit 0 }
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $funde = Get-Content -Raw -Encoding utf8 $env:PRUEF_FUNDE
+          $funde
+          "### Hinweise, kein Rot`n`n``````text`n$($funde.TrimEnd())`n```````n" >> $env:GITHUB_STEP_SUMMARY
