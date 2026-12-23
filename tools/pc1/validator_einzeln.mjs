@@ -28,7 +28,8 @@ const FRAGE = [
 
 /** What run_all_validators.py would run: interpreter, workers each, and per validator script, label and extra flags. */
 export function upstream() {
-  const r = spawnSync('python', ['-c', FRAGE], { cwd: wurzel, encoding: 'utf8' });
+  const venv = path.join(wurzel, '.venv/Scripts/python.exe');
+  const r = spawnSync(existsSync(venv) ? venv : 'python', ['-c', FRAGE], { cwd: wurzel, encoding: 'utf8' });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`run_all_validators.py could not be read: ${r.stderr}`);
   return JSON.parse(r.stdout);
