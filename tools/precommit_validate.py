@@ -122,19 +122,6 @@ _REGISTRY = [
         ],
     ),
     _Spec(
-        "validate_agency_upgrades",
-        [
-            ("common/intelligence_agency_upgrades/", TXT),
-            ("common/decisions/", TXT),
-            ("common/factions/goals/", TXT),
-            ("common/national_focus/", TXT),
-            ("common/scripted_effects/", TXT),
-            ("events/", TXT),
-            ("history/countries/", TXT),
-            ("interface/", GFX),
-        ],
-    ),
-    _Spec(
         "validate_ideas",
         [
             ("common/ideas/", TXT),

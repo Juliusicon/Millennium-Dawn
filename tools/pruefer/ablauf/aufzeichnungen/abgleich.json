@@ -12,10 +12,10 @@
         "tools/pruefer/ablauf/arten/*.ts",
         "vendor/gameslop-paradox-*.tgz"
       ],
-      "hash": "bc0e4b458cbd8ace2fa501c7cb75a700c72a25a221794a3cb9077ffa16234bdd"
+      "hash": "fbe3ef87ca8375207827ed08404b7a726b7eea84881f7e6d588901dbfd6d215a"
     },
     "rot_gesehen": {
-      "sha": "5aef64450e6a0e53aa4351fe04870b801e19661f",
+      "sha": "6d455280ac36650ecd61eb63bde9177784792d80",
       "datum": "2026-12-24"
     }
   },
@@ -93,6 +93,26 @@
       },
       {
         "name": "define",
+        "zustand": []
+      },
+      {
+        "name": "sprite",
+        "zustand": []
+      },
+      {
+        "name": "schrift",
+        "zustand": []
+      },
+      {
+        "name": "entity",
+        "zustand": []
+      },
+      {
+        "name": "gui-element",
+        "zustand": []
+      },
+      {
+        "name": "agentur-upgrade",
         "zustand": []
       }
     ],

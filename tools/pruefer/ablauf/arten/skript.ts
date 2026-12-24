@@ -5,21 +5,21 @@ import type { Fehler, Fund, Kennungsart, Lesung } from '../kennungen.ts';
 import { block, maskiere, ohneTexte, zeileVon } from '../text.ts';
 import { ITERATOREN, MOTOR_TOKEN, TOKEN_ZIELE, VANILLA_SCHLUESSEL } from './listen.ts';
 
-interface Stelle {
+export interface Stelle {
   datei: string;
   zeile: number;
   /** Short form `set_x_flag = name`; the long form with `days` is not counted as unused. */
   kurz?: boolean;
 }
 
-const kinder = (knoten: Knoten): readonly Knoten[] => (typeof knoten.wert === 'string' ? [] : knoten.wert);
-const kindWert = (knoten: Knoten, schluessel: string): string | undefined => {
+export const kinder = (knoten: Knoten): readonly Knoten[] => (typeof knoten.wert === 'string' ? [] : knoten.wert);
+export const kindWert = (knoten: Knoten, schluessel: string): string | undefined => {
   const kind = kinder(knoten).find(k => k.schluessel === schluessel);
   return typeof kind?.wert === 'string' ? kind.wert : undefined;
 };
-const vergleich = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+export const vergleich = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-function fund(art: string, fehler: Fehler, kennung: string, stelle: Stelle, was: string): Fund {
+export function fund(art: string, fehler: Fehler, kennung: string, stelle: Stelle, was: string): Fund {
   return { art, fehler, kennung, datei: stelle.datei, zeile: stelle.zeile, was };
 }
 
@@ -30,7 +30,7 @@ function merke(sammlung: Map<string, Stelle[]>, name: string, stelle: Stelle): v
 }
 
 /** Visits every node with the keys of the blocks around it, innermost last. */
-function wandere(
+export function wandere(
   knoten: readonly Knoten[],
   besuch: (knoten: Knoten, umgebung: readonly string[]) => void,
   umgebung: string[] = [],

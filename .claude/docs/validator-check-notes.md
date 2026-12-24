@@ -430,6 +430,9 @@ backlogs live in GitHub issues, not here. Pipeline rules:
 
 ## validate_gfx_references.py
 
+Library only: the sprite, font, and reference checks run in the Paradox comparison
+(`tools/pruefer/ablauf/arten/oberflaeche.ts`). The script stays for the unused-sprite audit.
+
 - The unused-sprite check is opt-in behind `--report-unused`. `MD_GFX_HIDE_UNUSED=1`
   hides the orphan list and keeps the case and duplicate findings.
 - Sprite names the engine builds from mod data are resolved into the reference set, so a
@@ -555,15 +558,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
   findings are WARNINGs. These checks need numpy and log a skip without it.
   Fix mesh data with `tools/assets/optimize_mesh.py --repair-only`.
 
-## validate_mio_icons.py
-
-- The engine draws an equipment group as `GFX_<group>` and an archetype or type category
-  under `equipment_type` as `GFX_military_industrial_organization_<token>`. A missing
-  group sprite logs an error on every MIO refresh.
-- `mio-equipment-group-icon` fires once at the group definition, `mio-equipment-type-icon`
-  on each org block naming a non-group token. Both ERROR. `limit_to_equipment_type`
-  carries no icon.
-
 ## validate_mios.py
 
 - Gates: org-id format, `allowed = { original_tag = TAG }`, non-empty `on_complete`,
@@ -671,14 +665,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
   everything, `--tag TAG` audits one nation. Missing slots are never reported.
 - Full `run_all_validators.py` runs, including main's baseline, pass `--all`, so a PR's
   scoped findings in a touched tag match main's results instead of reading NEW.
-
-## validate_scientist_traits.py
-
-- A trait's medal resolves to `icon = X`, else `GFX_<token>`. The sprite index is
-  MD-only, because MD replaces `interface/unitleaderwindow.gfx` and vanilla's
-  `GFX_scientist_trait_*` names are dead in game.
-- `shadowed-scientist-trait-icon` (vanilla ships the art, re-declare the `spriteType`),
-  `missing-scientist-trait-icon`, `stale-scientist-trait-icon-todo`. All WARNING.
 
 ## validate_special_projects.py
 

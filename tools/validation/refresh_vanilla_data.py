@@ -2,7 +2,7 @@
 """Refresh every vanilla-derived file the validators read, from a local HOI4 install.
 
 CI has no game installed, so validate_defines, validate_file_paths,
-validate_gfx_references, validate_modifiers and validate_entity_references fall back to
+validate_modifiers and the Paradox comparison fall back to
 committed copies of vanilla data. A game update leaves those stale: a modifier Paradox added after
 the last refresh reads as a typo. Run this after a HOI4 version bump, from the
 mod root:
