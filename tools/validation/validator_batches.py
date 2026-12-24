@@ -49,7 +49,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
         ValidatorSpec("achievements", "validate_achievements.py", _CORE_GROUPS),
         ValidatorSpec("history", "validate_history.py", _CORE_GROUPS),
         ValidatorSpec("countries", "validate_countries.py", _CORE_GROUPS),
-        ValidatorSpec("agency-upgrades", "validate_agency_upgrades.py", _CORE_GROUPS),
         # --missing-loc stays off: its `_desc` backlog would drown the report.
         ValidatorSpec(
             "ideas", "validate_ideas.py", _CORE_GROUPS, args=("--missing-name-loc",)
@@ -73,19 +72,12 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
         ValidatorSpec("factions", "validate_factions.py", ("factions",)),
         ValidatorSpec("characters", "validate_characters.py", ("characters",)),
         ValidatorSpec(
-            "scientist-traits", "validate_scientist_traits.py", ("scientist-traits",)
-        ),
-        ValidatorSpec(
             "mios", "validate_mios.py", ("mios", "localisation", "interface")
         ),
         ValidatorSpec(
             "mio-references",
             "validate_mio_references.py",
             ("common", "events", "history"),
-        ),
-        ValidatorSpec("mio-icons", "validate_mio_icons.py", ("mios",)),
-        ValidatorSpec(
-            "scripted-gui", "validate_scripted_gui.py", ("scripted-guis", "interface")
         ),
     ),
     "targeted-b": (
@@ -96,18 +88,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             args=("--missing-icons",),
         ),
         ValidatorSpec("on-actions", "validate_on_actions.py", ("on-actions", "events")),
-        ValidatorSpec(
-            "gfx-references",
-            "validate_gfx_references.py",
-            (
-                "interface",
-                "common",
-                "events",
-                "history",
-                "localisation",
-                "graphic-db",
-            ),
-        ),
         ValidatorSpec(
             "bonus-names",
             "validate_bonus_names.py",
@@ -126,12 +106,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             "ai-path-rules",
             "validate_ai_path_rules.py",
             ("national-focus", "common", "history"),
-        ),
-        ValidatorSpec(
-            "entity-references",
-            "validate_entity_references.py",
-            ("entity-definitions",),
-            strict=False,
         ),
         ValidatorSpec(
             "party-loc",

@@ -39,6 +39,7 @@ _AUTO_RUN_EXCLUDED_SCRIPTS = frozenset(
         "validate_style.py",
         "validate_unused_scripted.py",
         "validate_defines.py",
+        "validate_gfx_references.py",
     )
 )
 

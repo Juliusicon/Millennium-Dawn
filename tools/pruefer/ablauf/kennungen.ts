@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dateien, lies, liesLokalisierung, parse, type Knoten } from '@gameslop/paradox';
 import { ohneKommentare } from './text.ts';
+import { OBERFLAECHEN_ARTEN } from './arten/oberflaeche.ts';
 import { lokalisierungSkript, SKRIPT_ARTEN } from './arten/skript.ts';
 
 export type Fehler = 'fehlt' | 'doppelt' | 'unbenutzt';
@@ -21,7 +22,7 @@ export interface Lesung {
   skripte: ReadonlyMap<string, readonly Knoten[]>;
   /** Raw text of the files in `skripte`. */
   texte: ReadonlyMap<string, string>;
-  /** Raw text of `localisation/english` (.yml) and `interface` (.gui) files by path. */
+  /** Raw text of the English localisation (.yml), the interface (.gui, .gfx) and the entity files (.asset) by path. */
   oberflaeche: ReadonlyMap<string, string>;
   /** Raw text of the Lua files in `common/defines` by path. */
   defines: ReadonlyMap<string, string>;
@@ -61,7 +62,8 @@ export function lese(wurzel: string): Lesung {
   if (existsSync(`${wurzel}/${ANGRENZUNGEN}`)) einlesen(ANGRENZUNGEN);
 
   const oberflaeche = new Map<string, string>();
-  for (const datei of dateien(wurzel, ['interface'], ['.gui'])) oberflaeche.set(datei, lies(wurzel, datei));
+  for (const datei of dateien(wurzel, ['interface'], ['.gui', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
+  for (const datei of dateien(wurzel, ['gfx/entities', 'gfx/models'], ['.asset', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
   const lokalisierung = new Set<string>();
   for (const datei of dateien(wurzel, ['localisation/english'], ['.yml'])) {
     const text = lies(wurzel, datei);
@@ -181,7 +183,7 @@ const ereignisText: Kennungsart = {
   },
 };
 
-export const ARTEN: readonly Kennungsart[] = [tagDatei, ereignisAufruf, ereignisText, ...SKRIPT_ARTEN];
+export const ARTEN: readonly Kennungsart[] = [tagDatei, ereignisAufruf, ereignisText, ...SKRIPT_ARTEN, ...OBERFLAECHEN_ARTEN];
 
 /** The entry of a finding in the state of its kind: a missing identifier stands for itself. */
 export const eintrag = (fund: Fund): string => (fund.fehler === 'fehlt' ? fund.kennung : `${fund.kennung} [${fund.fehler}]`);
