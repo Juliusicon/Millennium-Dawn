@@ -610,6 +610,34 @@ ideas = {
 			}
 		}
 
+		ITA_multirole_fighter_spirit_1 = {
+			name = ITA_multirole_fighter_spirit
+			picture = fascism3
+			allowed_civil_war = { always = yes }
+			equipment_bonus = {
+				small_plane_airframe = {
+					build_cost_ic = -0.1
+					instant = yes
+				}
+			}
+		}
+
+		ITA_multirole_fighter_spirit_2 = {
+			name = ITA_multirole_fighter_spirit
+			picture = fascism3
+			allowed_civil_war = { always = yes }
+			equipment_bonus = {
+				small_plane_airframe = {
+					build_cost_ic = 0.1
+					air_attack = 0.1
+					air_superiority = 0.1
+					air_defence = 0.1
+					air_agility = 0.1
+					instant = yes
+				}
+			}
+		}
+
 		ITA_light_fighters_spirit_1 = {
 			name = ITA_light_fighters_spirit
 			picture = fascism3
