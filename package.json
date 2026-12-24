@@ -11,7 +11,7 @@
     "@eslint/js": "10.0.1",
     "@gameslop/paradox": "file:vendor/gameslop-paradox-1.0.1.tgz",
     "@juliusicon/eslint": "file:vendor/eslint-1.2.1.tgz",
-    "@juliusicon/pruefen": "file:vendor/pruefen-1.5.1.tgz",
+    "@juliusicon/pruefen": "file:vendor/pruefen-1.5.3.tgz",
     "@juliusicon/tsconfig": "file:vendor/tsconfig-1.0.0.tgz",
     "@types/node": "26.6.5",
     "@typescript/native": "npm:typescript@7.1.2",
