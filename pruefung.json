@@ -8,10 +8,24 @@
       "befehle": [
         ["py", "-3.14", "-m", "venv", ".venv"],
         [".venv/Scripts/python.exe", "-m", "pip", "install", "-q", "--upgrade", "pip"],
-        [".venv/Scripts/python.exe", "-m", "pip", "install", "-q", "--group", "pyproject.toml:runtime", "--group", "pyproject.toml:test"]
+        [
+          ".venv/Scripts/python.exe",
+          "-m",
+          "pip",
+          "install",
+          "-q",
+          "--group",
+          "pyproject.toml:runtime",
+          "--group",
+          "pyproject.toml:test"
+        ]
       ]
     },
-    { "lock": ["package.json", "bun.lock"], "vorhanden": "node_modules/vite-plus", "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]] }
+    {
+      "lock": ["package.json", "bun.lock"],
+      "vorhanden": "node_modules/vite-plus",
+      "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]]
+    }
   ],
   "ablauf": {
     "adapter": ["node", "tools/pruefer/ablauf/adapter.ts", "{wurzel}"],
