@@ -83,7 +83,8 @@ TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.
   `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
   `py -3.14 tools/analysis/event_load.py --tag <TAG>`,
   `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color` oder
-  `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs); `belege.yml` legt vorher/nachher als
+  `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs) oder
+  `node tools/pruefer/ablauf/spiel/tage.ts` (`days_per_min` im Spiel, vier Spielstarts); `belege.yml` legt vorher/nachher als
   PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
 
 ## Wo Code liegt

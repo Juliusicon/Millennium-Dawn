@@ -49,6 +49,11 @@
     `tools/pruefer/ablauf/spiel/main.json` (zwei Läufe am main). Ein PR ohne Änderung unter `common/`, `events/`, `history/`, `tests/`
     oder `descriptor.mod` startet das Spiel nicht (`Beobachter: nicht betroffen`). Läuft schon `hoi4.exe` oder fehlt RAM (9 GB plus 1 GB frei,
     10 min Wartezeit), endet der Lauf mit Exit 75: verschoben, nie rot. Der Läufer sichert das Profil des Nutzers und stellt es bytegleich zurück.
+  - Leistung `days_per_min`: `Leistung: node tools/pruefer/ablauf/spiel/tage.ts [--tage <n>]` misst A-B-B-A (main, Kopf, Kopf, main) wie jede
+    Zeile `Leistung:`; das Rauschen ist |A1 − A2|, das Urteil kommt aus `leistung.mjs`. Ein Start liefert alles zugleich: `tage.ts` legt sein
+    Ergebnis für den Kopf ab (`<arbeitskopie>.spiel/ergebnis-<schlüssel>.json`, Schlüssel aus Baum, Tagen und Spielversion), der
+    Beobachter-Lauf liest es und startet das Spiel nicht noch einmal. Beide zusammen am PR: 4 Starts (A B B A), der Beobachter-Lauf braucht
+    keinen fünften. Ohne `Leistung:`-Zeile startet er selbst einmal.
   - Aufnehmen: `node tools/pruefer/ablauf/spiel/spiel.ts --aufnehmen` (zwei Starts am main); Rot-Beweis: `… --stand <sha>` (ein Tag reicht für den
     Ladefehler), trägt `rot_gesehen` in `main.json` ein.
   - Budget gegen main: keins (Issue #49).
