@@ -1571,12 +1571,6 @@ types = {
 				has_war_with = FROM
 			}
 			modifier = {
-				add = 3
-				FROM = {
-					has_idea = air_power
-				}
-			}
-			modifier = {
 				factor = 0
 				NOT = { has_war_with = FROM }
 				FROM = {
@@ -2028,9 +2022,6 @@ types = {
 			}
 			modifier = {
 				add = 3
-				FROM = {
-					NOT = { has_idea = nuclear_power }
-				}
 			}
 			modifier = {
 				factor = 0
@@ -2334,12 +2325,6 @@ types = {
 			modifier = {
 				add = 5
 				has_war_with = FROM
-			}
-			modifier = {
-				add = 3
-				FROM = {
-					has_idea = rocket_tech
-				}
 			}
 			modifier = {
 				factor = 0

@@ -516,6 +516,9 @@ Balance:
 
 Bugfix:
  - Overlord subsidies now end before the weekly budget. An overlord paid one more week for a released or annexed subject, and a released subject collected one more week of income (Issue #7060).
+ - Fixed the Saudi Arabia decisions and events to use the real Iran (PER) and Netherlands (HOL) tags, and the Libyan Gaddafi tag.
+ - Fixed the Hezbollah AI strategy to check a real Iraqi state (Muthanna) and a Ukrainian event to grant the Anti_tank_3 technology.
+ - Added the missing Italian multirole fighter spirits and removed references to tags and conditions that never existed.
  - Former subjects of an annexed overlord now lose its subsidy and spirit. Before, they kept the income for the rest of the game (Issue #7060).
  - A player who releases a country and plays as it can now invite parties to form a coalition after an election. Before, only the Form New Government countdown appeared (Issue #7146).
  - A player who switches countries mid-game now gets the war weariness, corruption reform, cheat, multiplayer, Belt and Road recipient, and local recruitment decisions.

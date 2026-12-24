@@ -3091,7 +3091,7 @@ ideas = {
 			}
 
 			targeted_modifier = {
-				tag = GDA
+				tag = GAD
 				attack_bonus_against = 0.1
 				defense_bonus_against = 0.1
 			}
