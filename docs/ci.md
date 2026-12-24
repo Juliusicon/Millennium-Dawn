@@ -38,8 +38,9 @@
   `belege.json` `leistung.muster`. Bilder gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
 - Wächter `{baustein}/waechter.mjs alle` am PR: Geheimnisse (gitleaks) und Stack/Lizenzen; abgeschwächte Tests findet das Review.
   - Rauchtest: die Ablauf-Prüfung (`ablauf` in `pruefung.json`, Baustein `pruefen`), ein Paradox-Abgleich ohne Spielstart
-    unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option
-    müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie;
+    unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option,
+    Flags (gesetzt und gelesen), Event-Targets, Token, Pflicht-Eingaben von Scripted Effects, Länder-Tags von Einfluss-Aufrufen
+    und Defines müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie;
     Läufe im Spiel gehen über `D:/HOI4-MD-Performance`. Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
     „Prüfen“), den Beleg unter `out/belege/` in den PR.
   - Budget gegen main: keins (Issue #49).

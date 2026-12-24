@@ -104,7 +104,7 @@ python3 tools/validation/run_all_validators.py --no-cache
 Equivalent for individual validators or other entry points:
 
 ```bash
-MD_NO_CACHE=1 python3 tools/validation/validate_variables.py
+MD_NO_CACHE=1 python3 tools/validation/validate_decisions.py
 ```
 
 `--no-cache` exports `MD_NO_CACHE=1` for the spawned subprocesses, so a

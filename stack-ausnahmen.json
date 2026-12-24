@@ -179,7 +179,6 @@
     "tools/validation/validate_countries.py",
     "tools/validation/validate_decisions.py",
     "tools/validation/validate_defines.py",
-    "tools/validation/validate_dynamic_tokens.py",
     "tools/validation/validate_entity_references.py",
     "tools/validation/validate_equipment_upkeep.py",
     "tools/validation/validate_equipment_variants.py",
@@ -202,14 +201,12 @@
     "tools/validation/validate_scientist_traits.py",
     "tools/validation/validate_scripted_gui.py",
     "tools/validation/validate_scripted_localisation.py",
-    "tools/validation/validate_scripted_params.py",
     "tools/validation/validate_special_projects.py",
     "tools/validation/validate_style.py",
     "tools/validation/validate_tech_categories.py",
     "tools/validation/validate_technologies.py",
     "tools/validation/validate_unused_scripted.py",
     "tools/validation/validate_unused_textures.py",
-    "tools/validation/validate_variables.py",
     "tools/validation/validator_batches.py",
     "tools/validation/validator_common.py"
   ]

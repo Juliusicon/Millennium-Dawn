@@ -162,8 +162,8 @@ Setup that two files need goes in `tools/shared/suite.py`. `build_validator` and
 `run_validator` construct a validator on `tmp_path`. `write_tree` writes a dict of
 files. `assert_findings` matches findings one to one: a string is a whole finding, a
 tuple is fragments of one. `event_block` and `decision_factory` build one event or one
-decision file from its fields. `decisions_results_for`, `call_site_scan`, `yml_scan`
-and `variable_scan` run one check or one section of a shared scan. `run_tool_script`
+decision file from its fields. `decisions_results_for`, `call_site_scan` and `yml_scan`
+run one check or one section of a shared scan. `run_tool_script`
 runs a tool as its own process.
 
 A tool with a `main()` is tested in process, with `sys.argv` patched. At most one
@@ -363,22 +363,22 @@ Auto-standardizers for focus trees, events, decisions, and ideas. See `standardi
 
 DDS conversion, GFX entry generation, texture and flag tools.
 
-| Script                         | Description                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------- |
-| **audit_models.py**            | Read-only report of broken mesh data, triangle budgets and model texture formats  |
-| **batchdds-2.py**              | Self-contained Python DDS converter (DXT1/DXT5, no external dependencies)         |
-| **convert_to_legacy_dds.py**   | Converts DX10/sRGB DDS files to legacy ARGB8888 for HOI4 compatibility            |
-| **dds_mipmaps.py**             | Reports, adds or drops DDS mipmaps by folder rule; tints levels for game checks   |
-| **dds_standardize.py**         | Rewrites DDS files in their folder's art-standard format, with a quality gate     |
-| **duplicate_icon.py**          | Detects duplicate icon files in a focus tree file                                 |
-| **find_duplicate_textures.py** | Finds duplicate texture files in the mod                                          |
-| **flag-reference-checker.py**  | Validates flag references across the mod                                          |
-| **mesh_cap.py**                | Hard triangle cap behind `optimize_mesh.py --max-triangles`, part by part         |
-| **model_standards.py**         | Triangle targets, error limits and texture rules shared by the model tools        |
-| **optimize_mesh.py**           | Repairs and simplifies the mesh files you name, guarding thin parts               |
-| **pdx_mesh.py**                | Reader and writer for Paradox binary `.mesh` files                                |
-| **resize_decision_icons.py**   | Resizes wrong-slot decision icon art in place or as a sibling sprite              |
-| **state_gfx.py**               | Extracts province colors from state files and renders them on the map             |
+| Script                         | Description                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| **audit_models.py**            | Read-only report of broken mesh data, triangle budgets and model texture formats |
+| **batchdds-2.py**              | Self-contained Python DDS converter (DXT1/DXT5, no external dependencies)        |
+| **convert_to_legacy_dds.py**   | Converts DX10/sRGB DDS files to legacy ARGB8888 for HOI4 compatibility           |
+| **dds_mipmaps.py**             | Reports, adds or drops DDS mipmaps by folder rule; tints levels for game checks  |
+| **dds_standardize.py**         | Rewrites DDS files in their folder's art-standard format, with a quality gate    |
+| **duplicate_icon.py**          | Detects duplicate icon files in a focus tree file                                |
+| **find_duplicate_textures.py** | Finds duplicate texture files in the mod                                         |
+| **flag-reference-checker.py**  | Validates flag references across the mod                                         |
+| **mesh_cap.py**                | Hard triangle cap behind `optimize_mesh.py --max-triangles`, part by part        |
+| **model_standards.py**         | Triangle targets, error limits and texture rules shared by the model tools       |
+| **optimize_mesh.py**           | Repairs and simplifies the mesh files you name, guarding thin parts              |
+| **pdx_mesh.py**                | Reader and writer for Paradox binary `.mesh` files                               |
+| **resize_decision_icons.py**   | Resizes wrong-slot decision icon art in place or as a sibling sprite             |
+| **state_gfx.py**               | Extracts province colors from state files and renders them on the map            |
 
 The model tools read their limits from `model_standards.py`, which mirrors the
 [3D Model Performance Guidelines](../docs/src/content/resources/3d-model-performance-guidelines.md).
@@ -421,23 +421,23 @@ python3 tools/assets/dds_standardize.py --fix --write gfx/interface/technologies
 
 Metrics, reference analysis, and review tools.
 
-| Script                              | Description                                                                                                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ai_path_report.py**               | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans, and the burdens/mechanics the AI must be able to resolve (issue #3162)     |
-| **benchmark_report.py**             | Reports headless runs from game.log and error.log: run comparisons, country series, spreads, wars, decision and option counts, law churn, error shapes           |
-| **content_coverage.py**             | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |
-| **estimate_gdp.py**                 | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
-| **event_load.py**                   | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
-| **focus_pacing.py**                 | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
-| **focus_reward_audit.py**           | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
-| **headless_run.py**                 | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |
-| **hoi4_probes/**                    | Script probes that log a country's stats or per-state infrastructure room in a headless run; `headless_run.py probe add TAG` installs them                       |
-| **inspect_save.py**                 | Reports countries in a text save: economy, spending laws, resources, divisions and fielded against needed equipment, production, construction, market, buildings |
-| **find_idea_references.py**         | Finds which ideas from a file are referenced elsewhere in the codebase                                                                                           |
-| **pre_place_power_plants.py**       | Bakes fossil_powerplant + composite_plant counts into `history/states/` to skip startup loops. Re-run after edits to the energy formula or country/state setup.  |
-| **report_mechanic_usage.py**        | Counts state-owning countries that carry each configured variable, flag, idea, or text signal across a series of text saves                                      |
-| **save_integrity.py**               | Checks chronological text saves for balanced braces, unterminated strings, country block counts, and size change between saves                                   |
-| **script_test_report.py**           | Summarizes HOI4 script test reports from logs/tests: per-test fail rate against its acceptable rate, failure dates and logger values, and didn't-run counts      |
+| Script                        | Description                                                                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ai_path_report.py**         | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans, and the burdens/mechanics the AI must be able to resolve (issue #3162)     |
+| **benchmark_report.py**       | Reports headless runs from game.log and error.log: run comparisons, country series, spreads, wars, decision and option counts, law churn, error shapes           |
+| **content_coverage.py**       | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |
+| **estimate_gdp.py**           | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
+| **event_load.py**             | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
+| **focus_pacing.py**           | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
+| **focus_reward_audit.py**     | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
+| **headless_run.py**           | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |
+| **hoi4_probes/**              | Script probes that log a country's stats or per-state infrastructure room in a headless run; `headless_run.py probe add TAG` installs them                       |
+| **inspect_save.py**           | Reports countries in a text save: economy, spending laws, resources, divisions and fielded against needed equipment, production, construction, market, buildings |
+| **find_idea_references.py**   | Finds which ideas from a file are referenced elsewhere in the codebase                                                                                           |
+| **pre_place_power_plants.py** | Bakes fossil_powerplant + composite_plant counts into `history/states/` to skip startup loops. Re-run after edits to the energy formula or country/state setup.  |
+| **report_mechanic_usage.py**  | Counts state-owning countries that carry each configured variable, flag, idea, or text signal across a series of text saves                                      |
+| **save_integrity.py**         | Checks chronological text saves for balanced braces, unterminated strings, country block counts, and size change between saves                                   |
+| **script_test_report.py**     | Summarizes HOI4 script test reports from logs/tests: per-test fail rate against its acceptable rate, failure dates and logger values, and didn't-run counts      |
 
 `content_coverage.py --tag TAG --log game.log` answers how much of a country's
 scripted content a headless run reached. Per kind (focuses, decisions, events) it
@@ -519,11 +519,11 @@ Premade tab icons reuse existing mod art, including icons already used elsewhere
 
 Internal package for the issues the validators write to their JSON sidecars.
 
-| Module            | Responsibility                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| **models.py**     | `Issue`, `ValidatorRun`, `ReportContext` dataclasses                                           |
-| **dedupe.py**     | Collapses cross-validator duplicates, preserving first-seen order                              |
-| **truncation.py** | Drops heavy sections when the body exceeds 60 KB, keeping the summary                          |
+| Module            | Responsibility                                                        |
+| ----------------- | --------------------------------------------------------------------- |
+| **models.py**     | `Issue`, `ValidatorRun`, `ReportContext` dataclasses                  |
+| **dedupe.py**     | Collapses cross-validator duplicates, preserving first-seen order     |
+| **truncation.py** | Drops heavy sections when the body exceeds 60 KB, keeping the summary |
 
 Tests live in `tests/report_lib/`.
 
@@ -540,12 +540,12 @@ Tests for individual validators live in `tests/validation/`:
 
 Hook entry points, CI tools, shared libraries, and other scripts that stay at the `tools/` root.
 
-| Script                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **precommit_validate.py**         | Pre-commit hook (`md-validate-content`): runs the commit-stage validators in parallel, sharing one staged-file list                                                                                                                                                                                                                                                                                                                                          |
-| **merge_changelog.py**            | Git merge driver that merges `Changelog.txt` entries without duplicating edited lines. Manual: `--fix`, `--preview`, `--beta`, and `--release` clean the changelog and write its docs pages                                                                                                                                                                                                                               |
-| **gfx_entry_generator.py**        | GFX sprite entry generator (cross-platform, merges into existing `.gfx` files)                                                                                                                                                                                                                                                                                                                                                                               |
-| **shared_utils.py**               | Shared utilities: `Colors` class, `FileOpener` (LRU cache), `clean_filepath()`, `should_skip_file()`, `DEFAULT_EXTRA_SKIP_PATTERNS`, argparse helpers (`add_standard_file_arguments`, `create_validation_parser`, `create_linting_parser`), the `run_validator_main` entry point, `find_hoi4_install()` (`$HOI4_PATH`, then Steam's `libraryfolders.vdf`, the VS Code HOI4 extension `installPath` settings, then fixed paths), `extract_block_from_text()`. |
-| **logging_tool.py**               | Logging utility                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **cleanup_or.py**                 | Library for `linting/check_common_mistakes.py`: finds redundant `AND`/single-condition `OR` blocks                                                                                                                                                                                                                                                                                                                                                           |
-| **summarize_game_log.py**         | Manual tool: parses scripted `log =` lines out of game.log into a "what happened" report after a test run                                                                                                                                                                                                                                                                                                                                                    |
+| Script                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **precommit_validate.py**  | Pre-commit hook (`md-validate-content`): runs the commit-stage validators in parallel, sharing one staged-file list                                                                                                                                                                                                                                                                                                                                          |
+| **merge_changelog.py**     | Git merge driver that merges `Changelog.txt` entries without duplicating edited lines. Manual: `--fix`, `--preview`, `--beta`, and `--release` clean the changelog and write its docs pages                                                                                                                                                                                                                                                                  |
+| **gfx_entry_generator.py** | GFX sprite entry generator (cross-platform, merges into existing `.gfx` files)                                                                                                                                                                                                                                                                                                                                                                               |
+| **shared_utils.py**        | Shared utilities: `Colors` class, `FileOpener` (LRU cache), `clean_filepath()`, `should_skip_file()`, `DEFAULT_EXTRA_SKIP_PATTERNS`, argparse helpers (`add_standard_file_arguments`, `create_validation_parser`, `create_linting_parser`), the `run_validator_main` entry point, `find_hoi4_install()` (`$HOI4_PATH`, then Steam's `libraryfolders.vdf`, the VS Code HOI4 extension `installPath` settings, then fixed paths), `extract_block_from_text()`. |
+| **logging_tool.py**        | Logging utility                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **cleanup_or.py**          | Library for `linting/check_common_mistakes.py`: finds redundant `AND`/single-condition `OR` blocks                                                                                                                                                                                                                                                                                                                                                           |
+| **summarize_game_log.py**  | Manual tool: parses scripted `log =` lines out of game.log into a "what happened" report after a test run                                                                                                                                                                                                                                                                                                                                                    |
