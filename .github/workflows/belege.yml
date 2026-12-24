@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   belege:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft
+    if: (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft) && (vars.BAUPHASE != '1' || github.ref == 'refs/heads/main')
     concurrency:
       group: belege-${{ github.event.pull_request.number || inputs.pr }}
       cancel-in-progress: true
