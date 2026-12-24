@@ -9,13 +9,14 @@
     "fingerabdruck": {
       "globs": [
         "tools/pruefer/ablauf/*.ts",
+        "tools/pruefer/ablauf/arten/*.ts",
         "vendor/gameslop-paradox-*.tgz"
       ],
-      "hash": "ba0464b3342a1703a5b62857522bd09a4c899c7848fccacf7c927bafbb73d786"
+      "hash": "bc0e4b458cbd8ace2fa501c7cb75a700c72a25a221794a3cb9077ffa16234bdd"
     },
     "rot_gesehen": {
-      "sha": "5b0bb6638198af4b2fdf16670672a5c9aa1aeb12",
-      "datum": "2026-12-23"
+      "sha": "5aef64450e6a0e53aa4351fe04870b801e19661f",
+      "datum": "2026-12-24"
     }
   },
   "schritte": [
@@ -59,6 +60,40 @@
           "lar_operative_event.5.t",
           "traitors"
         ]
+      },
+      {
+        "name": "flag-country",
+        "zustand": [
+          "equipment_purchased_flag"
+        ]
+      },
+      {
+        "name": "flag-global",
+        "zustand": []
+      },
+      {
+        "name": "flag-state",
+        "zustand": []
+      },
+      {
+        "name": "event-target",
+        "zustand": []
+      },
+      {
+        "name": "token",
+        "zustand": []
+      },
+      {
+        "name": "effekt-parameter",
+        "zustand": []
+      },
+      {
+        "name": "tag",
+        "zustand": []
+      },
+      {
+        "name": "define",
+        "zustand": []
       }
     ],
     "budget_ms": {

@@ -26,7 +26,7 @@ Valid names:
 agency-upgrades  ai-navy  ai-roles  cosmetic-tags  decisions  defines
 factions  file-paths  focus-tree  gfx-references  history  ideas  localisation
 mios  mod-descriptors  modifiers  on-actions  scripted-gui
-scripted-localisation  scripted-params  unused-textures  variables
+scripted-localisation  unused-textures
 ```
 
 If the arguments name no validator, call **AskUserQuestion** before running anything.

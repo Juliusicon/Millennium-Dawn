@@ -154,16 +154,6 @@ _REGISTRY = [
         [("common/", TXT), ("events/", TXT), ("history/", TXT)],
     ),
     _Spec(
-        "validate_dynamic_tokens",
-        [
-            ("common/", TXT),
-            ("events/", TXT),
-            ("history/", TXT),
-            ("localisation/english/", YML),
-            ("interface/", GUI),
-        ],
-    ),
-    _Spec(
         "validate_mios",
         [
             ("common/military_industrial_organization/organizations/", TXT),

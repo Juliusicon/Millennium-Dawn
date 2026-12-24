@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline';
-import { ARTEN, lese, unaufgeloest } from './kennungen.ts';
+import { ARTEN, eintrag, lese, unaufgeloest } from './kennungen.ts';
 
 /**
  * Adapter of the building block `ablauf` (docs/ci.md "Ablauf-Prüfung"): `node adapter.ts <mod folder>`. It reads the mod once and
@@ -19,7 +19,7 @@ for await (const zeile of createInterface({ input: process.stdin })) {
   const funde = unaufgeloest(lese(wurzel));
   for (const f of funde) console.error(`unaufgelöst (${f.art}): ${f.datei}:${f.zeile} ${f.was}`);
   for (const { art } of ARTEN) {
-    const zustand = [...new Set(funde.filter(f => f.art === art).map(f => f.kennung))];
+    const zustand = [...new Set(funde.filter(f => f.art === art).map(eintrag))];
     console.log(JSON.stringify({ marke: art, zustand }));
   }
   console.log(JSON.stringify({ fertig: nachricht.ende }));

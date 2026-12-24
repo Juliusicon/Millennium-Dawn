@@ -123,16 +123,16 @@ CI has no HOI4 install, so eight checked-in files stand in for the game. `tools/
 
 Files live under `tools/validation/` except the `docs` target.
 
-| Target     | File                           | Read by                      |
-| ---------- | ------------------------------ | ---------------------------- |
-| `defines`  | `vanilla_defines.txt`          | `validate_defines.py`        |
-| `docs`     | `resources/documentation/*.md` | `validate_modifiers.py`      |
-| `entities` | `vanilla_entities.txt`         | OOB and entity checks        |
-| `fonts`    | `vanilla_fonts.txt`            | `validate_gfx_references.py` |
-| `gui`      | `vanilla_gui_files.txt`        | `validate_gfx_references.py` |
-| `paths`    | `vanilla_paths.txt`            | `validate_file_paths.py`     |
-| `sprites`  | `vanilla_sprites.txt`          | `validate_gfx_references.py` |
-| `ui-paths` | `vanilla_ui_paths.txt`         | `validate_gfx_references.py` |
+| Target     | File                           | Read by                                                  |
+| ---------- | ------------------------------ | -------------------------------------------------------- |
+| `defines`  | `vanilla_defines.txt`          | `validate_defines.py`, the Paradox comparison (`define`) |
+| `docs`     | `resources/documentation/*.md` | `validate_modifiers.py`                                  |
+| `entities` | `vanilla_entities.txt`         | OOB and entity checks                                    |
+| `fonts`    | `vanilla_fonts.txt`            | `validate_gfx_references.py`                             |
+| `gui`      | `vanilla_gui_files.txt`        | `validate_gfx_references.py`                             |
+| `paths`    | `vanilla_paths.txt`            | `validate_file_paths.py`                                 |
+| `sprites`  | `vanilla_sprites.txt`          | `validate_gfx_references.py`                             |
+| `ui-paths` | `vanilla_ui_paths.txt`         | `validate_gfx_references.py`                             |
 
 - `docs` files are verbatim copies of the game's own `documentation/`.
 - `fonts` feeds the undefined-font check; `gui` the MD-authored vs vanilla override split (ERROR/WARNING).

@@ -42,12 +42,6 @@ _CORE_GROUPS = (
 BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
     "core": (
         ValidatorSpec(
-            "variables",
-            "validate_variables.py",
-            _CORE_GROUPS,
-            args=("--redundant-focus-flags",),
-        ),
-        ValidatorSpec(
             "scripted-localisation", "validate_scripted_localisation.py", _CORE_GROUPS
         ),
         ValidatorSpec("cosmetic-tags", "validate_cosmetic_tags.py", _CORE_GROUPS),
@@ -60,8 +54,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
         ValidatorSpec(
             "ideas", "validate_ideas.py", _CORE_GROUPS, args=("--missing-name-loc",)
         ),
-        # Cross-references the committed vanilla_defines.txt manifest.
-        ValidatorSpec("defines", "validate_defines.py", _CORE_GROUPS),
     ),
     "targeted-a": (
         ValidatorSpec(
@@ -104,11 +96,6 @@ BATCHES: Dict[str, Tuple[ValidatorSpec, ...]] = {
             args=("--missing-icons",),
         ),
         ValidatorSpec("on-actions", "validate_on_actions.py", ("on-actions", "events")),
-        ValidatorSpec(
-            "scripted-params",
-            "validate_scripted_params.py",
-            ("common", "events", "history"),
-        ),
         ValidatorSpec(
             "gfx-references",
             "validate_gfx_references.py",
