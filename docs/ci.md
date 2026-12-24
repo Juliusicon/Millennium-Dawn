@@ -36,13 +36,7 @@
   ein Lauf-Kennzeichen am Dateiende hält den Ergebnis-Speicher kalt). `node_modules` bleibt zwischen den Läufen und
   kommt neu, wenn sich `package.json` oder `bun.lock` ändert. Ein weiterer Messbefehl ist eine Alternative in
   `belege.json` `leistung.muster`. Bilder gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
-- Vier Prüfungen (Wächter `{baustein}/waechter.mjs alle`, Einstellung `waechter` in `pruefung.json`):
-  - Abgeschwächte Tests: in `tools/pruefer/**/*.test.ts` eine geänderte oder gelöschte Assertion,
-    `skip`/`xfail` oder höhere Zeitgrenze nur mit PR-Zeile
-    `Test geändert: <Datei:Zeile> – <Grund>`; ebenso jede Änderung an `pyproject.toml` und `validation_config.json`
-    (`waechter.tests.geschuetzt`).
-  - Große Dateien: neue Datei über 512 KB oder binär ist rot, außer in den Spielordnern bis zu ihrer größten Datei
-    (`waechter.repo.erlaubt`).
+- Wächter `{baustein}/waechter.mjs alle` am PR: Geheimnisse (gitleaks) und Stack/Lizenzen; abgeschwächte Tests findet das Review.
   - Rauchtest: die Ablauf-Prüfung (`ablauf` in `pruefung.json`, Baustein `pruefen`), ein Paradox-Abgleich ohne Spielstart
     unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option
     müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie;

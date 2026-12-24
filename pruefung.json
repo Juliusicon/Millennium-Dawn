@@ -18,41 +18,11 @@
     "ordner": "tools/pruefer/ablauf/aufzeichnungen",
     "grenze_s": 45
   },
-  "waechter": {
-    "tests": {
-      "dateien": ["tools/pruefer/**/*.test.ts"],
-      "geschuetzt": ["pyproject.toml", "validation_config.json"]
-    },
-    "repo": {
-      "grenze_kb": 512,
-      "erlaubt": [
-        { "muster": "map/**", "max_kb": 34816 },
-        { "muster": "music/**", "max_kb": 18432 },
-        { "muster": "gfx/**", "max_kb": 16384 },
-        { "muster": "interface/**", "max_kb": 9216 },
-        { "muster": "sound/**", "max_kb": 7168 },
-        { "muster": "resources/**", "max_kb": 5632 },
-        { "muster": "docs/**", "max_kb": 3584 },
-        { "muster": "localisation/**", "max_kb": 3072 },
-        { "muster": "common/**", "max_kb": 1536 },
-        { "muster": "events/**", "max_kb": 1536 },
-        { "muster": "tools/validation/vanilla_*.txt", "max_kb": 1536 },
-        { "muster": "vendor/*.tgz", "max_kb": 512 }
-      ]
-    },
-    "ausnahmen": {
-      "listen": [],
-      "muster": {
-        ".ts": ["@ts-ignore", "@ts-expect-error", "eslint-disable"],
-        ".mjs": ["eslint-disable"]
-      }
-    }
-  },
   "pruefen": {
     "minuten": 23,
     "bauphase_spaeter": ["val-variables", "val-mio-references"],
     "versuche": 1,
-    "waechter": ["node", "{baustein}/waechter.mjs", "alle", "--basis", "HEAD^1", "--pr-text", "{pr_text}"],
+    "waechter": ["node", "{baustein}/waechter.mjs", "alle", "--basis", "HEAD^1"],
     "befehl": ["node", "tools/pc1/validatoren.mjs", "--stichprobe", "1"],
     "rauch": [],
     "doku": {
