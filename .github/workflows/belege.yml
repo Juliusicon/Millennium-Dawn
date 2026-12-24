@@ -20,7 +20,7 @@ jobs:
     concurrency:
       group: belege-${{ github.event.pull_request.number || inputs.pr }}
       cancel-in-progress: true
-    runs-on: [self-hosted, pc1]
+    runs-on: [self-hosted, pc1, belege]
     timeout-minutes: 60
     env:
       HAUPT: D:/Millennium-Dawn
