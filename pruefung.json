@@ -50,6 +50,7 @@
   },
   "pruefen": {
     "minuten": 23,
+    "bauphase_spaeter": ["val-variables", "val-mio-references"],
     "versuche": 1,
     "waechter": ["node", "{baustein}/waechter.mjs", "alle", "--basis", "HEAD^1", "--pr-text", "{pr_text}"],
     "befehl": ["node", "tools/pc1/validatoren.mjs", "--stichprobe", "1"],
