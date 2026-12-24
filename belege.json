@@ -13,5 +13,8 @@
     "befehl": [],
     "ab": 0
   },
-  "ausgabe": null
+  "ausgabe": {
+    "befehl": ["node", "tools/pruefer/ablauf/spiel/spiel.ts"],
+    "ergebnis": "^(Beobachter:|Tage:|KENNZAHL )"
+  }
 }
