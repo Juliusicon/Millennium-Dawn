@@ -9,9 +9,9 @@
       },
       "devDependencies": {
         "@eslint/js": "10.0.1",
-        "@gameslop/paradox": "file:vendor/gameslop-paradox-1.0.1.tgz",
+        "@gameslop/paradox": "file:vendor/gameslop-paradox-1.1.1.tgz",
         "@juliusicon/eslint": "file:vendor/eslint-1.2.1.tgz",
-        "@juliusicon/pruefen": "file:vendor/pruefen-1.8.0.tgz",
+        "@juliusicon/pruefen": "file:vendor/pruefen-1.8.3.tgz",
         "@juliusicon/tsconfig": "file:vendor/tsconfig-1.0.0.tgz",
         "@types/node": "26.6.5",
         "@typescript/native": "npm:typescript@7.1.2",
@@ -67,7 +67,7 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
-    "@gameslop/paradox": ["@gameslop/paradox@vendor/gameslop-paradox-1.0.1.tgz", { "bin": { "paradox-pruefen": "dist/pruefe.js" } }, "sha512-pHqkNW2tVrutlpEcqdt1140clPF+Tm16s8GHT33oczk+P1axP9O9ytwwmPBbVHdsKpXcNMXwmBoXm2Avkyfz8w=="],
+    "@gameslop/paradox": ["@gameslop/paradox@vendor/gameslop-paradox-1.1.1.tgz", { "bin": { "paradox-pruefen": "dist/pruefe.js" } }, "sha512-pHqkNW2tVrutlpEcqdt1140clPF+Tm16s8GHT33oczk+P1axP9O9ytwwmPBbVHdsKpXcNMXwmBoXm2Avkyfz8w=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
@@ -89,7 +89,7 @@
 
     "@juliusicon/eslint": ["@juliusicon/eslint@vendor/eslint-1.2.1.tgz", { "peerDependencies": { "@eslint/js": "^10.0.1", "eslint": "^10.13.0", "eslint-config-prettier": "^10.1.8", "eslint-import-resolver-typescript": "^4.4.5", "eslint-plugin-import-x": "^4.17.1", "globals": "^17.13.0", "knip": "^6.43.0", "prettier": "^3.9.10", "typescript-eslint": "^8.72.1" } }, "sha512-+GHV3WGlDz3HsaPY4VWk2id7uPuQHWL/Ztmwm+na+PU30IVaZ7jE08r5q0YCTCf34r/IuhbxRjFT6DaqDkJA0Q=="],
 
-    "@juliusicon/pruefen": ["@juliusicon/pruefen@vendor/pruefen-1.8.0.tgz", {}, "sha512-uUWUY4Uo0yaXCnCLtdSODF4Xzw+VUhyr8FxnAzkT6eWO+a9SKJJ8yxtcn5i15tZqbVraxT8veI/FydAuLzwNHQ=="],
+    "@juliusicon/pruefen": ["@juliusicon/pruefen@vendor/pruefen-1.8.3.tgz", {}, "sha512-uUWUY4Uo0yaXCnCLtdSODF4Xzw+VUhyr8FxnAzkT6eWO+a9SKJJ8yxtcn5i15tZqbVraxT8veI/FydAuLzwNHQ=="],
 
     "@juliusicon/tsconfig": ["@juliusicon/tsconfig@vendor/tsconfig-1.0.0.tgz", {}, "sha512-jw48pkC75SvemthsfxiinnAF9/wkeBMrRGfAO2LoSINUes9IXLUhTSCWRFQqfw7rC2+Cpqvyfwc23HX0cO+wiw=="],
 
