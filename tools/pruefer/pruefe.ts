@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Lauf } from './befund.ts';
-import { berichtText, schreibe } from './bericht.ts';
+import { berichtText, exitCode, schreibe } from './bericht.ts';
 import { PRUEFER } from './liste.ts';
 
 const { values, positionals } = parseArgs({
@@ -35,4 +35,4 @@ const befunde = pruefer.pruefe(mod, lauf);
 const text = berichtText(pruefer.titel, mod, values.output, lauf.log, befunde);
 console.log(text);
 if (values.output !== undefined) schreibe(values.output, text, befunde);
-process.exit(values.strict && befunde.some(b => b.severity === 'error') ? 1 : 0);
+process.exit(exitCode(befunde, values.strict));

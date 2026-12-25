@@ -1,9 +1,9 @@
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vite-plus/test';
 import { stillerLauf } from '../befund.ts';
+import { exitCode } from '../bericht.ts';
 import { commonMistakes } from '../common-mistakes/index.ts';
 
 const pruefe = (wurzel: string) => commonMistakes.pruefe(wurzel, stillerLauf());
@@ -112,13 +112,8 @@ test.each(['common/descriptions/blurbs.txt', 'common/Changelog.txt', 'common/AUT
   },
 );
 
-const cli = (...args: string[]): number | null =>
-  spawnSync(process.execPath, [join(import.meta.dirname, '../pruefe.ts'), 'common-mistakes', ...args], {
-    encoding: 'utf8',
-  }).status;
-
-test('the command line fails on findings only under --strict', () => {
-  const wurzel = mod({ 'common/scripted_triggers/faction.txt': FACTION_MISTAKE });
-  expect(cli('--path', wurzel, '--no-color', '--strict')).toBe(1);
-  expect(cli('--path', wurzel, '--no-color')).toBe(0);
+test('findings fail the command line only under --strict', () => {
+  const befunde = pruefe(mod({ 'common/scripted_triggers/faction.txt': FACTION_MISTAKE }));
+  expect(exitCode(befunde, true)).toBe(1);
+  expect(exitCode(befunde, false)).toBe(0);
 });
