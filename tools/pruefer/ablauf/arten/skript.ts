@@ -61,9 +61,7 @@ const flagCache = new WeakMap<Lesung, Map<string, Flags>>();
 function sammleFlags(lesung: Lesung): Map<string, Flags> {
   const vorhanden = flagCache.get(lesung);
   if (vorhanden !== undefined) return vorhanden;
-  const je = new Map<string, Flags>(
-    ['country', 'global', 'state'].map(typ => [typ, leereFlags()]),
-  );
+  const je = new Map<string, Flags>(['country', 'global', 'state'].map(typ => [typ, leereFlags()]));
   for (const [datei, baum] of lesung.skripte)
     wandere(baum, k => {
       const treffer = FLAG_KNOTEN.exec(k.schluessel);
@@ -108,7 +106,8 @@ function ohnePaar(
   const funde: Fund[] = [];
   for (const [name, stellen] of kandidaten) {
     if ([...ausnahmen].some(a => name.includes(a)) || gegenstueck.has(name) || muster.some(m => m.test(name))) continue;
-    for (const stelle of stellen) if (fehler !== 'unbenutzt' || stelle.kurz) funde.push(fund(art, fehler, name, stelle, was(name)));
+    for (const stelle of stellen)
+      if (fehler !== 'unbenutzt' || stelle.kurz) funde.push(fund(art, fehler, name, stelle, was(name)));
   }
   return funde;
 }
@@ -173,9 +172,9 @@ function sammleText(
     if (!datei.endsWith('.txt') || !nur(datei)) continue;
     const text = lesung.bereinigt(datei);
     for (const treffer of text.matchAll(muster)) {
-      const liste = ziel.get((treffer[1] ?? ''));
+      const liste = ziel.get(treffer[1] ?? '');
       const stelle = { datei, position: treffer.index };
-      if (liste === undefined) ziel.set((treffer[1] ?? ''), [stelle]);
+      if (liste === undefined) ziel.set(treffer[1] ?? '', [stelle]);
       else liste.push(stelle);
     }
   }
@@ -204,7 +203,8 @@ const eventTarget: Kennungsart = {
 
     const fehlendeAusnahmen = konfigEintraege('validate_variables', 'missing_event_target_false_positives');
     const unbenutzteAusnahmen = konfigEintraege('validate_variables', 'unused_event_target_false_positives');
-    const teilwort = (name: string, ausnahmen: ReadonlySet<string>): boolean => [...ausnahmen].some(a => name.includes(a));
+    const teilwort = (name: string, ausnahmen: ReadonlySet<string>): boolean =>
+      [...ausnahmen].some(a => name.includes(a));
     const funde: Fund[] = [];
     for (const [name, stellen] of geleert)
       if (!gesetzt.has(name))
@@ -212,7 +212,8 @@ const eventTarget: Kennungsart = {
           funde.push(fund(this.art, 'fehlt', name, stelleVon(lesung, s), `clear_global_event_target = ${name}`));
     for (const [name, stellen] of benutzt)
       if (!gesetzt.has(name) && !teilwort(name, fehlendeAusnahmen))
-        for (const s of stellen) funde.push(fund(this.art, 'fehlt', name, stelleVon(lesung, s), `event_target:${name}`));
+        for (const s of stellen)
+          funde.push(fund(this.art, 'fehlt', name, stelleVon(lesung, s), `event_target:${name}`));
 
     const ungelesen = [...gesetzt.keys()].filter(n => !benutzt.has(n) && !teilwort(n, unbenutzteAusnahmen));
     if (ungelesen.length > 0) {
@@ -221,7 +222,12 @@ const eventTarget: Kennungsart = {
         .map(d => lesung.bereinigt(d).toLowerCase());
       for (const name of ungelesen) {
         const klein = name.toLowerCase();
-        const getter = [`[${klein}.getname`, `[${klein}.getadjective`, `[event_target:${klein}.getname`, `[event_target:${klein}.getadjective`];
+        const getter = [
+          `[${klein}.getname`,
+          `[${klein}.getadjective`,
+          `[event_target:${klein}.getname`,
+          `[event_target:${klein}.getadjective`,
+        ];
         if (loks.some(text => getter.some(g => text.includes(g)))) continue;
         for (const s of gesetzt.get(name) ?? [])
           funde.push(fund(this.art, 'unbenutzt', name, stelleVon(lesung, s), `save_event_target_as = ${name}`));
@@ -255,7 +261,7 @@ const token: Kennungsart = {
       if (!text.includes('token:') && !text.includes('@')) continue;
       const gesehen = new Set<string>();
       for (const treffer of text.matchAll(TOKEN_BEZUG)) {
-        const name = (treffer[1] ?? '');
+        const name = treffer[1] ?? '';
         const danach = text[treffer.index + treffer[0].length];
         if (danach === '[' || danach === '$' || danach === ':') continue;
         if (angemeldet.has(name) || bekannt.has(name) || gesehen.has(name)) continue;
@@ -326,8 +332,17 @@ const define: Kennungsart = {
         if (!alleNamen.has(name))
           funde.push(fund(this.art, 'fehlt', schluessel, stelle, `${schluessel} does not exist in vanilla`));
         else if (!gueltig.get(namensraum)?.has(name))
-          funde.push(fund(this.art, 'fehlt', `${tabelle}.${schluessel}`, stelle, `${tabelle}.${schluessel} in the wrong namespace`));
-        if (gesehen.has(schluessel)) funde.push(fund(this.art, 'doppelt', schluessel, stelle, `duplicate ${schluessel}`));
+          funde.push(
+            fund(
+              this.art,
+              'fehlt',
+              `${tabelle}.${schluessel}`,
+              stelle,
+              `${tabelle}.${schluessel} in the wrong namespace`,
+            ),
+          );
+        if (gesehen.has(schluessel))
+          funde.push(fund(this.art, 'doppelt', schluessel, stelle, `duplicate ${schluessel}`));
         else gesehen.add(schluessel);
       });
     }
@@ -352,12 +367,31 @@ const FESTE_VERTRAEGE: ReadonlyMap<string, Vertrag> = new Map([
   ['add_hydroelectric_energy_production_effect', { pflicht: ['electric_addition', 'storage_addition'], optional: [] }],
   ['get_pol_distance', { pflicht: ['pol_dist_lookup_slot', 'pol_dist_source_index'], optional: [] }],
   ['configure_religious_setup', { pflicht: ['nation_to_copy_from'], optional: [] }],
-  ['set_elections_with_frequency', { pflicht: ['election_freq'], optional: ['election_year_param', 'election_month_param'] }],
+  [
+    'set_elections_with_frequency',
+    { pflicht: ['election_freq'], optional: ['election_year_param', 'election_month_param'] },
+  ],
 ]);
 
 const ZEILEN = /\r\n|\n|\r/;
 const PARAMETER_ZEILE = /^[-*]?\s*([A-Za-z][A-Za-z0-9_]*)\s*(?:\((variable|optional|set by [^)]*)\)\s*)?[-:]/;
-const UEBERSPRINGEN = new Set(['note', 'purpose', 'effect', 'function', 'output', 'how', 'example', 'null', 'none', 'n', 'a', 'the', 'this', 'see', 'usage']);
+const UEBERSPRINGEN = new Set([
+  'note',
+  'purpose',
+  'effect',
+  'function',
+  'output',
+  'how',
+  'example',
+  'null',
+  'none',
+  'n',
+  'a',
+  'the',
+  'this',
+  'see',
+  'usage',
+]);
 
 /** Contracts written in `# Parameters:` comment blocks above scripted effect definitions. */
 function entdeckteVertraege(text: string): Map<string, Vertrag> {
@@ -380,7 +414,7 @@ function entdeckteVertraege(text: string): Map<string, Vertrag> {
       if (innen === '' || /^[-=*]+$/.test(innen)) continue;
       const temp = /set_temp_variable\s*=\s*\{\s*([A-Za-z][A-Za-z0-9_]*)\s*=/.exec(innen);
       if (temp !== null) {
-        (innen.toLowerCase().includes('optional') ? optional : pflicht).push((temp[1] ?? ''));
+        (innen.toLowerCase().includes('optional') ? optional : pflicht).push(temp[1] ?? '');
         alle++;
         continue;
       }
@@ -389,19 +423,23 @@ function entdeckteVertraege(text: string): Map<string, Vertrag> {
         const art = schlicht[2] ?? '';
         alle++;
         if (art === 'variable') continue;
-        (art.startsWith('set by') || innen.toLowerCase().includes('optional') ? optional : pflicht).push((schlicht[1] ?? ''));
+        (art.startsWith('set by') || innen.toLowerCase().includes('optional') ? optional : pflicht).push(
+          schlicht[1] ?? '',
+        );
       }
     }
     let k = j;
     while (k < zeilen.length && (zeilen[k] ?? '').trim() === '') k++;
     const kopf = k < zeilen.length ? /^([A-Za-z][A-Za-z0-9_]*)\s*=\s*\{/.exec((zeilen[k] ?? '').trim()) : null;
-    if (kopf !== null && alle > 0 && !FESTE_VERTRAEGE.has((kopf[1] ?? ''))) vertraege.set((kopf[1] ?? ''), { pflicht, optional });
+    if (kopf !== null && alle > 0 && !FESTE_VERTRAEGE.has(kopf[1] ?? ''))
+      vertraege.set(kopf[1] ?? '', { pflicht, optional });
     i = j;
   }
   return vertraege;
 }
 
-const nurOrdner = (datei: string, ordner: string): boolean => datei.startsWith(`${ordner}/`) && !datei.slice(ordner.length + 1).includes('/');
+const nurOrdner = (datei: string, ordner: string): boolean =>
+  datei.startsWith(`${ordner}/`) && !datei.slice(ordner.length + 1).includes('/');
 const DEFINITION = /^([A-Za-z0-9_]+)\s*=\s*\{/gm;
 
 /** Comment-free body of each scripted effect and trigger in `common/scripted_effects` and `common/scripted_triggers`. */
@@ -413,7 +451,7 @@ function koerper(lesung: Lesung): Map<string, string> {
     const text = ohneTexte(lesung.bereinigt(datei));
     for (const treffer of text.matchAll(DEFINITION)) {
       const inhalt = block(text, treffer.index);
-      if (inhalt !== undefined && inhalt.koerper !== '') koerper.set((treffer[1] ?? ''), inhalt.koerper);
+      if (inhalt !== undefined && inhalt.koerper !== '') koerper.set(treffer[1] ?? '', inhalt.koerper);
     }
   }
   return koerper;
@@ -503,7 +541,12 @@ function einzeilig(text: string): string {
   return teile.join('');
 }
 
-type Zeichen = [art: 'set_temp' | 'add_temp' | 'call' | 'scope_open' | 'plain_open' | 'close', zeile: number, wert: string, rhs: string];
+type Zeichen = [
+  art: 'set_temp' | 'add_temp' | 'call' | 'scope_open' | 'plain_open' | 'close',
+  zeile: number,
+  wert: string,
+  rhs: string,
+];
 
 function zeichen(text: string): Zeichen[] {
   const liste: Zeichen[] = [];
@@ -517,25 +560,54 @@ function zeichen(text: string): Zeichen[] {
         hier.push({
           versatz: m.index,
           rang: 0,
-          z: [m[0].startsWith('add_to') || m[0].startsWith('subtract_from') ? 'add_temp' : 'set_temp', zeile, (m[1] ?? ''), (m[2] ?? '').trim()],
+          z: [
+            m[0].startsWith('add_to') || m[0].startsWith('subtract_from') ? 'add_temp' : 'set_temp',
+            zeile,
+            m[1] ?? '',
+            (m[2] ?? '').trim(),
+          ],
         });
       for (const m of roh.includes('{') ? roh.matchAll(BLOCK_AUF) : []) {
-        const name = (m[1] ?? '');
+        const name = m[1] ?? '';
         hier.push({
           versatz: m.index,
           rang: 1,
-          z: [BEREICHSWECHSEL.has(name.toLowerCase()) || EFFEKT_BLOECKE.has(name) ? 'scope_open' : 'plain_open', zeile, name, ''],
+          z: [
+            BEREICHSWECHSEL.has(name.toLowerCase()) || EFFEKT_BLOECKE.has(name) ? 'scope_open' : 'plain_open',
+            zeile,
+            name,
+            '',
+          ],
         });
       }
       for (const m of roh.matchAll(/\}/g)) hier.push({ versatz: m.index, rang: 0, z: ['close', zeile, '', ''] });
-      for (const m of roh.includes('yes') ? roh.matchAll(AUFRUF) : []) hier.push({ versatz: m.index, rang: 0, z: ['call', zeile, (m[1] ?? ''), ''] });
-      hier.sort((a, b) => a.versatz - b.versatz || a.rang - b.rang || vergleich(a.z[0], b.z[0]) || vergleich(a.z[2], b.z[2]) || vergleich(a.z[3], b.z[3]));
+      for (const m of roh.includes('yes') ? roh.matchAll(AUFRUF) : [])
+        hier.push({ versatz: m.index, rang: 0, z: ['call', zeile, m[1] ?? '', ''] });
+      hier.sort(
+        (a, b) =>
+          a.versatz - b.versatz ||
+          a.rang - b.rang ||
+          vergleich(a.z[0], b.z[0]) ||
+          vergleich(a.z[2], b.z[2]) ||
+          vergleich(a.z[3], b.z[3]),
+      );
       for (const eintrag of hier) liste.push(eintrag.z);
     });
   return liste;
 }
 
-const SCOPE_SCHLUESSEL = new Set(['ROOT', 'THIS', 'PREV', 'FROM', 'OWNER', 'CONTROLLER', 'OVERLORD', 'CAPITAL', 'FROMFROM', 'PREVPREV']);
+const SCOPE_SCHLUESSEL = new Set([
+  'ROOT',
+  'THIS',
+  'PREV',
+  'FROM',
+  'OWNER',
+  'CONTROLLER',
+  'OVERLORD',
+  'CAPITAL',
+  'FROMFROM',
+  'PREVPREV',
+]);
 const ZAHL = /^-?\d+(\.\d+)?$/;
 
 const ohneId = (wert: string): string => (wert.toLowerCase().endsWith('.id') ? wert.slice(0, -3) : wert);
@@ -552,9 +624,11 @@ function laenderTags(lesung: Lesung): Set<string> {
   const tags = new Set<string>();
   for (const [datei, baum] of lesung.skripte) {
     if (datei.startsWith('common/country_tags/') && datei.endsWith('.txt')) {
-      for (const k of baum) if (typeof k.wert === 'string' && /^[A-Z0-9_]{3}$/.test(k.schluessel)) tags.add(k.schluessel);
+      for (const k of baum)
+        if (typeof k.wert === 'string' && /^[A-Z0-9_]{3}$/.test(k.schluessel)) tags.add(k.schluessel);
     } else if (datei.startsWith('common/country_tag_aliases/') && datei.endsWith('.txt')) {
-      for (const k of baum) if (typeof k.wert !== 'string' && /^[A-Za-z0-9_]{3}$/.test(k.schluessel)) tags.add(k.schluessel);
+      for (const k of baum)
+        if (typeof k.wert !== 'string' && /^[A-Za-z0-9_]{3}$/.test(k.schluessel)) tags.add(k.schluessel);
     }
   }
   return tags;
@@ -625,9 +699,9 @@ function verbraucher(koerper: Map<string, string>, deklariert: Map<string, Set<s
   const aufrufer = new Map<string, { name: string; position: number }[]>();
   for (const [name, inhalt] of koerper)
     for (const m of inhalt.matchAll(AUFRUF)) {
-      const liste = aufrufer.get((m[1] ?? '')) ?? [];
+      const liste = aufrufer.get(m[1] ?? '') ?? [];
       liste.push({ name, position: m.index });
-      aufrufer.set((m[1] ?? ''), liste);
+      aufrufer.set(m[1] ?? '', liste);
     }
   const woerter = new Map<string, string[]>();
   for (const [name, inhalt] of koerper)
@@ -655,7 +729,8 @@ function verbraucher(koerper: Map<string, string>, deklariert: Map<string, Set<s
         const kopf = schreibungen.get(o.index);
         if (kopf === undefined || liestSichSelbst(inhalt, kopf, vor)) {
           if (lesen === undefined) lesen = o.index;
-        } else if (schreiben === undefined && zaehle(inhalt, '{', kopf) === zaehle(inhalt, '}', kopf)) schreiben = o.index;
+        } else if (schreiben === undefined && zaehle(inhalt, '{', kopf) === zaehle(inhalt, '}', kopf))
+          schreiben = o.index;
         if (lesen !== undefined && schreiben !== undefined) break;
       }
       if (schreiben !== undefined) ersteSchrift.set(name, schreiben);
@@ -681,8 +756,12 @@ function zaehle(text: string, zeichen: string, bis: number): number {
   return n;
 }
 
-const EFFEKT_BEHAELTER = new RegExp(`\\b(?:${[...EFFEKT_BLOECKE].sort().join('|')}|effect_tooltip|\\w+_click)\\s*=\\s*\\{`, 'g');
-const ZIEL_VOR = /\b(?:set|add_to|subtract_from|multiply|divide|modulo|round|clamp)_(?:temp_)?variable(?:_to_random)?\s*=\s*\{\s*(?:var\s*=\s*)?$/;
+const EFFEKT_BEHAELTER = new RegExp(
+  `\\b(?:${[...EFFEKT_BLOECKE].sort().join('|')}|effect_tooltip|\\w+_click)\\s*=\\s*\\{`,
+  'g',
+);
+const ZIEL_VOR =
+  /\b(?:set|add_to|subtract_from|multiply|divide|modulo|round|clamp)_(?:temp_)?variable(?:_to_random)?\s*=\s*\{\s*(?:var\s*=\s*)?$/;
 const OEFFNER_FENSTER = 160;
 
 function hatNeuschreibung(text: string, start: number, ende: number, vor: RegExp, schreibt: RegExp): boolean {
@@ -713,7 +792,10 @@ function setzerRegex(verbrauch: Map<string, Set<string>>): RegExp {
   let muster = setzerCache.get(verbrauch);
   if (muster === undefined) {
     const namen = [...verbrauch.keys()].sort(vergleich).map(maskiere).join('|');
-    muster = new RegExp(`\\b(?:set|add_to|subtract_from)_temp_variable\\s*=\\s*\\{\\s*(?:var\\s*=\\s*)?(${namen})\\s*(?:=|value\\s*=)`, 'g');
+    muster = new RegExp(
+      `\\b(?:set|add_to|subtract_from)_temp_variable\\s*=\\s*\\{\\s*(?:var\\s*=\\s*)?(${namen})\\s*(?:=|value\\s*=)`,
+      'g',
+    );
     setzerCache.set(verbrauch, muster);
   }
   return muster;
@@ -731,7 +813,10 @@ function verbraucherAufrufe(variable: string, verbrauch: Map<string, Set<string>
   return muster;
 }
 
-function verwaisteSetzer(text: string, verbrauch: Map<string, Set<string>>): { variable: string; ueberschrieben: boolean; zeile: number }[] {
+function verwaisteSetzer(
+  text: string,
+  verbrauch: Map<string, Set<string>>,
+): { variable: string; ueberschrieben: boolean; zeile: number }[] {
   const setzer = treffer(setzerRegex(verbrauch), text, 0, text.length);
   if (setzer.length === 0) return [];
   const spannen: [number, number][] = [];
@@ -742,7 +827,7 @@ function verwaisteSetzer(text: string, verbrauch: Map<string, Set<string>>): { v
   }
   const funde: { variable: string; ueberschrieben: boolean; zeile: number }[] = [];
   for (const m of setzer) {
-    const variable = (m[1] ?? '');
+    const variable = m[1] ?? '';
     let halterStart = -1;
     let halterEnde = -1;
     for (const [start, ende] of spannen)
@@ -758,7 +843,8 @@ function verwaisteSetzer(text: string, verbrauch: Map<string, Set<string>>): { v
     const nutzungen = treffer(verbraucherAufrufe(variable, verbrauch), text, nachSetzer, halterEnde).map(c => c.index);
     for (const o of treffer(vor, text, setzerEnde, halterEnde))
       if (!ZIEL_VOR.test(text.slice(Math.max(0, o.index - OEFFNER_FENSTER), o.index))) nutzungen.push(o.index);
-    const ueberschrieben = nutzungen.length > 0 && hatNeuschreibung(text, nachSetzer, Math.min(...nutzungen), vor, schreibt);
+    const ueberschrieben =
+      nutzungen.length > 0 && hatNeuschreibung(text, nachSetzer, Math.min(...nutzungen), vor, schreibt);
     if (nutzungen.length === 0 || ueberschrieben)
       funde.push({ variable, ueberschrieben, zeile: zeileVon(text, m.index) });
   }
@@ -809,7 +895,13 @@ function effektAufrufe(lesung: Lesung): { parameter: Fund[]; tags: Fund[] } {
           oben.temps.set(wert, rhs);
           if ((wert === 'tag_index' || wert === 'influence_target') && ungueltigerEinfluss(rhs, tags))
             einfluss.push(
-              fund('tag', 'fehlt', `${datei} ${wert} = ${rhs}`, { datei, zeile }, `${wert} = ${rhs} is no country tag or alias`),
+              fund(
+                'tag',
+                'fehlt',
+                `${datei} ${wert} = ${rhs}`,
+                { datei, zeile },
+                `${wert} = ${rhs} is no country tag or alias`,
+              ),
             );
         } else {
           const vertrag = alle.get(wert);
@@ -818,21 +910,29 @@ function effektAufrufe(lesung: Lesung): { parameter: Fund[]; tags: Fund[] } {
           for (const param of vertrag.pflicht)
             if (!sichtbar.has(param))
               parameter.push(
-                fund('effekt-parameter', 'fehlt', `${datei} ${wert} ${param}`, { datei, zeile }, `${wert} called without temp variable ${param}`),
+                fund(
+                  'effekt-parameter',
+                  'fehlt',
+                  `${datei} ${wert} ${param}`,
+                  { datei, zeile },
+                  `${wert} called without temp variable ${param}`,
+                ),
               );
         }
       }
     }
     if (mitSetzer)
       for (const { variable, ueberschrieben, zeile } of verwaisteSetzer(text, verbrauch)) {
-        const besitzer = ([...(deklariert.get(variable) ?? [])].sort(vergleich)[0] ?? '');
+        const besitzer = [...(deklariert.get(variable) ?? [])].sort(vergleich)[0] ?? '';
         parameter.push(
           fund(
             'effekt-parameter',
             'unbenutzt',
             `${datei} ${variable}`,
             { datei, zeile },
-            ueberschrieben ? `${variable} is overwritten before ${besitzer} reads it` : `${variable} is set and never read (${besitzer})`,
+            ueberschrieben
+              ? `${variable} is overwritten before ${besitzer} reads it`
+              : `${variable} is set and never read (${besitzer})`,
           ),
         );
       }
@@ -882,11 +982,17 @@ const TOOLTIP_HUELLEN = new Set(['custom_trigger_tooltip', 'hidden_trigger', 'cu
 const TOOLTIP_AUFRUF = new Set(['custom_trigger_tooltip', 'custom_override_tooltip']);
 const TOOLTIP_SCHLUESSEL = /^[A-Za-z_][A-Za-z0-9_.]*$/;
 const FLAG_NAME = /^[A-Za-z_][A-Za-z0-9_.@]*$/;
-const VARIABLEN_EFFEKTE = new Set(['set_variable', 'add_to_variable', 'subtract_from_variable', 'multiply_variable', 'divide_variable', 'clamp_variable']);
+const VARIABLEN_EFFEKTE = new Set([
+  'set_variable',
+  'add_to_variable',
+  'subtract_from_variable',
+  'multiply_variable',
+  'divide_variable',
+  'clamp_variable',
+]);
 
 type Anforderung =
-  | { art: 'flag'; typ: string; name: string }
-  | { art: 'tooltip'; schluessel: string; negiert: boolean };
+  { art: 'flag'; typ: string; name: string } | { art: 'tooltip'; schluessel: string; negiert: boolean };
 
 const negativerSchluessel = (knoten: Knoten): string | undefined => {
   const nicht = kindWert(knoten, 'not_tooltip');
@@ -899,7 +1005,7 @@ const flagEintrag = (k: Knoten): { typ: string; name: string } | undefined => {
   const m = /^has_(country|global)_flag$/.exec(k.schluessel);
   if (m === null || k.op !== '=') return undefined;
   const name = typeof k.wert === 'string' ? k.wert : kindWert(k, 'flag');
-  return name !== undefined && FLAG_NAME.test(name) && !name.includes('@') ? { typ: (m[1] ?? ''), name } : undefined;
+  return name !== undefined && FLAG_NAME.test(name) && !name.includes('@') ? { typ: m[1] ?? '', name } : undefined;
 };
 
 /** Requirement lines a scripted trigger renders itself, resolved through the triggers it calls. */
@@ -908,7 +1014,8 @@ function triggerAnforderungen(lesung: Lesung): Map<string, Anforderung[]> {
   for (const [datei, baum] of lesung.skripte)
     if (datei.startsWith('common/scripted_triggers/') && datei.endsWith('.txt'))
       for (const k of baum)
-        if (typeof k.wert !== 'string' && k.schluessel !== '') definitionen.set(k.schluessel, [...(definitionen.get(k.schluessel) ?? []), k]);
+        if (typeof k.wert !== 'string' && k.schluessel !== '')
+          definitionen.set(k.schluessel, [...(definitionen.get(k.schluessel) ?? []), k]);
   const direkt = new Map<string, { items: Anforderung[]; aufrufe: { name: string; negiert: boolean }[] }>();
   for (const [name, knoten] of definitionen) {
     const items: Anforderung[] = [];
@@ -922,7 +1029,11 @@ function triggerAnforderungen(lesung: Lesung): Map<string, Anforderung[]> {
         else if (TOOLTIP_AUFRUF.has(n.schluessel) && n.op === '=' && typeof n.wert !== 'string') {
           const schluessel = negativerSchluessel(n);
           if (schluessel !== undefined) items.push({ art: 'tooltip', schluessel, negiert });
-        } else if (typeof n.wert === 'string' && (n.wert === 'yes' || n.wert === 'no') && definitionen.has(n.schluessel))
+        } else if (
+          typeof n.wert === 'string' &&
+          (n.wert === 'yes' || n.wert === 'no') &&
+          definitionen.has(n.schluessel)
+        )
           ruft.push({ name: n.schluessel, negiert: negiert !== (n.wert === 'no') });
       });
     direkt.set(name, { items, aufrufe: ruft });
@@ -957,7 +1068,10 @@ function innersterAnspruch(umgebung: readonly string[]): { block: string; negier
 
 const istSpielerDatei = (datei: string): boolean =>
   datei.endsWith('.txt') &&
-  SPIELER_ORDNER.some(({ ordner, rekursiv }) => datei.startsWith(`${ordner}/`) && (rekursiv || !datei.slice(ordner.length + 1).includes('/')));
+  SPIELER_ORDNER.some(
+    ({ ordner, rekursiv }) =>
+      datei.startsWith(`${ordner}/`) && (rekursiv || !datei.slice(ordner.length + 1).includes('/')),
+  );
 
 const SCHLUESSEL_ZEILE = /^[ \t]*([\w.-]+)\s*:/gm;
 
@@ -965,7 +1079,7 @@ const SCHLUESSEL_ZEILE = /^[ \t]*([\w.-]+)\s*:/gm;
 function englischeSchluessel(lesung: Lesung): Set<string> {
   const schluessel = new Set(VANILLA_SCHLUESSEL);
   for (const [datei, text] of lesung.oberflaeche)
-    if (datei.endsWith('.yml')) for (const m of text.matchAll(SCHLUESSEL_ZEILE)) schluessel.add((m[1] ?? ''));
+    if (datei.endsWith('.yml')) for (const m of text.matchAll(SCHLUESSEL_ZEILE)) schluessel.add(m[1] ?? '');
   return schluessel;
 }
 
@@ -985,7 +1099,11 @@ function ohneKi(knoten: readonly Knoten[], kategorien: ReadonlySet<string>, ents
       continue;
     }
     if (entscheidungen && kategorien.has(k.schluessel)) continue;
-    if ((k.schluessel === 'if' || k.schluessel === 'else_if') && kinder(k).some(l => l.schluessel === 'limit' && kinder(l).some(istKiJa))) continue;
+    if (
+      (k.schluessel === 'if' || k.schluessel === 'else_if') &&
+      kinder(k).some(l => l.schluessel === 'limit' && kinder(l).some(istKiJa))
+    )
+      continue;
     aus.push({ ...k, wert: entscheidungen ? ohneKiEntscheidungen(k, kategorien) : ohneKi(k.wert, kategorien, false) });
   }
   return aus;
@@ -994,7 +1112,11 @@ function ohneKi(knoten: readonly Knoten[], kategorien: ReadonlySet<string>, ents
 function ohneKiEntscheidungen(kategorie: Knoten, kategorien: ReadonlySet<string>): Knoten[] {
   return kinder(kategorie)
     .filter(entscheidung => typeof entscheidung.wert === 'string' || !nurKi(entscheidung))
-    .map(entscheidung => (typeof entscheidung.wert === 'string' ? entscheidung : { ...entscheidung, wert: ohneKi(entscheidung.wert, kategorien, false) }));
+    .map(entscheidung =>
+      typeof entscheidung.wert === 'string'
+        ? entscheidung
+        : { ...entscheidung, wert: ohneKi(entscheidung.wert, kategorien, false) },
+    );
 }
 
 /** Keys that the engine shows the player: flags and negated trigger tooltips in requirements, tooltips of variable effects. */
@@ -1016,32 +1138,45 @@ export function lokalisierungSkript(lesung: Lesung): Fund[] {
       wandere(baum, (k, umgebung) => {
         if (!VARIABLEN_EFFEKTE.has(k.schluessel) || k.op !== '=' || umgebung.includes('hidden_effect')) return;
         const tooltip = kindWert(k, 'tooltip');
-        if (tooltip !== undefined && TOOLTIP_SCHLUESSEL.test(tooltip)) fehlt(tooltip, { datei, zeile: k.zeile }, `tooltip = ${tooltip}`);
+        if (tooltip !== undefined && TOOLTIP_SCHLUESSEL.test(tooltip))
+          fehlt(tooltip, { datei, zeile: k.zeile }, `tooltip = ${tooltip}`);
       });
     if (istSpielerDatei(datei))
-      wandere(ohneKi(baum, kiKategorien, datei.startsWith('common/decisions/') && !datei.includes('/categories/')), (k, umgebung) => {
-        const stelle = { datei, zeile: k.zeile };
-        const flag = flagEintrag(k);
-        if (flag !== undefined) {
-          if (innersterAnspruch(umgebung) !== undefined) fehlt(flag.name, stelle, `has_${flag.typ}_flag = ${flag.name} in a requirement`);
-        } else if (TOOLTIP_AUFRUF.has(k.schluessel) && k.op === '=' && typeof k.wert !== 'string') {
-          const schluessel = negativerSchluessel(k);
-          if (schluessel !== undefined && innersterAnspruch(umgebung)?.negiert) fehlt(schluessel, stelle, `negated tooltip ${schluessel}`);
-        } else if (typeof k.wert === 'string' && (k.wert === 'yes' || k.wert === 'no') && anforderungen.has(k.schluessel)) {
-          const kontext = innersterAnspruch(umgebung);
-          if (kontext === undefined) return;
-          const negiert = kontext.negiert !== (k.wert === 'no');
-          for (const item of anforderungen.get(k.schluessel) ?? []) {
-            if (item.art === 'flag') fehlt(item.name, stelle, `has_${item.typ}_flag = ${item.name} via ${k.schluessel}`);
-            else if (item.negiert !== negiert) fehlt(item.schluessel, stelle, `negated tooltip ${item.schluessel} via ${k.schluessel}`);
+      wandere(
+        ohneKi(baum, kiKategorien, datei.startsWith('common/decisions/') && !datei.includes('/categories/')),
+        (k, umgebung) => {
+          const stelle = { datei, zeile: k.zeile };
+          const flag = flagEintrag(k);
+          if (flag !== undefined) {
+            if (innersterAnspruch(umgebung) !== undefined)
+              fehlt(flag.name, stelle, `has_${flag.typ}_flag = ${flag.name} in a requirement`);
+          } else if (TOOLTIP_AUFRUF.has(k.schluessel) && k.op === '=' && typeof k.wert !== 'string') {
+            const schluessel = negativerSchluessel(k);
+            if (schluessel !== undefined && innersterAnspruch(umgebung)?.negiert)
+              fehlt(schluessel, stelle, `negated tooltip ${schluessel}`);
+          } else if (
+            typeof k.wert === 'string' &&
+            (k.wert === 'yes' || k.wert === 'no') &&
+            anforderungen.has(k.schluessel)
+          ) {
+            const kontext = innersterAnspruch(umgebung);
+            if (kontext === undefined) return;
+            const negiert = kontext.negiert !== (k.wert === 'no');
+            for (const item of anforderungen.get(k.schluessel) ?? []) {
+              if (item.art === 'flag')
+                fehlt(item.name, stelle, `has_${item.typ}_flag = ${item.name} via ${k.schluessel}`);
+              else if (item.negiert !== negiert)
+                fehlt(item.schluessel, stelle, `negated tooltip ${item.schluessel} via ${k.schluessel}`);
+            }
           }
-        }
-      });
+        },
+      );
     if (datei.startsWith('common/scripted_triggers/'))
       for (const k of baum)
         if (/^DIPLOMACY_[A-Z_]+_ENABLE_TRIGGER$/.test(k.schluessel))
           for (const item of anforderungen.get(k.schluessel) ?? [])
-            if (item.art === 'tooltip' && item.negiert) fehlt(item.schluessel, { datei, zeile: k.zeile }, `negated tooltip ${item.schluessel}`);
+            if (item.art === 'tooltip' && item.negiert)
+              fehlt(item.schluessel, { datei, zeile: k.zeile }, `negated tooltip ${item.schluessel}`);
   }
   return funde;
 }
