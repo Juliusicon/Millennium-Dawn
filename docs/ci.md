@@ -35,14 +35,28 @@
   für die zehn neuen Inhaltsdateien von PR #90 auf dem Stand, in einer Wegwerf-Arbeitskopie `<arbeitskopie>-gegenprobe`;
   ein Lauf-Kennzeichen am Dateiende hält den Ergebnis-Speicher kalt). `node_modules` bleibt zwischen den Läufen und
   kommt neu, wenn sich `package.json` oder `bun.lock` ändert. Ein weiterer Messbefehl ist eine Alternative in
-  `belege.json` `leistung.muster`. Bilder gibt es nicht, das Spiel startet für Belege nie. Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
+  `belege.json` `leistung.muster`. Bilder gibt es nicht. Das Spiel startet die Belege-Stufe nur im Beobachter-Lauf (unten). Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
 - Wächter `{baustein}/waechter.mjs alle` am PR: Geheimnisse (gitleaks) und Stack/Lizenzen; abgeschwächte Tests findet das Review.
   - Rauchtest: die Ablauf-Prüfung (`ablauf` in `pruefung.json`, Baustein `pruefen`), ein Paradox-Abgleich ohne Spielstart
     unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option,
     Flags (gesetzt und gelesen), Event-Targets, Token, Pflicht-Eingaben von Scripted Effects, Länder-Tags von Einfluss-Aufrufen,
-    Defines, Sprites (Oberfläche, Lokalisierung, Scripted GUIs), Schriften, Entity-Ziele, Scripted-GUI-Elemente und Agentur-Upgrades müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie;
-    Läufe im Spiel gehen über `D:/HOI4-MD-Performance`. Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
+    Defines, Sprites (Oberfläche, Lokalisierung, Scripted GUIs), Schriften, Entity-Ziele, Scripted-GUI-Elemente und Agentur-Upgrades müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie
+    (das tut der Beobachter-Lauf der Belege-Stufe). Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
     „Prüfen“), den Beleg unter `out/belege/` in den PR.
+  - Beobachter-Lauf (`ausgabe` in `belege.json`, `node tools/pruefer/ablauf/spiel/spiel.ts`): HOI4 startet als Beobachter
+    (`-mr_hands_off`, Start-Tag GRA) über den Spiel-Läufer des Bausteins `pruefen` (`spiel/lauf.mjs hoi4`) mit dem Kopf als Mod und
+    `tools/pruefer/ablauf/spiel/probe_mod` (eine Zeile `MDBENCH` je Spieltag), läuft 31 Anlauftage plus 30 Messtage und endet. Rot sind
+    neue `error.log`-Zeilen (ohne Uhrzeit und Spieldatum; Engine-Asserts und Steam-Cloud nur als Hinweis) und neue FAIL-Zeilen der Script-Tests `tests/*.txt` gegen die Aufzeichnung
+    `tools/pruefer/ablauf/spiel/main.json` (zwei Läufe am main). Ein PR ohne Änderung unter `common/`, `events/`, `history/`, `tests/`
+    oder `descriptor.mod` startet das Spiel nicht (`Beobachter: nicht betroffen`). Läuft schon `hoi4.exe` oder fehlt RAM (9 GB plus 1 GB frei,
+    10 min Wartezeit), endet der Lauf mit Exit 75: verschoben, nie rot. Der Läufer sichert das Profil des Nutzers und stellt es bytegleich zurück.
+  - Leistung `days_per_min`: `Leistung: node tools/pruefer/ablauf/spiel/tage.ts [--tage <n>]` misst A-B-B-A (main, Kopf, Kopf, main) wie jede
+    Zeile `Leistung:`; das Rauschen ist |A1 − A2|, das Urteil kommt aus `leistung.mjs`. Ein Start liefert alles zugleich: `tage.ts` legt sein
+    Ergebnis für den Kopf ab (`<arbeitskopie>.spiel/ergebnis-<schlüssel>.json`, Schlüssel aus Baum, Tagen und Spielversion), der
+    Beobachter-Lauf liest es und startet das Spiel nicht noch einmal. Beide zusammen am PR: 4 Starts (A B B A), der Beobachter-Lauf braucht
+    keinen fünften. Ohne `Leistung:`-Zeile startet er selbst einmal.
+  - Aufnehmen: `node tools/pruefer/ablauf/spiel/spiel.ts --aufnehmen` (zwei Starts am main); Rot-Beweis: `… --stand <sha>` (ein Tag reicht für den
+    Ladefehler), trägt `rot_gesehen` in `main.json` ein.
   - Budget gegen main: keins (Issue #49).
 - Unterdrückungen: neue `@ts-ignore`, `@ts-expect-error` oder `eslint-disable` in `.ts`/`.mjs` sind rot.
 - Nachlauf auf main: alles, was die Test-Karte im PR nicht auswählt.
