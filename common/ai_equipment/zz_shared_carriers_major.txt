@@ -116,7 +116,7 @@ SHARED_carriers_major = {
 				front_2_custom_slot = module_ciws_3
 				mid_1_custom_slot = module_ram_3
 				mid_2_custom_slot = module_naval_vls_cells_64
-				mid_3_custom_slot = module_naval_vls_cells_64
+				mid_3_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_2
 				rear_2_custom_slot = module_fuel_tank
 
@@ -156,7 +156,7 @@ SHARED_carriers_major = {
 				front_2_custom_slot = module_ciws_4
 				mid_1_custom_slot = module_ram_4
 				mid_2_custom_slot = module_naval_vls_cells_64
-				mid_3_custom_slot = module_naval_vls_cells_64
+				mid_3_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = module_helipads_3
 				rear_2_custom_slot = empty # No UAV Bay yet
 
@@ -195,7 +195,7 @@ SHARED_carriers_major = {
 				front_2_custom_slot = module_ciws_5
 				mid_1_custom_slot = module_ram_5
 				mid_2_custom_slot = module_naval_vls_cells_64
-				mid_3_custom_slot = module_naval_vls_cells_64
+				mid_3_custom_slot = module_naval_vls_cells_32
 				rear_1_custom_slot = empty # No UAV Bay yet
 				rear_2_custom_slot = module_127mm_guns_4
 

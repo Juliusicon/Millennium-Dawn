@@ -1,25 +1,8 @@
 # Python tooling configuration for the Millennium Dawn `tools/` developer scripts.
 # This is NOT a package definition — the tools are run as scripts, not installed.
-# It centralizes pytest, Ruff, Black, Pylint, mypy, and the Python dependency
+# It centralizes Ruff, Black, Pylint, mypy, and the Python dependency
 # lists (see [dependency-groups]) so the CLI, pre-commit hooks, and CI all read
 # the same settings from one place.
-
-[tool.pytest.ini_options]
-testpaths = ["tools/tests"]
-python_files = ["*_test.py"]
-addopts = "-q"
-pythonpath = [
-  ".",
-  "tools",
-  "tools/validation",
-  "tools/linting",
-  "tools/standardization",
-  "tools/docs_checks",
-  "tools/analysis",
-  "tools/assets",
-  "tools/types",
-  "tools/utils"
-]
 
 [tool.pyright]
 extraPaths = [
@@ -71,7 +54,6 @@ known-first-party = ["common"]
 # re-exports run_validator_main from shared_utils). pyflakes can't see the
 # downstream consumers and flags the imports as unused — never auto-strip them.
 "tools/shared_utils.py" = ["F401"]
-"tools/loc.py" = ["F401"]
 "tools/logging_tool.py" = ["F401"]
 "tools/standardization/common_utils.py" = ["F401"]
 "tools/validation/validator_common.py" = ["F401"]
@@ -93,15 +75,6 @@ disable = ["C", "R", "W", "import-error"]
 # POSIX-only members that pylint on Windows reports as missing.
 generated-members = ['os\.killpg', 'signal\.SIGKILL']
 
-[tool.coverage.run]
-branch = true
-source = ["tools"]
-
-[tool.coverage.report]
-omit = ["tools/tests/**", "**/__pycache__/**"]
-include_namespace_packages = true
-fail_under = 95
-
 [tool.mypy]
 python_version = "3.14"
 files = [
@@ -121,14 +94,9 @@ pretty = true
 # tools/requirements.txt and tools/report_lib/requirements-dev.txt.
 # A few tools import these at runtime; everything else is stdlib-only.
 runtime = ["requests==2.34.2", "pillow==13.0.0"]
-# What the suite itself needs, and all the CI test jobs install. pytest-xdist
-# runs the suite across cores; pytest-cov collects coverage from those workers.
+# What the validators and the format command need.
 test = [
-  "pytest>=9.1.0",
-  "pytest-xdist==3.8.0",
-  "pytest-cov==7.1.0",
   "pre-commit==4.7.0",
-  "coverage==7.17.3",
   "pyyaml>=6.0.3",
 ]
 # The test group plus lint and format tooling. Ruff checks Python

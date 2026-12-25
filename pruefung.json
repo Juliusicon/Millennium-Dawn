@@ -1,0 +1,47 @@
+{
+  "schema": "pruefung/1",
+  "projekt": "Millennium-Dawn",
+  "abhaengigkeiten": [
+    {
+      "lock": ["pyproject.toml"],
+      "vorhanden": ".venv/Scripts/python.exe",
+      "befehle": [
+        ["py", "-3.14", "-m", "venv", ".venv"],
+        [".venv/Scripts/python.exe", "-m", "pip", "install", "-q", "--upgrade", "pip"],
+        [
+          ".venv/Scripts/python.exe",
+          "-m",
+          "pip",
+          "install",
+          "-q",
+          "--group",
+          "pyproject.toml:runtime",
+          "--group",
+          "pyproject.toml:test"
+        ]
+      ]
+    },
+    {
+      "lock": ["package.json", "bun.lock"],
+      "vorhanden": "node_modules/vite-plus",
+      "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]]
+    }
+  ],
+  "ablauf": {
+    "adapter": ["node", "tools/pruefer/ablauf/adapter.ts", "{wurzel}"],
+    "ordner": "tools/pruefer/ablauf/aufzeichnungen",
+    "grenze_s": 45
+  },
+  "pruefen": {
+    "minuten": 23,
+    "bauphase_spaeter": ["val-mio-references"],
+    "versuche": 1,
+    "waechter": ["node", "{baustein}/waechter.mjs", "alle", "--basis", "HEAD^1"],
+    "befehl": ["node", "tools/pc1/validatoren.mjs", "--stichprobe", "1"],
+    "rauch": [],
+    "doku": {
+      "doku": "\\.md$|^docs/|^\\.github/ISSUE_TEMPLATE/|^LICENSE$",
+      "gelesen": "^\\.claude/docs/typo-watchlist\\.md$|^resources/documentation/(modifiers|loc_objects)_documentation\\.md$"
+    }
+  }
+}

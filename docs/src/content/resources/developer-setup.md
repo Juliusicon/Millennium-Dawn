@@ -195,10 +195,8 @@ tools/
 ├── tests/             Test suites for validators
 ├── validation/        Content validators (events, decisions, variables, etc.)
 ├── shared_utils.py    Shared utilities (Colors, FileOpener, path helpers)
-├── loc.py             Localisation utilities
 ├── logging_tool.py    Logging utility
-├── precommit_validate.py Pre-commit hook: runs commit-stage validators in parallel
-└── standardize_staged.py Pre-commit hook: routes staged files to standardizers
+└── precommit_validate.py Pre-commit hook: runs commit-stage validators in parallel
 ```
 
 Python dependencies live in `pyproject.toml` under `[dependency-groups]` (a `runtime` group and a `dev` group); there are no `requirements.txt` files. `tools/dev_setup.py` installs them, and `pyproject.toml` configures Ruff for lint/import order, Black for formatting, and pytest for tests.

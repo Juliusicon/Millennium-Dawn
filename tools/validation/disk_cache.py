@@ -55,41 +55,24 @@ CACHE_VERSION = 10
 # Cache entries include the owning validator and shared cache/parser code so a
 # change to one validator does not invalidate every unrelated namespace.
 _VALIDATOR_NAMESPACES = {
-    "agency": "validate_agency_upgrades.py",
-    "agency_upgrades": "validate_agency_upgrades.py",
-    "ai_weight_order_scan_v1": "validate_ai_weight_order.py",
-    "building_guards_scan_v10": "validate_building_guards.py",
-    "common_mistakes": "validate_common_mistakes.py",
     "country_graphical_cultures": "validate_countries.py",
     "cosmetic": "validate_cosmetic_tags.py",
     "decisions": "validate_decisions.py",
-    "dlc_guards_scan": "validate_dlc_guards.py",
-    "dynamic_modifier_guards_scan_v1": "validate_dynamic_modifier_guards.py",
-    "entity_references": "validate_entity_references.py",
     "events": "validate_events.py",
     "focus_tree": "validate_focus_tree.py",
     "gfx_ref": "validate_gfx_references.py",
     "graphical_culture_registry": "validate_countries.py",
     "history_techs": "validate_history.py",
     "ideas": "validate_ideas.py",
-    "influence_calls_scan_v2": "validate_influence_calls.py",
     "loc": "validate_localisation.py",
-    "math_expr": "validate_math_expressions.py",
     "modifiers": "validate_modifiers.py",
-    "oob_units": "validate_oob_units.py",
     "on_actions": "validate_on_actions.py",
     "party_loc": "validate_party_loc.py",
-    "scripted_gui": "validate_scripted_gui.py",
-    "sgui": "validate_scripted_gui.py",
     "scripted_loc": "validate_scripted_localisation.py",
-    "scripted_params": "validate_scripted_params.py",
-    "set_variables": "validate_set_variables.py",
-    "simplifications": "validate_simplifications.py",
     "sprite_index": "sprite_index.py",
     "style": "validate_style.py",
     "unused_scripted": "validate_unused_scripted.py",
     "unused_textures": "validate_unused_textures.py",
-    "variables": "validate_variables.py",
 }
 
 _FINGERPRINT_CACHE: Dict[str, Tuple[Tuple[Tuple[str, int, int], ...], str]] = {}
@@ -103,9 +86,6 @@ _CHECK_COMMON_MISTAKES = ("../cleanup_or.py", "../linting/check_common_mistakes.
 _SPRITES = ("image_size.py", "sprite_index.py", "validate_gfx_references.py")
 _EQUIPMENT = ("equipment_module_slots.py", "equipment_variant_context.py")
 _HELPER_DEPENDENCIES = {
-    "ai_weight_order_scan_v1": ("guard_scan.py", "validate_unused_scripted.py"),
-    "building_guards_scan_v10": ("guard_scan.py",),
-    "common_mistakes": _CHECK_COMMON_MISTAKES,
     "decisions": (
         *_CHECK_COMMON_MISTAKES,
         *_SPRITES,
@@ -115,9 +95,6 @@ _HELPER_DEPENDENCIES = {
         "validate_localisation.py",
         "validate_party_loc.py",
     ),
-    "dlc_guards_scan": (*_CHECK_COMMON_MISTAKES, *_EQUIPMENT, "validate_history.py"),
-    "dynamic_modifier_guards_scan_v1": ("guard_scan.py",),
-    "entity_references": (*_CHECK_COMMON_MISTAKES, *_EQUIPMENT),
     "events": (*_CHECK_COMMON_MISTAKES, *_SPRITES),
     "focus_tree": (
         *_CHECK_COMMON_MISTAKES,
@@ -133,27 +110,11 @@ _HELPER_DEPENDENCIES = {
         "equipment_stats.py",
         "validate_localisation.py",
     ),
-    "influence_calls_scan_v2": ("guard_scan.py",),
     "loc": ("../linting/fix_loc_yaml.py",),
-    "math_expr": ("guard_scan.py",),
     "modifiers": ("equipment_module_slots.py",),
-    "oob_units": (
-        *_CHECK_COMMON_MISTAKES,
-        *_EQUIPMENT,
-        "validate_equipment_variants.py",
-    ),
     "scripted_loc": ("validate_gfx_references.py",),
-    "scripted_params": ("validate_unused_scripted.py",),
     "sprite_index": ("image_size.py", "validate_gfx_references.py"),
     "unused_textures": ("validate_gfx_references.py",),
-    "variables": (
-        *_CHECK_COMMON_MISTAKES,
-        *_SPRITES,
-        "focus_geometry.py",
-        "validate_dynamic_tokens.py",
-        "validate_events.py",
-        "validate_focus_tree.py",
-    ),
 }
 
 

@@ -1,8 +1,8 @@
 """Shared scaffolding for "find unreferenced X" analysis tools.
 
-Used by find_idea_references.py and find_scripted_loc_references.py to provide
-the common argparse/header/per-name-loop/summary/report harness. The two scripts
-supply their domain-specific name extractor and reference search logic via the
+Used by find_idea_references.py to provide the common
+argparse/header/per-name-loop/summary/report harness. The script supplies its
+domain-specific name extractor and reference search logic via the
 ``extract_names`` and ``search_for_references`` callbacks.
 """
 

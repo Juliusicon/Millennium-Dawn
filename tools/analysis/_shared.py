@@ -1,4 +1,4 @@
-"""Shared search-loop helpers for find_idea_references.py and find_scripted_loc_references.py."""
+"""Shared search-loop helpers for find_idea_references.py."""
 
 import re
 import sys

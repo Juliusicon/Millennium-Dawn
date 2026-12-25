@@ -63,7 +63,6 @@ prefixes or session IDs.
   than 25.1 has no `--group`, so install the listed packages by name.
 - For docs-site changes, follow [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 - Standardization: [tools/standardization/README.md](tools/standardization/README.md).
-  Branch summary: `python3 tools/analysis/review_branch.py [base-branch]`.
 - Per-building and resource GDP factors live only in the `@gdp_*` constants of
   `common/scripted_effects/00_money_system.txt`.
 
@@ -96,7 +95,7 @@ Read the relevant references before editing, not the entire catalog. Bare filena
 are under `.claude/docs/`.
 
 - All scripting: `hoi4-data-structures.md` and `scripting-edge-cases.md`.
-- Focuses: `focus-tree-reference.md` and `search-filters.md`.
+- Focuses: `focus-tree-standard.md`, `focus-tree-reference.md` and `search-filters.md`.
 - Events: `event-reference.md`. Decisions: `decision-reference.md`.
 - Ideas: `idea-reference.md`. MIOs: `mio-reference.md`.
 - AI strategies, templates, equipment: `ai-strategy-reference.md` and

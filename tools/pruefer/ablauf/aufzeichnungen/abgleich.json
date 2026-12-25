@@ -1,0 +1,124 @@
+{
+  "schema": "ablauf/1",
+  "kopf": {
+    "produkt": "millennium-dawn",
+    "art": "ladetest",
+    "quelle": "tools/pruefer/ablauf/aufzeichnungen/abgleich.quelle.jsonl",
+    "samen": 0,
+    "takt_hz": 1,
+    "fingerabdruck": {
+      "globs": [
+        "tools/pruefer/ablauf/*.ts",
+        "tools/pruefer/ablauf/arten/*.ts",
+        "vendor/gameslop-paradox-*.tgz"
+      ],
+      "hash": "fbe3ef87ca8375207827ed08404b7a726b7eea84881f7e6d588901dbfd6d215a"
+    },
+    "rot_gesehen": {
+      "sha": "6d455280ac36650ecd61eb63bde9177784792d80",
+      "datum": "2026-12-24"
+    }
+  },
+  "schritte": [
+    {
+      "t": 0,
+      "art": "befehl",
+      "daten": {
+        "abgleich": "kennungen"
+      }
+    }
+  ],
+  "erwartet": {
+    "marken": [
+      {
+        "name": "tag-datei",
+        "zustand": []
+      },
+      {
+        "name": "ereignis",
+        "zustand": []
+      },
+      {
+        "name": "lokalisierung",
+        "zustand": [
+          "lar_collab_gov.1.d",
+          "lar_collab_gov.1.t",
+          "lar_operative_event.1.a",
+          "lar_operative_event.1.desc",
+          "lar_operative_event.1.t",
+          "lar_operative_event.2.a",
+          "lar_operative_event.2.desc",
+          "lar_operative_event.2.t",
+          "lar_operative_event.3.a",
+          "lar_operative_event.3.desc",
+          "lar_operative_event.3.t",
+          "lar_operative_event.4.a",
+          "lar_operative_event.4.desc",
+          "lar_operative_event.4.t",
+          "lar_operative_event.5.a",
+          "lar_operative_event.5.desc",
+          "lar_operative_event.5.t",
+          "traitors"
+        ]
+      },
+      {
+        "name": "flag-country",
+        "zustand": [
+          "equipment_purchased_flag"
+        ]
+      },
+      {
+        "name": "flag-global",
+        "zustand": []
+      },
+      {
+        "name": "flag-state",
+        "zustand": []
+      },
+      {
+        "name": "event-target",
+        "zustand": []
+      },
+      {
+        "name": "token",
+        "zustand": []
+      },
+      {
+        "name": "effekt-parameter",
+        "zustand": []
+      },
+      {
+        "name": "tag",
+        "zustand": []
+      },
+      {
+        "name": "define",
+        "zustand": []
+      },
+      {
+        "name": "sprite",
+        "zustand": []
+      },
+      {
+        "name": "schrift",
+        "zustand": []
+      },
+      {
+        "name": "entity",
+        "zustand": []
+      },
+      {
+        "name": "gui-element",
+        "zustand": []
+      },
+      {
+        "name": "agentur-upgrade",
+        "zustand": []
+      }
+    ],
+    "budget_ms": {
+      "gesamt": 100,
+      "marken": {}
+    }
+  }
+}

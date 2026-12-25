@@ -30,20 +30,6 @@ Standardizes national focus files according to Millennium Dawn standards.
 python3 standardize_focus_tree.py input.txt -o output.txt --backup --verbose
 ```
 
-### Focus ID Prefixes (`rename_focus_ids.py`)
-
-Renames country focus IDs and their references without rewriting unrelated focus formatting.
-It scans the repository containing the tool by default; use `--root` for another checkout.
-
-**Usage:**
-
-```bash
-python3 rename_focus_ids.py \
-  --focus-file ../../common/national_focus/05_Australia.txt \
-  --localisation-file ../../localisation/english/MD_focus_AST_l_english.yml \
-  --tag AST
-```
-
 ### Events (`standardize_events.py`)
 
 Standardizes event files according to Millennium Dawn standards.
@@ -390,55 +376,7 @@ Standardization is manual, static tooling: no standardizer or standardization
 check runs in pre-commit or CI. The `md-standardize` auto-fixer hook is
 disabled on purpose — it rewrites whole files, so on a repo where most files
 predate the current rules it would drag a full reformat into every unrelated
-commit — and `tools/validation/validate_standardization.py` is likewise
-unwired from both pipelines. Run the standardizers by hand on the files you
-are working on, or run the report on your own schedule for a cleanup pass:
-
-```bash
-python3 tools/validation/validate_standardization.py --all --no-color
-```
-
-Each finding names the command that fixes it:
-
-```
-events/Gulf.txt - not standardized - run: python3 tools/standardization/standardize.py event "events/Gulf.txt"
-```
-
-Drop `--all` (and add `--staged`) for the changed-file scope. Use `--kind` to
-limit the scan to one standardizer:
-
-```bash
-python3 tools/validation/validate_standardization.py --all --kind focus --no-color --strict
-```
-
-The report counts unchanged, drifted, and failed files and points to the first
-changed line. It detects LF/CRLF and final-newline drift without writing files.
-Every proposed rewrite must settle after one pass. Focus rewrites must also
-preserve IDs, block kinds, focus order, repeated-property order, and property
-contents, including effect order and scopes. Normal property reordering,
-logging cleanup, default/no-op removal, duplicate-block merging, and root AI
-`factor` to `base` conversion are allowed. This check does not inspect properties
-outside focus blocks or prove gameplay correctness.
-
-Drift remains a warning. A failed standardizer, unstable rewrite, or unexpected
-focus-content change is an error; `--strict` makes those errors fail the command.
-The check remains manual and is not wired into CI or hooks.
-
-### standardize_api.py
-
-`standardize_api.py` is the in-memory entry point both the validator and the
-(disabled) `tools/standardize_staged.py` hook drive, so path routing and
-standardizer selection live in one place:
-
-- `kind_for_path(path)` — `"focus"`, `"event"`, `"decision"`, `"idea"`, `"mio"`,
-  `"technology"`, `"history"`, `"indent"`, or `None` when no standardizer owns the path.
-- `standardize_text(kind, text)` — the text the standardizer would write, or
-  `None` when the file holds no block of that kind.
-- `focus_content_changes(before, after)`: unexpected changes to focus IDs,
-  kinds, order, or property contents, excluding the allowed normalizations above.
-
-Neither reads or writes the file, so a checker can compare against disk without
-the risk of a half-written file.
+commit. Run the standardizers by hand on the files you are working on.
 
 ## Related Documentation
 

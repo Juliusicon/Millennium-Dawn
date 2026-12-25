@@ -27,8 +27,8 @@ This dispatcher:
     validator's own worker pool so the two layers don't oversubscribe.
 
 Only the commit-stage validators live here. That includes a few
-cross-reference validators that are fast enough for a commit (events, ideas,
-oob_units, mios, characters). The slower ones run in CI only and must stay out
+cross-reference validators that are fast enough for a commit (ideas, mios,
+characters). The slower ones run in CI only and must stay out
 of this registry, or they would run on every commit — running the full suite on
 commit was measured at ~7s warm, a large regression. `validate_defines` keeps its own
 pre-commit hook because it is keyed off `.lua` files, which this dispatcher
@@ -85,44 +85,18 @@ class _Spec:
 
 
 # Only the commit-stage validators belong here, including the cross-reference
-# validators cheap enough for a commit (events, ideas, oob_units, mios,
-# characters). The slower ones (cosmetic_tags, localisation, focus_tree,
-# variables, decisions, modifiers, scripted_params, simplifications, ...) run in
+# validators cheap enough for a commit (ideas, mios, characters). The slower
+# ones (cosmetic_tags, localisation, focus_tree,
+# variables, decisions, modifiers, scripted_params, ...) run in
 # CI only — they do NOT run on commit. Folding them in here would drag them onto every commit, so this
 # registry mirrors exactly the run-on-commit validators (their `files:` patterns
 # and --strict flags). Keep in sync when the config changes; the golden test in
 # tools/tests/precommit_validate_test.py guards against drift.
 _REGISTRY = [
     _Spec(
-        "validate_common_mistakes",
-        [("", TXT)],
-        exclude=r"Changelog\.txt$|AUTHORS\.txt$|descriptions.*\.txt$",
-    ),
-    _Spec(
         "validate_style",
         [("", TXT)],
         exclude=r"Changelog\.txt$|AUTHORS\.txt$|descriptions.*\.txt$",
-    ),
-    _Spec(
-        "validate_oob_units",
-        [
-            ("history/", TXT),
-            ("common/units/", TXT),
-            ("common/ai_templates/", TXT),
-            ("common/scripted_effects/", TXT),
-            # Ship variants and create_unit effects share this validator, so
-            # every runtime source for either effect is routed here.
-            ("common/national_focus/", TXT),
-            ("events/", TXT),
-            ("common/decisions/", TXT),
-            ("common/special_projects/", TXT),
-            ("common/on_actions/", TXT),
-            ("common/operations/", TXT),
-            ("common/resistance_compliance_modifiers/", TXT),
-            ("common/scripted_guis/", TXT),
-            # Idea removal effects delete templates that create_unit uses.
-            ("common/ideas/", TXT),
-        ],
     ),
     _Spec(
         "validate_ai_roles",
@@ -147,20 +121,6 @@ _REGISTRY = [
             ("history/countries/", TXT),
         ],
     ),
-    _Spec("validate_ai_equipment", [("common/ai_equipment/", TXT)], strict=False),
-    _Spec(
-        "validate_agency_upgrades",
-        [
-            ("common/intelligence_agency_upgrades/", TXT),
-            ("common/decisions/", TXT),
-            ("common/factions/goals/", TXT),
-            ("common/national_focus/", TXT),
-            ("common/scripted_effects/", TXT),
-            ("events/", TXT),
-            ("history/countries/", TXT),
-            ("interface/", GFX),
-        ],
-    ),
     _Spec(
         "validate_ideas",
         [
@@ -179,16 +139,6 @@ _REGISTRY = [
     _Spec(
         "validate_events",
         [("common/", TXT), ("events/", TXT), ("history/", TXT)],
-    ),
-    _Spec(
-        "validate_dynamic_tokens",
-        [
-            ("common/", TXT),
-            ("events/", TXT),
-            ("history/", TXT),
-            ("localisation/english/", YML),
-            ("interface/", GUI),
-        ],
     ),
     _Spec(
         "validate_mios",

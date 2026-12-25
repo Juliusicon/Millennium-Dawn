@@ -9,10 +9,8 @@ Usage:
 Examples:
     python3 tools/run.py estimate_gdp --all
     python3 tools/run.py gfx_entry_generator
-    python3 tools/run.py publish_workshop release --full
     python3 tools/run.py find_idea_references common/ideas/Greek.txt
     python3 tools/run.py standardize focus common/national_focus/SER.txt
-    python3 tools/run.py review_branch main
 """
 
 import os
@@ -29,7 +27,6 @@ SEARCH_DIRS = [
     "balance",
     "generators",
     "linting",
-    "publishing",
     "standardization",
     "validation",
     ".",  # root-level scripts
@@ -38,21 +35,17 @@ SEARCH_DIRS = [
 # Internal/library scripts that should not appear in --list.
 HIDDEN = {
     "shared_utils",
-    "loc",
     "logging_tool",
     "run",
-    "standardize_staged",
     "common_utils",
     "validator_common",
     "check_common_mistakes",
     "disk_cache",
     "equipment_module_slots",
     "equipment_stats",
-    "guard_scan",
     "image_size",
     "international_system_art",
     "sprite_index",
-    "standardize_api",
     "validator_batches",
 }
 

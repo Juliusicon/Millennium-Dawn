@@ -1,5 +1,8 @@
 # Focus Tree Reference
 
+What a tree must contain (forks, rewards, own mechanics, AI paths, performance): see
+[Focus Tree Standard](focus-tree-standard.md).
+
 ## Authoring rules
 
 - Ids use `TAG_focus_name`. Use `relative_position_id` beyond the root.

@@ -13907,10 +13907,8 @@ UKR_storage_mt12_mark_serviced = {
 	UKR_storage_update_maintenance_dates = yes
 }
 
-# Call after every change of a ukraine_has_*_stockpile variable: section totals, rows and a GUI refresh
-
-# Call after every change of a ukraine_has_*_stockpile variable: section totals, rows and a GUI refresh
-UKR_storage_refresh = {
+# Section totals, rows and GUI refresh without the decision count; the count is in UKR_storage_refresh
+UKR_storage_refresh_view = {
 	UKR_storage_update_maintenance_dates = yes
 	set_variable = { ukraine_s75_regiments = 0 }
 	every_owned_state = {
@@ -14207,10 +14205,6 @@ UKR_storage_refresh = {
 
 	UKR_storage_rebuild_rows = yes
 	if = {
-		limit = { is_ai = no }
-		UKR_storage_count_decisions = yes
-	}
-	if = {
 		limit = {
 			OR = {
 				check_variable = { UKR_storage_selected_row < 11 }
@@ -14225,6 +14219,15 @@ UKR_storage_refresh = {
 	}
 	else = {
 		set_variable = { UKR_storage_dirty_var = 1 }
+	}
+}
+
+# Call after every change of a ukraine_has_*_stockpile variable: refreshes the view and the decision counts
+UKR_storage_refresh = {
+	UKR_storage_refresh_view = yes
+	if = {
+		limit = { is_ai = no }
+		UKR_storage_count_decisions = yes
 	}
 }
 
@@ -20879,20 +20882,25 @@ UKR_storage_mi26_clear_offer = {
 	UKR_storage_refresh = yes
 }
 
+# Runs daily: an expired offer changes no stockpile, so the decision count stays for click and weekly
 UKR_heavy_helicopter_retirement_clear_expired_offers = {
 	if = {
 		limit = {
 			check_variable = { UKR_storage_mi6a_offer_quantity > 0 }
 			NOT = { has_country_flag = UKR_storage_mi6a_offer_pending_flag }
 		}
-		UKR_storage_mi6a_clear_offer = yes
+		clear_variable = UKR_storage_mi6a_offer_quantity
+		clear_variable = UKR_storage_mi6a_offer_price
+		UKR_storage_refresh_view = yes
 	}
 	if = {
 		limit = {
 			check_variable = { UKR_storage_mi26_offer_quantity > 0 }
 			NOT = { has_country_flag = UKR_storage_mi26_offer_pending_flag }
 		}
-		UKR_storage_mi26_clear_offer = yes
+		clear_variable = UKR_storage_mi26_offer_quantity
+		clear_variable = UKR_storage_mi26_offer_price
+		UKR_storage_refresh_view = yes
 	}
 }
 

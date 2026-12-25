@@ -1,13 +1,12 @@
 # Millennium Dawn Tools
 
-Development tools and scripts used by the Millennium Dawn team for quality assurance, asset management, and mod publishing.
+Development tools and scripts used by the Millennium Dawn team for quality assurance and asset management.
 
 ## Requirements
 
 Python 3.14 or newer is required. CI installs 3.14 on Linux, macOS, and Windows.
 Ruff, mypy, pylint, and pyright target 3.14 in `pyproject.toml`.
-If your `.venv` uses an older Python, recreate it with Python 3.14 before
-running `tools/dev_setup.py`. Setup reuses an existing `.venv`.
+If your `.venv` uses an older Python, recreate it with Python 3.14.
 
 Some scripts rely on non-native packages for Python. The dependency lists live
 in `pyproject.toml` under `[dependency-groups]`. Install them from the repo root
@@ -18,24 +17,18 @@ pip install --group runtime   # requests, pillow (for the scripts that need them
 pip install --group dev       # pytest (xdist, cov), coverage, pyyaml, Ruff, Black, Pylint, mypy
 ```
 
-`python tools/dev_setup.py` installs these for you as part of the dev setup.
 `dev` includes a smaller `test` group, which is all the CI test jobs install.
 
 ImageMagick is also required for art conversion and its integration tests. Install
 it with your system package manager: `sudo apt-get install imagemagick` on
 Debian/Ubuntu, or `brew install imagemagick` on macOS. On Windows, use the
 [ImageMagick installer](https://imagemagick.org/script/download.php#windows) and
-enable its PATH option. Setup checks for a working `magick` or ImageMagick
-`convert`, rejects unrelated programs with those names, and fails if neither is
-available. It does not install system packages. After installing, reopen your
-terminal and run `python tools/dev_setup.py --check`.
+enable its PATH option. After installing, reopen your terminal.
 
 CI runs these Python quality checks on `tools/`. The commit hooks run Ruff, Black,
 and pylint on staged files only, plus mypy. The push hook rejects branch tips that
 contain pre-cut history and runs the full tools test suite (about a minute) when a
-push changes `tools/` or config files. Run `python tools/dev_setup.py` again in
-existing clones to install the history guard. `pre-commit install` alone does not
-add it.
+push changes `tools/` or config files.
 
 ```bash
 python -m pytest -n auto --cov --cov-branch --cov-report= --cov-fail-under=0
@@ -98,19 +91,9 @@ hook exports, ignores the user's global git config, and points `HOME`, the XDG
 folders, and `RUNNER_TEMP` at the session temp folder. Git run in a temp folder
 stops there instead of finding an enclosing repository. A tool that installs,
 configures, or writes to default paths also gets a module fixture that points
-those defaults at `tmp_path`. `dev_setup_test.py` also refuses any command a test
-did not stub.
-A test that reads live game files goes in `tools/tests/content/`. CI runs that
-directory once, in the `Content tests` job, on tools or game content changes. The
-tools test jobs skip it and check out only the game paths listed in the
-`tools-tests` checkout in `test-suite.yml`, which two live readers need:
-`estimate_gdp` loads `common/buildings/00_buildings.txt` and
-`common/scripted_effects/00_money_system.txt` at import, and the common-mistakes
-lint cases resolve names from `common/decisions`, `common/modifiers`,
-`common/opinion_modifiers`, `common/script_enums.txt` and `common/units/equipment`.
-Every other test builds its input under
-`tmp_path` or skips when the live tree is absent, so a new live reader belongs in
-`tools/tests/content/` or needs its path added to that checkout.
+those defaults at `tmp_path`.
+A test that reads live game files goes in `tools/tests/content/`. Every other
+test builds its input under `tmp_path` or skips when the live tree is absent.
 Add regression coverage with changed validator, fixer, or report behavior. Run
 `python -m pytest` before merging any `tools/` change, and fix failures in the same
 change. Never delete, skip, or weaken a test to reach green. A correct behavior change
@@ -127,12 +110,9 @@ never as a second copy through `spec_from_file_location`: a patch on one copy do
 not reach the other.
 
 The exception is a contract several modules share. It is one table over those
-modules, not a copy in each file. `tests/docs_checks/checker_cli_test.py` is the
-model: every docs checker's `main()` hands its arguments to `run()`, prints the
-report and exits 0 or 1.
+modules, not a copy in each file.
 
-A module that carries its own table of cases, such as `SELF_TEST_CASES` in the
-docs checkers, is tested by running that table once. The test file adds only the
+A module that carries its own table of cases is tested by running that table once. The test file adds only the
 cases it leaves out.
 
 A test checks one behavior. A test that asserts many unrelated things in a row is
@@ -182,8 +162,8 @@ Setup that two files need goes in `tools/shared/suite.py`. `build_validator` and
 `run_validator` construct a validator on `tmp_path`. `write_tree` writes a dict of
 files. `assert_findings` matches findings one to one: a string is a whole finding, a
 tuple is fragments of one. `event_block` and `decision_factory` build one event or one
-decision file from its fields. `decisions_results_for`, `call_site_scan`, `yml_scan`
-and `variable_scan` run one check or one section of a shared scan. `run_tool_script`
+decision file from its fields. `decisions_results_for`, `call_site_scan` and `yml_scan`
+run one check or one section of a shared scan. `run_tool_script`
 runs a tool as its own process.
 
 A tool with a `main()` is tested in process, with `sys.argv` patched. At most one
@@ -210,7 +190,6 @@ Use `run.py` to run any tool by short name — no need to remember subdirectory 
 python3 tools/run.py --list                              # see all available tools
 python3 tools/run.py estimate_gdp USA --all              # run a tool by name
 python3 tools/run.py find_idea common/ideas/Greek.txt    # partial names work too
-python3 tools/run.py publish_workshop release --version 1.12.3  # pass args through
 python3 tools/run.py gfx_entry_generator                   # works on any platform
 python3 tools/balance/mio_report.py REPORT_ALL             # export an Excel MIO balance report
 python3 tools/balance/mio_report.py <equipment_archetype>  # rank MIOs for a specific archetype
@@ -239,9 +218,7 @@ Resolve conflict markers first.
   by the first country tag. Equal tags keep their order. Blank lines between
   entries are dropped and repeated blank lines become one.
 
-The Git merge driver applies only the ordering after a successful merge. The
-changelog lint warns, without failing, about exact repeats and about entries
-`--fix` would tidy.
+The Git merge driver applies only the ordering after a successful merge.
 
 `--preview` writes nothing. It reports exact repeats, entries that differ only
 by tag, near-identical entries, and wording shared by three or more entries in
@@ -258,61 +235,6 @@ The merge driver keeps a PR's new entry in the category the PR put it under. If
 main started a new version, the entry moves to the same category there. A PR
 whose category main no longer has is skipped for a human to resolve.
 
-### Validation timing baselines
-
-Save the Actions data without timing instrumentation:
-
-```bash
-gh run view RUN_ID --attempt ATTEMPT --json databaseId,attempt,headSha,displayTitle,status,conclusion,createdAt,startedAt,updatedAt,jobs > timing-RUN_ID-ATTEMPT.json
-```
-
-Add a `metadata` object to each export. Its required fields are `workload`,
-`runner`, `tool`, `python`, `dependencies`, `cache` (`cold` or `warm`),
-`worker_budget`, and `baseSha`. For example, this is user-supplied metadata,
-not independently verified by the report:
-
-```json
-{
-  "metadata": {
-    "workload": "tools-tests",
-    "runner": "ubuntu-24.04",
-    "tool": "6bf489e",
-    "python": "3.12.0",
-    "dependencies": { "pytest": "9.1.0", "ruff": "0.15.17" },
-    "cache": "cold",
-    "worker_budget": 4,
-    "baseSha": "4bce0fe"
-  }
-}
-```
-
-Run the same workload at least three times for cold-cache and three times for
-warm-cache samples, keeping those fields identical within each set. Missing
-memory or cache-hit counters are unknown, not zero. Fewer than three matching
-samples is not an accepted baseline and does not support a speed claim. Then
-run:
-
-```bash
-python3 tools/run.py validation_timing_report timing-*.json
-```
-
-The report lists each real Actions job and step, overall run span, and summed
-job time. It ignores synthetic Checks API jobs that have no `steps`, excludes
-incomplete or unsuccessful runs from summaries, and keeps revisions, cache
-modes, and job/step outcomes separate. Existing section timers and CI artifact
-logs are the timing mechanism. Do not instrument subprocess elapsed time with
-parent wait timestamps. `databaseId` plus positive integer `attempt` identifies
-an export, so duplicate files are ignored while distinct reruns are retained.
-Run history alone is not a controlled baseline and does not establish a
-performance gain. No workflow scheduling, worker count, checkout scope, or cache
-portability changes are part of this report.
-
-Observed run `34426341721` is illustrative only: head
-`3a6f37f9c5677f0276fc1ff8f57802b294b5362a`, base
-`4bce0fe79f9dd293a40a7200c99c63e5a58bb111`, Linux job 422s, worktree 131s,
-coverage 95s, integration 64s, prepare 119s, core batch 283s, targeted-a 143s,
-and targeted-b 115s. It is not a comparable baseline for this worktree.
-
 ## Directory Structure
 
 ```
@@ -322,20 +244,15 @@ tools/
 ├── balance/           Balance reporting and spreadsheet analysis
 ├── generators/        Content generators (tribute ideas, focus names)
 ├── linting/           Style checkers, formatters, encoding validators
-├── publishing/        Steam Workshop publishing
-├── report_lib/        PR validation report renderer + GitHub Checks API client
+├── report_lib/        Issue models, dedupe and truncation for validator results
 ├── shared/            Test harness helpers and repo-anchored paths
 ├── standardization/   Auto-standardizers for focuses, events, decisions, ideas
 ├── tests/             All Python tests for tools/ (root scripts plus domain subdirs)
 ├── types/             Type definitions
 ├── validation/        Content validators (events, decisions, variables, etc.)
 ├── shared_utils.py    Shared utilities (Colors, FileOpener, path helpers, arg parsers)
-├── loc.py             Localisation utilities
 ├── logging_tool.py    Logging utility
 ├── precommit_validate.py Pre-commit hook: runs the commit-stage validators in parallel
-├── standardize_staged.py Pre-commit hook: routes staged files to standardizers
-├── generate_validation_report.py CI: generates PR validation reports
-├── validate_tools.py  CI: validates Python scripts in tools/
 ├── COMMENT_STYLE.md   Comment style for Python tooling (why, not what)
 └── README.md
 ```
@@ -344,7 +261,7 @@ tools/
 
 - **Writing a new validator?** Subclass `BaseValidator` from `tools/validation/validator_common.py`. Prefer `add_error(category, msg, file, line)` for structured issues; `_report(list_of_strings, ...)` still works and now auto-parses common `path:line - msg` formats into file+line for the PR comment's inline annotations.
 - **Writing a new linter or fixer?** Import helpers from `tools/shared_utils.py`. Skip `validator_common` — linters don't emit the structured issue stream validators produce.
-- **Reading validator output?** Import from `tools/report_lib`. It parses the JSON sidecars each validator writes and renders the PR comment + GitHub Check Runs.
+- **Reading validator output?** Import the `Issue` model from `tools/report_lib`.
 - **Writing comments?** See [COMMENT_STYLE.md](COMMENT_STYLE.md). Default to none; add one when the _why_ is non-obvious.
 
 ### Writing a new validator
@@ -354,7 +271,7 @@ tools/
 3. Use `self.add_error(category, message, file, line)` for structured issues. The PR report renderer picks these up for inline annotations.
 4. Use `DEFAULT_EXTRA_SKIP_PATTERNS` from `validator_common` for `EXTRA_SKIP_PATTERNS` (extend with domain-specific patterns if needed).
 5. Wire into CI: add a `ValidatorSpec` for it in `tools/validation/validator_batches.py` (batch, changed-file groups, `--strict`). This is the gate for most validators — they run CI-only.
-6. Decide if it should also run on `git commit`. Heavy cross-reference validators stay CI-only. A fast validator can join the commit-stage set: add it to the `_REGISTRY` in `tools/precommit_validate.py` (with its path rules and `--strict` flag) and pin its selection in `tools/tests/precommit_validate_test.py`. The `config_drift_test` enforces that every validator runs on pre-commit or CI.
+6. Decide if it should also run on `git commit`. Heavy cross-reference validators stay CI-only. A fast validator can join the commit-stage set: add it to the `_REGISTRY` in `tools/precommit_validate.py` (with its path rules and `--strict` flag) and pin its selection in `tools/tests/precommit_validate_test.py`.
 7. Add tests in `tools/tests/validation/`.
 
 ```python
@@ -426,7 +343,6 @@ Style checkers, formatters, and encoding validators. These are used in pre-commi
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **check_common_mistakes.py**          | Detects common scripting mistakes: bad value ranges, `allowed`/`cancel` no-ops, `ai_will_do factor` vs `base`, division instead of multiplication, stat comparisons with the wrong trigger name (`stability >` vs `has_stability >`), malformed leader rotations in `*_political_leaders.txt` |
 | **fix_styling.py**                    | Comprehensive auto-fixer for style issues (tabs, spacing, braces, whitespace)                                                                                                                                                                                                                 |
-| **fix_line_endings.py**               | Converts CRLF to LF line endings                                                                                                                                                                                                                                                              |
 | **fix_loc_yaml.py**                   | Fixes localisation YAML issues (quotes, tabs, colons, version keys)                                                                                                                                                                                                                           |
 | **validate_localization_encoding.py** | Validates and fixes UTF-8 BOM encoding for localisation files                                                                                                                                                                                                                                 |
 | **validate_mod_encoding.py**          | Checks UTF-8 encoding for `.mod` files                                                                                                                                                                                                                                                        |
@@ -435,9 +351,9 @@ Style checkers, formatters, and encoding validators. These are used in pre-commi
 
 Content validators run in CI via matrix strategy. See `validation/README.md` for the full list and check details.
 
-`validate_common_mistakes.py` owns the fast scripting checks formerly run as a
-separate lint hook. The linting module remains its implementation library and
-direct compatibility entry point.
+The common-mistakes validator is the TypeScript port in `tools/pruefer/common-mistakes/`
+(`node tools/pruefer/pruefe.ts common-mistakes --path . --strict`). `linting/check_common_mistakes.py`
+remains the library that the decisions, events and equipment-variants validators and `fix_log_ids.py` import.
 
 ### Standardization (`standardization/`)
 
@@ -447,23 +363,22 @@ Auto-standardizers for focus trees, events, decisions, and ideas. See `standardi
 
 DDS conversion, GFX entry generation, texture and flag tools.
 
-| Script                         | Description                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------- |
-| **audit_models.py**            | Read-only report of broken mesh data, triangle budgets and model texture formats  |
-| **batchdds-2.py**              | Self-contained Python DDS converter (DXT1/DXT5, no external dependencies)         |
-| **convert_to_legacy_dds.py**   | Converts DX10/sRGB DDS files to legacy ARGB8888 for HOI4 compatibility            |
-| **dds_mipmaps.py**             | Reports, adds or drops DDS mipmaps by folder rule; tints levels for game checks   |
-| **dds_standardize.py**         | Rewrites DDS files in their folder's art-standard format, with a quality gate     |
-| **duplicate_icon.py**          | Detects duplicate icon files in a focus tree file                                 |
-| **find_duplicate_textures.py** | Finds duplicate texture files in the mod                                          |
-| **flag-reference-checker.py**  | Validates flag references across the mod                                          |
-| **gfx_entry_generator_gui.py** | GFX sprite entry generator with GUI, calls into the root `gfx_entry_generator.py` |
-| **mesh_cap.py**                | Hard triangle cap behind `optimize_mesh.py --max-triangles`, part by part         |
-| **model_standards.py**         | Triangle targets, error limits and texture rules shared by the model tools        |
-| **optimize_mesh.py**           | Repairs and simplifies the mesh files you name, guarding thin parts               |
-| **pdx_mesh.py**                | Reader and writer for Paradox binary `.mesh` files                                |
-| **resize_decision_icons.py**   | Resizes wrong-slot decision icon art in place or as a sibling sprite              |
-| **state_gfx.py**               | Extracts province colors from state files and renders them on the map             |
+| Script                         | Description                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| **audit_models.py**            | Read-only report of broken mesh data, triangle budgets and model texture formats |
+| **batchdds-2.py**              | Self-contained Python DDS converter (DXT1/DXT5, no external dependencies)        |
+| **convert_to_legacy_dds.py**   | Converts DX10/sRGB DDS files to legacy ARGB8888 for HOI4 compatibility           |
+| **dds_mipmaps.py**             | Reports, adds or drops DDS mipmaps by folder rule; tints levels for game checks  |
+| **dds_standardize.py**         | Rewrites DDS files in their folder's art-standard format, with a quality gate    |
+| **duplicate_icon.py**          | Detects duplicate icon files in a focus tree file                                |
+| **find_duplicate_textures.py** | Finds duplicate texture files in the mod                                         |
+| **flag-reference-checker.py**  | Validates flag references across the mod                                         |
+| **mesh_cap.py**                | Hard triangle cap behind `optimize_mesh.py --max-triangles`, part by part        |
+| **model_standards.py**         | Triangle targets, error limits and texture rules shared by the model tools       |
+| **optimize_mesh.py**           | Repairs and simplifies the mesh files you name, guarding thin parts              |
+| **pdx_mesh.py**                | Reader and writer for Paradox binary `.mesh` files                               |
+| **resize_decision_icons.py**   | Resizes wrong-slot decision icon art in place or as a sibling sprite             |
+| **state_gfx.py**               | Extracts province colors from state files and renders them on the map            |
 
 The model tools read their limits from `model_standards.py`, which mirrors the
 [3D Model Performance Guidelines](../docs/src/content/resources/3d-model-performance-guidelines.md).
@@ -506,28 +421,23 @@ python3 tools/assets/dds_standardize.py --fix --write gfx/interface/technologies
 
 Metrics, reference analysis, and review tools.
 
-| Script                              | Description                                                                                                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ai_path_report.py**               | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans, and the burdens/mechanics the AI must be able to resolve (issue #3162)     |
-| **benchmark_report.py**             | Reports headless runs from game.log and error.log: run comparisons, country series, spreads, wars, decision and option counts, law churn, error shapes           |
-| **calculate_days.py**               | Calculates days from January 1st for the HOI4 date system                                                                                                        |
-| **content_coverage.py**             | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |
-| **estimate_gdp.py**                 | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
-| **event_load.py**                   | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
-| **focus_pacing.py**                 | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
-| **focus_reward_audit.py**           | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
-| **headless_run.py**                 | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |
-| **hoi4_probes/**                    | Script probes that log a country's stats or per-state infrastructure room in a headless run; `headless_run.py probe add TAG` installs them                       |
-| **inspect_save.py**                 | Reports countries in a text save: economy, spending laws, resources, divisions and fielded against needed equipment, production, construction, market, buildings |
-| **validation_timing_report.py**     | Summarizes saved GitHub Actions validation job and step timings, grouped by compatible revision and environment                                                  |
-| **find_idea_references.py**         | Finds which ideas from a file are referenced elsewhere in the codebase                                                                                           |
-| **find_scripted_loc_references.py** | Checks whether scripted localisation names are actually referenced                                                                                               |
-| **pre_place_power_plants.py**       | Bakes fossil_powerplant + composite_plant counts into `history/states/` to skip startup loops. Re-run after edits to the energy formula or country/state setup.  |
-| **report_mechanic_usage.py**        | Counts state-owning countries that carry each configured variable, flag, idea, or text signal across a series of text saves                                      |
-| **review_branch.py**                | Generates a diff summary of the current branch vs main                                                                                                           |
-| **save_integrity.py**               | Checks chronological text saves for balanced braces, unterminated strings, country block counts, and size change between saves                                   |
-| **script_test_report.py**           | Summarizes HOI4 script test reports from logs/tests: per-test fail rate against its acceptable rate, failure dates and logger values, and didn't-run counts      |
-| **search_add_ideas.py**             | Searches for `add_ideas` / `add_timed_idea` usage across the codebase                                                                                            |
+| Script                        | Description                                                                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ai_path_report.py**         | Reports one country's AI path rule, flag wiring, focus ownership, killswitch orphans, and the burdens/mechanics the AI must be able to resolve (issue #3162)     |
+| **benchmark_report.py**       | Reports headless runs from game.log and error.log: run comparisons, country series, spreads, wars, decision and option counts, law churn, error shapes           |
+| **content_coverage.py**       | Reports how much of one tag's focuses, decisions, and events fired in a headless run's game.log, and what never did                                              |
+| **estimate_gdp.py**           | Estimates starting GDP for country tags, reading every GDP factor from the `@gdp_*` constants in `00_money_system.txt`                                           |
+| **event_load.py**             | Reports how many events the yearly pulse schedules for one country and when, flagging years where several land in the same window                                |
+| **focus_pacing.py**           | Reports focus completion gaps from a headless run's game.log and focus state from its text saves, flagging gaps longer than `--gap-days`                         |
+| **focus_reward_audit.py**     | Reports what one tag's focus rewards grant per focus and per branch: buildings, money, spirits, modifier variables, fork ranges, and spirit stacking             |
+| **headless_run.py**           | Turns benchmark logging on without -debug, adds test wars, logs a country with `probe`, and saves a run's logs and newest save, using untracked on_actions files |
+| **hoi4_probes/**              | Script probes that log a country's stats or per-state infrastructure room in a headless run; `headless_run.py probe add TAG` installs them                       |
+| **inspect_save.py**           | Reports countries in a text save: economy, spending laws, resources, divisions and fielded against needed equipment, production, construction, market, buildings |
+| **find_idea_references.py**   | Finds which ideas from a file are referenced elsewhere in the codebase                                                                                           |
+| **pre_place_power_plants.py** | Bakes fossil_powerplant + composite_plant counts into `history/states/` to skip startup loops. Re-run after edits to the energy formula or country/state setup.  |
+| **report_mechanic_usage.py**  | Counts state-owning countries that carry each configured variable, flag, idea, or text signal across a series of text saves                                      |
+| **save_integrity.py**         | Checks chronological text saves for balanced braces, unterminated strings, country block counts, and size change between saves                                   |
+| **script_test_report.py**     | Summarizes HOI4 script test reports from logs/tests: per-test fail rate against its acceptable rate, failure dates and logger values, and didn't-run counts      |
 
 `content_coverage.py --tag TAG --log game.log` answers how much of a country's
 scripted content a headless run reached. Per kind (focuses, decisions, events) it
@@ -605,39 +515,19 @@ Content generation tools.
 
 Premade tab icons reuse existing mod art, including icons already used elsewhere in the UI. Custom images must have a transparent background; opaque logos and unreadable image files are rejected before any files are written.
 
-### Publishing (`publishing/`)
-
-| Script                  | Description                                                      |
-| ----------------------- | ---------------------------------------------------------------- |
-| **publish_workshop.py** | Publishes the mod to the Steam Workshop (release, beta, or test) |
-
-See the [Workshop Publishing Guide](#workshop-publishing-guide) below for full usage details.
-
 ### Report Library (`report_lib/`)
 
-Internal package used by `generate_validation_report.py` to render PR report artifacts. Its inputs are the JSON sidecars produced by each validator plus the `suite-run.json` artifacts the tools-tests jobs upload.
+Internal package for the issues the validators write to their JSON sidecars.
 
-`publish_validation_report.py` runs in a separate trusted workflow to synchronize the PR comment. Validation runs, including forks, have read-only repository permissions. The publisher verifies the artifact's run and PR before writing; it never executes artifact content. Checks API support remains available through the CLI but is not used by CI.
+| Module            | Responsibility                                                        |
+| ----------------- | --------------------------------------------------------------------- |
+| **models.py**     | `Issue`, `ValidatorRun`, `ReportContext` dataclasses                  |
+| **dedupe.py**     | Collapses cross-validator duplicates, preserving first-seen order     |
+| **truncation.py** | Drops heavy sections when the body exceeds 60 KB, keeping the summary |
 
-| Module            | Responsibility                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| **models.py**     | `Issue`, `ValidatorRun`, `ReportContext` dataclasses                                           |
-| **loader.py**     | Reads `.json` sidecars and `suite-run.json`; falls back to parsing `.log` text when missing    |
-| **dedupe.py**     | Collapses cross-validator duplicates, preserving first-seen order                              |
-| **markdown.py**   | Renders the report Markdown: verdict banner, Tools/Mod test sections, issues-by-file, raw logs |
-| **truncation.py** | Drops heavy sections when the body exceeds 60 KB, keeping the summary                          |
-| **comment.py**    | Find-by-marker + PATCH/POST logic for the bot-authored PR comment                              |
-| **checks_api.py** | One Check Run per CI job with up to 50 annotations per request                                 |
-
-Tests live in `tests/report_lib/` and run on every PR via the `test-suite.yml` workflow.
+Tests live in `tests/report_lib/`.
 
 ### Tests (`tests/`)
-
-| Script                             | Description                                                       |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| **staged_validators_test.py**      | Tests staged validators using synthetic temporary files           |
-| **staged_validators_real_test.py** | Tests staged validators against real mod files with known issues  |
-| **shared/staged_harness_test.py**  | Checks that both harnesses fail on a crash, timeout, or no result |
 
 Tests for individual validators live in `tests/validation/`:
 
@@ -650,185 +540,12 @@ Tests for individual validators live in `tests/validation/`:
 
 Hook entry points, CI tools, shared libraries, and other scripts that stay at the `tools/` root.
 
-| Script                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **precommit_validate.py**         | Pre-commit hook (`md-validate-content`): runs the commit-stage validators in parallel, sharing one staged-file list                                                                                                                                                                                                                                                                                                                                          |
-| **standardize_staged.py**         | Pre-commit hook: routes staged files to the correct standardizer                                                                                                                                                                                                                                                                                                                                                                                             |
-| **generate_validation_report.py** | CI: renders the PR report and comment payload for the trusted publisher                                                                                                                                                                                                                                                                                                                                                                                      |
-| **publish_validation_report.py**  | CI: trusted publisher that synchronizes the PR report comment                                                                                                                                                                                                                                                                                                                                                                                                |
-| **merge_changelog.py**            | CI: git merge driver the changelog conflict fixer uses to merge `Changelog.txt` entries without duplicating edited lines. Manual: `--fix`, `--preview`, `--beta`, and `--release` clean the changelog and write its docs pages                                                                                                                                                                                                                               |
-| **validate_tools.py**             | CI: validates Python scripts in the tools directory                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **gfx_entry_generator.py**        | GFX sprite entry generator (cross-platform, merges into existing `.gfx` files)                                                                                                                                                                                                                                                                                                                                                                               |
-| **shared_utils.py**               | Shared utilities: `Colors` class, `FileOpener` (LRU cache), `clean_filepath()`, `should_skip_file()`, `DEFAULT_EXTRA_SKIP_PATTERNS`, argparse helpers (`add_standard_file_arguments`, `create_validation_parser`, `create_linting_parser`), the `run_validator_main` entry point, `find_hoi4_install()` (`$HOI4_PATH`, then Steam's `libraryfolders.vdf`, the VS Code HOI4 extension `installPath` settings, then fixed paths), `extract_block_from_text()`. |
-| **loc.py**                        | Localisation utilities                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **logging_tool.py**               | Logging utility                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **cleanup_or.py**                 | Library for `linting/check_common_mistakes.py`: finds redundant `AND`/single-condition `OR` blocks                                                                                                                                                                                                                                                                                                                                                           |
-| **assign_mio_icons.py**           | Manual tool: assigns MIO trait icons deterministically from the trait's winning modifier                                                                                                                                                                                                                                                                                                                                                                     |
-| **summarize_game_log.py**         | Manual tool: parses scripted `log =` lines out of game.log into a "what happened" report after a test run                                                                                                                                                                                                                                                                                                                                                    |
-| **sync_dynamic_tokens.py**        | Manual tool: regenerates `common/synchronized_dynamic_tokens` from error.log                                                                                                                                                                                                                                                                                                                                                                                 |
-
----
-
-## Workshop Publishing Guide
-
-`publishing/publish_workshop.py` handles uploading the mod to the Steam Workshop. It supports three targets (**release**, **beta**, and **test**). Full upload is the default; `--base-ref` selects a diff-only upload. Every upload requires `--version`.
-
-### Prerequisites
-
-- **SteamCMD** must be installed and either on your `PATH` or in one of the standard locations (`/usr/bin/steamcmd`, `C:\steamcmd\steamcmd.exe`, etc.).
-- A Steam account with publish permissions on the Workshop items.
-
-### Authentication
-
-Provide your Steam username in one of two ways:
-
-```bash
-# Via environment variable
-export STEAM_USERNAME=YourSteamUser
-
-# Or via CLI flag
-python3 tools/publishing/publish_workshop.py release --version 1.12.3 --username YourSteamUser
-```
-
-SteamCMD will prompt for your password and Steam Guard code interactively.
-
-### Usage
-
-#### Full Upload (release)
-
-Uploads the entire mod (minus dev/CI files) to the release Workshop item:
-
-```bash
-python3 tools/publishing/publish_workshop.py release --version 1.12.3
-```
-
-#### Full Upload (beta)
-
-Same as above but targets the beta Workshop item:
-
-```bash
-python3 tools/publishing/publish_workshop.py beta --version 1.12.3b
-```
-
-#### Full Upload (test)
-
-Uploads to the test Workshop item with `TEST` banners:
-
-```bash
-python3 tools/publishing/publish_workshop.py test --version 2.0.1
-```
-
-All modes stage tracked `HEAD`; commit the intended content before publishing.
-The optional `--full` flag explicitly selects the default full upload.
-
-#### Diff-Only Upload (beta)
-
-Uploads only files changed since a given git ref. Useful for pushing incremental beta updates without re-uploading the entire mod:
-
-```bash
-python3 tools/publishing/publish_workshop.py beta --base-ref v1.12.3b --version 1.12.4b
-```
-
-The script uses `git diff` against the base ref to identify changed files, copies
-tracked `HEAD`, then prunes unchanged files. Deletions require a full upload.
-`descriptor.mod` and `thumbnail.png` are always included.
-
-#### Version String
-
-Required `--version X.Y.Z` rewrites `version=` in the uploaded `descriptor.mod` and
-both version banner keys in all ten production frontend locale files inside the
-staging copy. Accepted values are `X.Y.Z`, legacy suffixes such as `X.Y.Zb` or
-`X.Y.Zrc1`, and SemVer prereleases such as `X.Y.Z-beta.5`. One leading `v` or
-`V` is optional.
-
-The committed banners end with a `DEV` marker (`开发版` in Simplified Chinese).
-Beta uploads show `BETA`, test uploads show `TEST`, and release uploads have no
-build marker. Existing `DEV`, `BETA`, `TEST`, or `开发版` markers are replaced
-across all ten locales.
-
-Every diff publish carries all ten banner files, even when they are not part
-of the diff. Missing, excluded, duplicate, or malformed banners abort before
-upload rather than uploading a mismatch. The repo's own files are never touched.
-
-Default output shows upload progress, warnings, errors, and the saved log path.
-`--verbose` also prints detailed timing, VDF contents, the command, and SteamCMD
-output. Full diagnostics and timing remain in the log in either mode.
-
-#### Cleanup and Interrupted Runs
-
-Each run stages into its own `md_publish_*` directory under the system temp
-directory and removes it when the run ends: on success, on failure, on Ctrl+C,
-and on `kill` or a closed terminal. The `git archive` and SteamCMD children are
-stopped first. On Linux and macOS the upload runs in its own process group, so
-SteamCMD's child processes stop with it. The interactive login stays attached to
-your terminal, so Ctrl+C reaches it directly. On Windows only the SteamCMD
-process itself is stopped, and that path is not verified.
-
-Cleanup cannot run when the publisher is force-killed (`kill -9`, Task Manager)
-or the machine crashes.
-
-If staging cannot be removed, the tool prints a warning with the leftover path
-and still reports the original error. To recover by hand, check that no
-`steamcmd` process is still running, then delete that one directory. Do not
-delete other `md_publish_*` directories by name or age. Another run may own
-them.
-
-Upload logs are saved as `md_publish_*.log` in the same temp directory, outside
-staging. Retries append to the same log. Logs are never removed automatically,
-so delete them yourself once you no longer need them.
-
-Separate runs never share staging. That does not make two uploads to the same
-Workshop item safe to run at once.
-
-#### English Workshop Description
-
-Public Workshop descriptions stay unchanged unless `--sync-description` is supplied:
-
-```bash
-python3 tools/publishing/publish_workshop.py release --version 2.0.1 --sync-description
-```
-
-This reads `descriptions/descriptions_EN.txt` from tracked `HEAD` in the staging
-copy and sends it as the selected Workshop item's English description. Only the
-`[b]Current Version:[/b]` field is updated to the normalized `--version` value.
-Review and commit the source first: checksums, HOI4 compatibility, tutorial
-versions, links, and all other text are copied as written. The repository source
-is never modified, and neither the Workshop title nor visibility is changed.
-
-This opt-in works with full and diff uploads; the description is read before
-diff pruning. Missing or excluded files, invalid UTF-8, empty text, NUL bytes,
-missing/duplicate/malformed Current Version fields, or descriptions exceeding
-Steam's 8000-byte UTF-8 limit abort before Steam login. No translated descriptions
-are synchronized. `--changenote` remains the separate update note.
-
-### What Gets Excluded
-
-The following are automatically excluded from all uploads:
-
-`.git`, `.github`, `.claude`, `.vscode`, `docs`, `tools`, `resources`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODEOWNERS`, `README.md`, `Changelog.txt`, `Millennium_Dawn.mod`, and other dev/CI artifacts. The top-level `tests/` script test bundles ship with the mod.
-
-Use `--exclude PATTERN` to add extra exclusions, or `--no-default-excludes` to skip the built-in list entirely.
-
-### Options Reference
-
-| Flag                        | Description                                                            |
-| --------------------------- | ---------------------------------------------------------------------- |
-| `release` / `beta` / `test` | Which Workshop item to target                                          |
-| `--full`                    | Upload the entire mod (default)                                        |
-| `--base-ref REF`            | Upload only files changed since REF (mutually exclusive with `--full`) |
-| `--username USER`           | Steam username (default: `$STEAM_USERNAME`)                            |
-| `--mod-id ID`               | Override the default Workshop mod ID                                   |
-| `--exclude PATTERN`         | Extra exclude pattern (repeatable)                                     |
-| `--no-default-excludes`     | Skip the built-in exclude list                                         |
-| `--sync-description`        | Update the English Workshop description from its tracked source        |
-| `--version VERSION`         | Required uploaded version. Invalid or incomplete banners abort.        |
-| `--changenote TEXT`         | Workshop update note, separate from the public description             |
-| `--verbose`                 | Print detailed timing, VDF, command, and SteamCMD output               |
-
-### Workshop Mod IDs
-
-| Target  | Mod ID       |
-| ------- | ------------ |
-| release | `2777392649` |
-| beta    | `3374271790` |
-| test    | `2777133449` |
+| Script                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **precommit_validate.py**  | Pre-commit hook (`md-validate-content`): runs the commit-stage validators in parallel, sharing one staged-file list                                                                                                                                                                                                                                                                                                                                          |
+| **merge_changelog.py**     | Git merge driver that merges `Changelog.txt` entries without duplicating edited lines. Manual: `--fix`, `--preview`, `--beta`, and `--release` clean the changelog and write its docs pages                                                                                                                                                                                                                                                                  |
+| **gfx_entry_generator.py** | GFX sprite entry generator (cross-platform, merges into existing `.gfx` files)                                                                                                                                                                                                                                                                                                                                                                               |
+| **shared_utils.py**        | Shared utilities: `Colors` class, `FileOpener` (LRU cache), `clean_filepath()`, `should_skip_file()`, `DEFAULT_EXTRA_SKIP_PATTERNS`, argparse helpers (`add_standard_file_arguments`, `create_validation_parser`, `create_linting_parser`), the `run_validator_main` entry point, `find_hoi4_install()` (`$HOI4_PATH`, then Steam's `libraryfolders.vdf`, the VS Code HOI4 extension `installPath` settings, then fixed paths), `extract_block_from_text()`. |
+| **logging_tool.py**        | Logging utility                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **cleanup_or.py**          | Library for `linting/check_common_mistakes.py`: finds redundant `AND`/single-condition `OR` blocks                                                                                                                                                                                                                                                                                                                                                           |
+| **summarize_game_log.py**  | Manual tool: parses scripted `log =` lines out of game.log into a "what happened" report after a test run                                                                                                                                                                                                                                                                                                                                                    |

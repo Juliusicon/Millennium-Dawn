@@ -1,0 +1,197 @@
+name: Geteilt prüfen
+
+on:
+  workflow_call:
+    inputs:
+      haupt:
+        description: Hauptordner des Repos auf dem Runner (vor dem Holen des Stands bekannt)
+        type: string
+        required: true
+      job-minuten:
+        description: ungenutzt; die Zeitgrenze der Prüfung setzt pruefe-allein.ps1 aus pruefen.minuten
+        type: number
+        required: false
+      arbeitsordner:
+        type: string
+        default: D:/loop-wt
+      einstellung:
+        type: string
+        default: pruefung.json
+      baustein:
+        description: Ordner des Bausteins pruefen im geholten Stand; leer = vendor/pruefen-<version>.tgz laut vendor/SHA256SUMS
+        type: string
+        default: ''
+
+jobs:
+  pruefen:
+    # Ein Lauf je Kopf: „edited“ prüft nichts (Abnehmer, die es noch auslösen, bekommen einen übersprungenen Lauf); ein neuer
+    # Stand bricht den alten Lauf des PR ab, „ready_for_review“ läuft in eigener Gruppe und bricht nichts ab. Auf main bricht
+    # nie ein Push einen laufenden ab, ein wartender wird vom neueren ersetzt.
+    # Jeder PR-Kopf wird einzeln geprüft, damit der Bauer Rot selbst sieht und behebt. Danach prüft ein Stapel (Zweig stapel/…,
+    # stapel.sh) die bereiten, einzeln grünen PRs zusammen auf dem neuesten main; nur diese Zusammenstellung mergt.
+    if: github.event.action != 'edited'
+    concurrency:
+      group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'ready_for_review' && '-bereit' || '' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'ready_for_review' }}
+    runs-on: [self-hosted, pc1]
+    timeout-minutes: 720
+    env:
+      HAUPT: ${{ inputs.haupt }}
+      ARBEITSORDNER: ${{ inputs.arbeitsordner }}
+      EINSTELLUNG: ${{ inputs.einstellung }}
+      BAUSTEIN: ${{ inputs.baustein }}
+      EREIGNIS: ${{ github.event_name }}
+      PR_NUMMER: ${{ github.event.pull_request.number }}
+      STAND: ${{ github.sha }}
+      REPO: ${{ github.repository }}
+      # vcvarsall startet sonst je Aufruf den Telemetrie-Sender (23.12.2026: 15–38 s je Aufruf unter Last).
+      VSCMD_SKIP_SENDTELEMETRY: "1"
+    steps:
+      # Wird ein PR bereit gesetzt, prüft nichts neu, was schon geprüft ist: grün am Kopf = nur der Merge-Schritt; läuft die
+      # Prüfung des Kopfs noch, mergt sie am Ende selbst; rot = nichts. Nur ohne Prüfung am Kopf läuft die volle Prüfung.
+      - name: Bereit gesetzt
+        if: github.event_name == 'pull_request' && github.event.action == 'ready_for_review'
+        shell: pwsh
+        env:
+          KOPF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $zeilen = @(gh api "repos/$env:REPO/commits/$env:KOPF/check-runs?filter=latest&per_page=100" --jq '.check_runs[] | select((.name == "pruefen" or .name == "pruefen / pruefen") and .conclusion != "skipped" and .conclusion != "cancelled") | [.status, (.conclusion // "-"), .details_url] | @tsv')
+          if ($LASTEXITCODE) { exit 1 }
+          $fremd = @($zeilen | Where-Object { $_ -and $_ -notlike "*/runs/$env:GITHUB_RUN_ID/*" } | ForEach-Object { , ($_ -split "`t") })
+          if (-not $fremd) { 'Am Kopf keine Prüfung: volle Prüfung.'; exit 0 }
+          'FERTIG=1' >> $env:GITHUB_ENV
+          if ($fremd | Where-Object { $_[0] -eq 'completed' -and $_[1] -eq 'success' }) { 'Kopf ist grün geprüft: nur der Merge.'; 'MERGEN=gruen' >> $env:GITHUB_ENV }
+          elseif ($fremd | Where-Object { $_[0] -ne 'completed' }) { 'Die Prüfung des Kopfs läuft; sie mergt am Ende selbst.' }
+          else { 'Die Prüfung des Kopfs ist rot: nichts zu tun.' }
+
+      # Alles vor der Prüfung und die Prüfung selbst in einem Platz und einem node-Prozess (D:/Tools/actions-runner/vorlauf.mjs):
+      # Arbeitskopie, Stand holen, Baustein, Puffer, Einstellung, Wächter, Vorher, Abhängigkeiten, Umfang, PRUEF_BEFEHL. Vorher
+      # waren es acht pwsh-Schritte außerhalb jedes Platzes; unter Last kostete jeder Start 3–5 s und das Warten auf CPU mehr.
+      - name: Prüfung (Platz auf PC1, über alle Projekte)
+        if: env.FERTIG != '1'
+        shell: pwsh
+        env:
+          GH_TOKEN_LAUF: ${{ github.token }}
+          PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
+          PR_TEXT: ${{ github.event.pull_request.body }}
+          # Merge-Stand: HEAD^1 ist main. Am PR wählt die Test-Karte (tools/pruefen/karte.mjs); auf main läuft alles.
+          PRUEF_BASIS: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          PRUEF_RANG: ${{ github.event_name != 'pull_request' && 'puffer' || '' }}
+          # Rot im Sammel-Lauf (push oder workflow_dispatch auf main): pruefen.mjs sucht per Halbierung den schuldigen Merge seit refs/puffer/ci und meldet ihn als Issue.
+          PRUEF_PUFFER: ${{ github.event_name != 'pull_request' && 'ci' || '' }}
+        run: |
+          Remove-Item "$env:RUNNER_TEMP/pruef-laeuft-*" -ErrorAction SilentlyContinue
+          $env:VORLAUF_GH_TOKEN = $env:GH_TOKEN_LAUF
+          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 node D:/Tools/actions-runner/vorlauf.mjs
+          $code = $LASTEXITCODE
+          # Die Marke bleibt nur liegen, wenn pruefe-allein.ps1 mitten im Lauf beendet wurde; Windows meldet das als Exitcode 0.
+          if (Test-Path "$env:RUNNER_TEMP/pruef-laeuft-*") { "::error::Prüfung vorzeitig beendet, nichts ist belegt."; exit 1 }
+          exit $code
+
+      # Auf main nach dem Puffer; in der Bauphase (tools/pruefen/bauphase.mjs) wartet der Puffer immer, dann nur im vollen Lauf
+      # per workflow_dispatch am Etappenende.
+      - name: Nachlauf (Lieferkette, toter Code, Sanitizer)
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        env:
+          PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
+          PRUEF_RANG: puffer
+        run: |
+          node "$env:BAUSTEIN/nachlauf.mjs" --einstellung $env:EINSTELLUNG --repo $env:REPO
+          exit $LASTEXITCODE
+
+      # Sammel-Lauf: die Belege (Bildschutz, Leistung, Ausgabe aus belege.json) einmal für alle Merges seit dem letzten grünen
+      # Stand; belege.yml läuft auf dem Runner mit Label belege, dieser Lauf wartet nicht darauf (belege.mjs, `--pr=sammel`); Anmeldung des Runner-Kontos, nicht das Token des Laufs.
+      - name: Belege für den Sammel-Lauf anstoßen
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        run: |
+          if (-not (Test-Path .github/workflows/belege.yml) -or -not (Test-Path belege.json)) { 'Repo ohne Belege.'; exit 0 }
+          $basis = git -C $env:HAUPT rev-parse -q --verify 'refs/puffer/ci^{commit}'
+          if (-not $basis) { 'Kein letzter grüner Stand gemerkt, keine Belege.'; exit 0 }
+          gh workflow run belege.yml --repo $env:REPO --ref main -f pr=sammel -f kopf=$env:STAND -f basis=$basis
+          if ($LASTEXITCODE) { '::warning::belege.yml nimmt den Sammel-Anstoß nicht an (workflow_dispatch mit pr, kopf, basis).' }
+          exit 0
+
+      - name: Puffer grün merken
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
+        shell: pwsh
+        run: |
+          node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Alles grün widerlegt jedes offene „main rot“; „belege“ prüft ein eigener Lauf.
+          foreach ($n in gh issue list -R $env:REPO --label main-kaputt --state open --limit 100 --json number,title --jq '.[] | select((.title | startswith("main rot:")) and (.title | startswith("main rot: belege") | not)) | .number') {
+            gh issue close $n -R $env:REPO --comment "main ist voll grün: https://github.com/$env:REPO/actions/runs/$env:GITHUB_RUN_ID"
+          }
+          exit 0
+
+      # Belege (belege.yml) erst nach grünem pruefen am selben Kopf, nur am Entwurf. Anstoß mit der Anmeldung des Runner-Kontos, weil das Token des Laufs keine Workflows starten darf.
+      - name: Belege anstoßen
+        if: success() && github.event_name == 'pull_request' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        env:
+          ZWEIG: ${{ github.head_ref }}
+          KOPF: ${{ github.event.pull_request.head.sha }}
+          BASIS: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if (-not (Test-Path .github/workflows/belege.yml)) { 'Repo ohne belege.yml.'; exit 0 }
+          $entwurf = gh pr view $env:PR_NUMMER --repo $env:REPO --json isDraft --jq .isDraft
+          if ($LASTEXITCODE) { exit 1 }
+          if ($entwurf -ne 'true') { 'Kein Entwurf: Belege nur am Entwurf.'; exit 0 }
+          # Ein Lauf ohne Auftrag hielt nur den Merge auf (game-slop #836); Exit 2 (ältere Fassung des Bausteins) startet ihn.
+          node "$env:BAUSTEIN/pr-zeilen.mjs" noetig "$env:RUNNER_TEMP/pr-text.md" belege.json
+          if ($LASTEXITCODE -eq 1) { 'Bauphase: keine Belege-Zeile mit Wert im PR-Text, kein Belege-Lauf; eine Ausgabe aus belege.json stößt merge-gruen.sh am Kopf an.'; exit 0 }
+          gh workflow run belege.yml --repo $env:REPO --ref $env:ZWEIG -f pr=$env:PR_NUMMER -f kopf=$env:KOPF -f basis=$env:BASIS
+          if ($LASTEXITCODE) { '::warning::belege.yml nimmt keinen Anstoß (workflow_dispatch mit pr, kopf, basis); dort starten die Belege noch bei jedem Push selbst.' }
+          exit 0
+
+      - name: Hinweise
+        if: success()
+        shell: pwsh
+        run: |
+          if (-not $env:PRUEF_FUNDE -or -not (Test-Path $env:PRUEF_FUNDE)) { 'Keine Hinweise.'; exit 0 }
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $funde = Get-Content -Raw -Encoding utf8 $env:PRUEF_FUNDE
+          $funde
+          "### Hinweise, kein Rot`n`n``````text`n$($funde.TrimEnd())`n```````n" >> $env:GITHUB_STEP_SUMMARY
+
+      # Der grüne Lauf mergt selbst: der Stapel immer, ein einzelner PR nur, wenn main noch der geprüfte Stand ist (--basis); sonst kommt
+      # er in die Reihe (stapel.sh). `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand.
+      # Auch im Bereit-Pfad (MERGEN): Sonst zählt dieser noch laufende Lauf als jüngster Check am Kopf und sperrt den Merge.
+      # Ohne GH_TOKEN: Der Merge muss mit der Anmeldung des Runner-Kontos laufen, sonst startet der Push auf main keine CI.
+      # Ein Merge, der hier nicht gelingt (Konflikt, Entwurf, kernel läuft noch), lässt den grünen Lauf grün.
+      - name: Merge
+        if: success() && github.event_name == 'pull_request' && (env.FERTIG != '1' || env.MERGEN != '')
+        shell: pwsh
+        env:
+          KOPF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
+          [string[]]$von = '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF
+          if ($env:WT -and $env:FERTIG -ne '1') { $von += '--basis', (git -C $env:WT rev-parse HEAD^1) }
+          $aus = @(& $bash D:/Tools/actions-runner/merge-gruen.sh $env:REPO $env:PR_NUMMER @von)
+          $aus
+          if ($aus[-1] -notmatch '^(MERGED|EINGEREIHT|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
+          if ($aus[-1] -match '^(MERGED|EINGEREIHT)' -and $env:GITHUB_HEAD_REF -notlike 'stapel/*') { & $bash D:/Tools/actions-runner/stapel.sh $env:REPO $env:HAUPT --weiter }
+          exit 0
+
+  # Roter Stapel: stapel.sh --rot liest das Log von pruefen, nennt den Verursacher (Fundstelle in einer Datei, die nur er
+  # ändert), kommentiert ihn und stapelt die übrigen PRs neu. Grüner Stapel: der nächste startet (--weiter). Anmeldung des Runner-Kontos, damit der neue Stapel CI startet.
+  stapel-rot:
+    needs: pruefen
+    if: (success() || failure()) && startsWith(github.head_ref, 'stapel/')
+    runs-on: [self-hosted, pc1]
+    steps:
+      - name: Rot halbieren oder Verursacher hinaus, grün weiter mit dem nächsten Stapel
+        shell: pwsh
+        env:
+          HAUPT: ${{ inputs.haupt }}
+          ERGEBNIS: ${{ needs.pruefen.result }}
+        run: |
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
+          [string[]]$weg = if ($env:ERGEBNIS -eq 'success') { '--weiter' } else { '--rot', $env:GITHUB_RUN_ID }
+          & $bash D:/Tools/actions-runner/stapel.sh $env:GITHUB_REPOSITORY $env:HAUPT @weg
+          exit $LASTEXITCODE

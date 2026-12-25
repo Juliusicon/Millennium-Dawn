@@ -1582,7 +1582,6 @@ KOR_38th_parallel = {
 					OR = {
 						tag = KOR
 						tag = JAP
-						tag = ASE
 						tag = AUS
 						tag = NZL
 					}
