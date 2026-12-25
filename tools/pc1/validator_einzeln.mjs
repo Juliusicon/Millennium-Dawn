@@ -38,7 +38,9 @@ export function upstream() {
 /** Upstream's validators plus the ones ported to tools/pruefer, which replace a Python script of the same name. */
 export function alle(stand) {
   const ts = [...PRUEFER].map(([name, p]) => ({ name, label: p.titel.replace('VALIDATION', '').trim(), ts: true }));
-  return [...stand.validatoren.filter(v => !PRUEFER.has(v.name)), ...ts].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return [...stand.validatoren.filter(v => !PRUEFER.has(v.name)), ...ts].sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  );
 }
 
 /** The child process launch_validator() starts, with the flags _run_suite() hands to it. */
@@ -90,7 +92,11 @@ export function einstufung(status, sidecar, strict) {
   const fehler = zahl('error');
   const warnungen = zahl('warning');
   if (sidecar === undefined || (status !== 0 && !(strict && status === 1 && fehler > 0)))
-    return { exit: 1, abgestuerzt: true, grund: status !== 0 ? `crashed, exit code ${status}` : 'wrote no result file' };
+    return {
+      exit: 1,
+      abgestuerzt: true,
+      grund: status !== 0 ? `crashed, exit code ${status}` : 'wrote no result file',
+    };
   if (!gueltig) return { exit: 1, abgestuerzt: true, grund: 'malformed result file' };
   const fehlerFuerExit = issues.filter(i => (i.severity ?? 'error') === 'error').length;
   return {
