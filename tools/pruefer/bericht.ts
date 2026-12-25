@@ -91,3 +91,7 @@ export function schreibe(ausgabe: string, text: string, befunde: readonly Befund
   writeFileSync(ausgabe, text, 'utf8');
   writeFileSync(`${ausgabe.slice(0, ausgabe.length - extname(ausgabe).length)}.json`, sidecar(befunde), 'utf8');
 }
+
+/** Exit code of the command line: findings of severity error count only under --strict. */
+export const exitCode = (befunde: readonly Befund[], strict: boolean): number =>
+  strict && befunde.some(b => b.severity === 'error') ? 1 : 0;
