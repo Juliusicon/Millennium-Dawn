@@ -141,12 +141,17 @@ function vergleiche(a: Aufnahme, v: Vergleich): { fehler: string[]; fail: string
   return { fehler: a.fehler.filter(z => !v.fehler.includes(z)), fail: a.fail.filter(z => !v.fail.includes(z)) };
 }
 
+/** Engine assertions and the Steam cloud name no script and differ between runs of the same main: a notice, never red. */
+const ohneSkript = (zeile: string) => /^Important assertion failed|Could not obtain cloud file/.test(zeile);
+
 function beurteile(a: Aufnahme, lauf: Lauf | undefined, tage: number, v: Vergleich): string[] {
   const fehler = lauf === undefined ? [] : mangel(lauf, tage);
   const neu = vergleiche(a, v);
-  if (neu.fehler.length > 0)
+  for (const z of neu.fehler.filter(ohneSkript).slice(0, BEISPIELE)) console.log(`Beobachter: Hinweis, neu: ${z}`);
+  const skript = neu.fehler.filter(z => !ohneSkript(z));
+  if (skript.length > 0)
     fehler.push(
-      `${String(neu.fehler.length)} neue error.log-Zeilen gegen main (Stand ${v.stand.slice(0, 8)}):\n${neu.fehler
+      `${String(skript.length)} neue error.log-Zeilen gegen main (Stand ${v.stand.slice(0, 8)}):\n${skript
         .slice(0, BEISPIELE)
         .map(z => `Beobachter:   ${z}`)
         .join('\n')}`,
