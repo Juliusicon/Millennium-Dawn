@@ -158,7 +158,7 @@ jobs:
           $funde
           "### Hinweise, kein Rot`n`n``````text`n$($funde.TrimEnd())`n```````n" >> $env:GITHUB_STEP_SUMMARY
 
-      # Der grüne Lauf mergt selbst: der Stapel immer, ein einzelner PR nur, wenn main noch der geprüfte Stand ist (--basis); sonst kommt
+      # Der grüne Lauf mergt selbst: der Stapel immer, ein einzelner PR nur, wenn main noch der geprüfte Stand ist (--basis) und nichts Berührtes aufgeschoben ist (PRUEF_OFFEN, karte.mjs); sonst kommt
       # er in die Reihe (stapel.sh). `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand.
       # Auch im Bereit-Pfad (MERGEN): Sonst zählt dieser noch laufende Lauf als jüngster Check am Kopf und sperrt den Merge.
       # Ohne GH_TOKEN: Der Merge muss mit der Anmeldung des Runner-Kontos laufen, sonst startet der Push auf main keine CI.
@@ -171,7 +171,7 @@ jobs:
         run: |
           $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
           [string[]]$von = '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF
-          if ($env:WT -and $env:FERTIG -ne '1') { $von += '--basis', (git -C $env:WT rev-parse HEAD^1) }
+          if ($env:WT -and $env:FERTIG -ne '1' -and $env:PRUEF_OFFEN -ne '1') { $von += '--basis', (git -C $env:WT rev-parse HEAD^1) }
           $aus = @(& $bash D:/Tools/actions-runner/merge-gruen.sh $env:REPO $env:PR_NUMMER @von)
           $aus
           if ($aus[-1] -notmatch '^(MERGED|EINGEREIHT|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
