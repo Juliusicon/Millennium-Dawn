@@ -75,7 +75,7 @@ PR hat dafür den Abschnitt „## Vorarbeit“.
 - Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
   `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
   die Fixer sonst Hunderte Altdateien umschreiben.
-- Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel (Messung, Profiler) über `D:/HOI4-MD-Performance`.
+- Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel: Beobachter-Lauf `node tools/pruefer/ablauf/spiel/spiel.ts --erzwingen` (nur mit Wort des Nutzers, PC1 ist sein Spielrechner), Profiler über `D:/HOI4-MD-Performance`.
 - Validatoren über den Ergebnis-Speicher wie die CI: `node tools/pc1/validatoren.mjs --aufgabe val-<name>` (ohne
   `--aufgabe` alle).
 - Alles Weitere prüft die CI (`ci.yml`, Check `pruefen / pruefen`). Ist sie rot: `docs/ci.md`.
@@ -98,7 +98,8 @@ PR hat dafür den Abschnitt „## Vorarbeit“.
   `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
   `py -3.14 tools/analysis/event_load.py --tag <TAG>`,
   `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color` oder
-  `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs); `belege.yml` legt vorher/nachher als
+  `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs) oder
+  `node tools/pruefer/ablauf/spiel/tage.ts` (`days_per_min` im Spiel, vier Spielstarts); `belege.yml` legt vorher/nachher als
   PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
 
 ## Wo Code liegt

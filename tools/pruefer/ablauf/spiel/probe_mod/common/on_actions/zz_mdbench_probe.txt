@@ -1,0 +1,22 @@
+# One log line per game day: wall-clock timestamps in game.log give the cost of each day,
+# the counters show how many countries ran their weekly/monthly hooks since the last line.
+on_actions = {
+	on_daily = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = mdbench_day_logged } }
+				set_global_flag = { flag = mdbench_day_logged value = 1 days = 1 }
+				add_to_variable = { global.mdbench_n = 1 }
+				log = "MDBENCH n=[?global.mdbench_n|0] wk=[?global.mdbench_wk|0] mo=[?global.mdbench_mo|0] date=[GetDateText]"
+				set_variable = { global.mdbench_wk = 0 }
+				set_variable = { global.mdbench_mo = 0 }
+			}
+		}
+	}
+	on_weekly = {
+		effect = { add_to_variable = { global.mdbench_wk = 1 } }
+	}
+	on_monthly = {
+		effect = { add_to_variable = { global.mdbench_mo = 1 } }
+	}
+}
