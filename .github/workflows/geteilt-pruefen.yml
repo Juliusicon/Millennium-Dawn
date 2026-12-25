@@ -27,8 +27,9 @@ jobs:
     # Ein Lauf je Kopf: „edited“ prüft nichts (Abnehmer, die es noch auslösen, bekommen einen übersprungenen Lauf); ein neuer
     # Stand bricht den alten Lauf des PR ab, „ready_for_review“ läuft in eigener Gruppe und bricht nichts ab. Auf main bricht
     # nie ein Push einen laufenden ab, ein wartender wird vom neueren ersetzt.
-    # Repo-Variable STAPEL=1: Bereite PRs prüft ein gemeinsamer Lauf (Zweig stapel/…, stapel.sh), Einzelläufe entfallen.
-    if: github.event.action != 'edited' && (vars.STAPEL != '1' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'stapel/'))
+    # Jeder PR-Kopf wird einzeln geprüft, damit der Bauer Rot selbst sieht und behebt. Danach prüft ein Stapel (Zweig stapel/…,
+    # stapel.sh) die bereiten, einzeln grünen PRs zusammen auf dem neuesten main; nur diese Zusammenstellung mergt.
+    if: github.event.action != 'edited'
     concurrency:
       group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'ready_for_review' && '-bereit' || '' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'ready_for_review' }}
@@ -119,7 +120,12 @@ jobs:
         shell: pwsh
         run: |
           node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Alles grün widerlegt jedes offene „main rot“; „belege“ prüft ein eigener Lauf.
+          foreach ($n in gh issue list -R $env:REPO --label main-kaputt --state open --limit 100 --json number,title --jq '.[] | select((.title | startswith("main rot:")) and (.title | startswith("main rot: belege") | not)) | .number') {
+            gh issue close $n -R $env:REPO --comment "main ist voll grün: https://github.com/$env:REPO/actions/runs/$env:GITHUB_RUN_ID"
+          }
+          exit 0
 
       # Belege (belege.yml) erst nach grünem pruefen am selben Kopf, nur am Entwurf. Anstoß mit der Anmeldung des Runner-Kontos, weil das Token des Laufs keine Workflows starten darf.
       - name: Belege anstoßen
@@ -152,7 +158,8 @@ jobs:
           $funde
           "### Hinweise, kein Rot`n`n``````text`n$($funde.TrimEnd())`n```````n" >> $env:GITHUB_STEP_SUMMARY
 
-      # Der grüne Lauf mergt selbst (kein Entwurf; `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand).
+      # Der grüne Lauf mergt selbst: der Stapel immer, ein einzelner PR nur, wenn main noch der geprüfte Stand ist (--basis); sonst kommt
+      # er in die Reihe (stapel.sh). `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand.
       # Auch im Bereit-Pfad (MERGEN): Sonst zählt dieser noch laufende Lauf als jüngster Check am Kopf und sperrt den Merge.
       # Ohne GH_TOKEN: Der Merge muss mit der Anmeldung des Runner-Kontos laufen, sonst startet der Push auf main keine CI.
       # Ein Merge, der hier nicht gelingt (Konflikt, Entwurf, kernel läuft noch), lässt den grünen Lauf grün.
@@ -163,8 +170,28 @@ jobs:
           KOPF: ${{ github.event.pull_request.head.sha }}
         run: |
           $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
-          $von = '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF
+          [string[]]$von = '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF
+          if ($env:WT -and $env:FERTIG -ne '1') { $von += '--basis', (git -C $env:WT rev-parse HEAD^1) }
           $aus = @(& $bash D:/Tools/actions-runner/merge-gruen.sh $env:REPO $env:PR_NUMMER @von)
           $aus
-          if ($aus[-1] -notmatch '^(MERGED|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
+          if ($aus[-1] -notmatch '^(MERGED|EINGEREIHT|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
+          if ($aus[-1] -match '^(MERGED|EINGEREIHT)' -and $env:GITHUB_HEAD_REF -notlike 'stapel/*') { & $bash D:/Tools/actions-runner/stapel.sh $env:REPO $env:HAUPT --weiter }
           exit 0
+
+  # Roter Stapel: stapel.sh --rot liest das Log von pruefen, nennt den Verursacher (Fundstelle in einer Datei, die nur er
+  # ändert), kommentiert ihn und stapelt die übrigen PRs neu. Grüner Stapel: der nächste startet (--weiter). Anmeldung des Runner-Kontos, damit der neue Stapel CI startet.
+  stapel-rot:
+    needs: pruefen
+    if: (success() || failure()) && startsWith(github.head_ref, 'stapel/')
+    runs-on: [self-hosted, pc1]
+    steps:
+      - name: Rot halbieren oder Verursacher hinaus, grün weiter mit dem nächsten Stapel
+        shell: pwsh
+        env:
+          HAUPT: ${{ inputs.haupt }}
+          ERGEBNIS: ${{ needs.pruefen.result }}
+        run: |
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
+          [string[]]$weg = if ($env:ERGEBNIS -eq 'success') { '--weiter' } else { '--rot', $env:GITHUB_RUN_ID }
+          & $bash D:/Tools/actions-runner/stapel.sh $env:GITHUB_REPOSITORY $env:HAUPT @weg
+          exit $LASTEXITCODE
