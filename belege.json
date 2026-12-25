@@ -3,7 +3,10 @@
   "projekt": "Millennium-Dawn",
   "bilder": null,
   "abhaengigkeiten": [
-    { "lock": ["package.json", "bun.lock"], "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]] }
+    {
+      "lock": ["package.json", "bun.lock"],
+      "befehle": [["npm", "install", "--no-package-lock", "--no-audit", "--no-fund"]]
+    }
   ],
   "vorbereiten": [],
   "behalten": ["node_modules"],
