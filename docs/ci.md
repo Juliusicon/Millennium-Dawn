@@ -46,7 +46,7 @@
   - Beobachter-Lauf (`ausgabe` in `belege.json`, `node tools/pruefer/ablauf/spiel/spiel.ts`): HOI4 startet als Beobachter
     (`-mr_hands_off`, Start-Tag GRA) über den Spiel-Läufer des Bausteins `pruefen` (`spiel/lauf.mjs hoi4`) mit dem Kopf als Mod und
     `tools/pruefer/ablauf/spiel/probe_mod` (eine Zeile `MDBENCH` je Spieltag), läuft 31 Anlauftage plus 30 Messtage und endet. Rot sind
-    neue `error.log`-Zeilen (ohne Uhrzeit und Spieldatum) und neue FAIL-Zeilen der Script-Tests `tests/*.txt` gegen die Aufzeichnung
+    neue `error.log`-Zeilen (ohne Uhrzeit und Spieldatum; Engine-Asserts und Steam-Cloud nur als Hinweis) und neue FAIL-Zeilen der Script-Tests `tests/*.txt` gegen die Aufzeichnung
     `tools/pruefer/ablauf/spiel/main.json` (zwei Läufe am main). Ein PR ohne Änderung unter `common/`, `events/`, `history/`, `tests/`
     oder `descriptor.mod` startet das Spiel nicht (`Beobachter: nicht betroffen`). Läuft schon `hoi4.exe` oder fehlt RAM (9 GB plus 1 GB frei,
     10 min Wartezeit), endet der Lauf mit Exit 75: verschoben, nie rot. Der Läufer sichert das Profil des Nutzers und stellt es bytegleich zurück.
