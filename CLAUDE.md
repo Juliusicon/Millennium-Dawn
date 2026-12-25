@@ -2,123 +2,107 @@
 
 @AGENTS.md
 
-Eigener Fork der Hearts-of-Iron-IV-Mod Millennium Dawn (MD) auf dem Windows-PC des Nutzers: dasselbe Spiel billiger
-rechnen und Inhalte ausbauen, die er gewählt hat (Fokusbäume, Lagerdepots, Designer, Luftwaffe; `docs/entscheidungen.md`).
-`AGENTS.md` ist Upstream-Text; die Fork-Abweichungen davon stehen unten.
+Millennium Dawn ist eine große Mod für das Strategiespiel Hearts of Iron IV. Sie verlegt es in die Zeit von 2000 bis heute, mit Staatshaushalt, Parteien, Einfluss, Drohnen und Satelliten. Dieses Repo ist ein eigener Fork davon.
+Er macht zwei Dinge: Er rechnet dasselbe Spiel schneller, und er baut ausgewählte Inhalte aus. Das sind Fokusbäume, Lagerdepots und realistischere Entwürfe für Schiffe, Panzer und Flugzeuge.
+Gedacht ist er für Leute, die Millennium Dawn mögen und es flüssiger und tiefer spielen wollen. `AGENTS.md` stammt vom Original und gilt auch hier; was der Fork anders macht, steht in dieser Datei.
 
-## Unverhandelbar
+## Was es besonders macht
 
-- Kein Spielverlust: keine Länder entfernen, KI nicht schwächen, keine Systeme abschalten; gleiche Ergebnisse billiger
-  rechnen (`docs/entscheidungen.md` 0001).
-- Spürbare Spielwirkung nur, wenn der Nutzer sie gewählt hat (0001).
-- Alle Arbeit und PRs nur im Fork, weil Upstream ein fremdes Projekt ist.
+1. **Schneller, ohne etwas wegzunehmen.** Länder zu streichen oder die KI zu kürzen wäre leicht. Wir rechnen gleiche Ergebnisse billiger, denn die Größe ist der Grund, warum man diese Mod spielt.
+2. **Länder, die sich wirklich verschieden spielen.** Jeder Fokusbaum soll das Niveau der Ukraine erreichen: eigene Mechanik, echte Weggabelungen, verschiedene Belohnungen. Viele Bäume verteilen heute nur Zahlen.
+3. **Historisch genau, aber frei.** Fakten und Daten stimmen und haben eine Quelle. Trotzdem darf man die schlechte oder falsche Entscheidung treffen und muss dann mit ihr leben.
+4. **Kein Trick gewinnt allein.** Wer zwanzig Raketen in ein Flugzeug steckt, soll nicht automatisch siegen. Grenzen kommen von echten Vorbildern.
 
-## Glossar
+## Stand
 
-- **Fork**: `Juliusicon/Millennium-Dawn`; Klon `D:/Millennium-Dawn` ist zugleich der Spielordner.
-- **Upstream**: `MillenniumDawn/Millennium-Dawn` (CC-BY-SA-4.0), Remote `upstream`, Push gesperrt (`pushurl DISABLED`).
-- **Playset Novum-Fork**: aktives Launcher-Playset; lädt diesen Klon über `mod/md_fork.mod` im HOI4-Benutzerordner.
-- **Validator**: Prüfskript `tools/validation/validate_<name>.py`; alle zusammen `run_all_validators.py`.
-- **Tick-Kosten**: statische Arbeit je Spieltag/-woche/-monat aus den wiederkehrenden on_actions (`tick_audit.py`).
-- **Fokusbaum-Standard**: Maßstab für jeden Fokusbaum, `.claude/docs/focus-tree-standard.md` (0003).
+- **Geht heute:** die ganze Mod wie im Original, dazu billigere Ziel-Entscheidungen, Wirtschaftsrechnung, KI-Auswertung und Oberfläche sowie zusammengelegte Startgeschwader Russlands (Kürzel `SOV`). Bei Schiffen sind Träger und Hubschrauberträger begrenzt.
+- **Geht noch nicht:** eigene Bäume für Mexiko und Argentinien, Depots außerhalb der Ukraine, die übrigen Grenzen für Schiffe, Panzer und Flugzeuge. Das alles ist geplant, aber nicht fertig.
+- **Als Nächstes:** Die Prüfer in Python weichen einem Abgleich in TypeScript, der die Mod als Ganzes liest. Danach geht es an die Inhalte.
+- **Plan:** Was entschieden ist, steht in `docs/entscheidungen.md`. Der Weg dahin liegt in den Issues des Forks, je Vorhaben ein Ober-Issue.
 
-## Drei Arten, dir zu schaden
+## Stack
 
-1. **Upstream berühren.** PRs, Pushes oder Kommentare bei `MillenniumDawn/Millennium-Dawn` brauchen das Wort des Nutzers,
-   auch der offene alte Upstream-PR #7197. Fork-Dateien (`ci.yml`, `geteilt-pruefen.yml`,
-   `belege.yml`, `pruefung.json`, `belege.json`, `vendor/`, `vite.config.ts`, `tools/pc1/`, `docs/ci.md`, die Zeilen
-   `@juliusicon/pruefen`, `vite-plus` und `overrides` in `package.json`) kommen nie in einen Upstream-Zweig.
-2. **Spielordner beschädigen.** `D:/Millennium-Dawn` (main) ist das geladene Spiel. Stattdessen: Worktree unter
-   `D:/loop-wt/` und PR.
-3. **GitHub-Runner auslösen.** MD-eigene Workflows liefen auf GitHub-Runnern; im Fork sind Actions `local_only`. Bringt
-   ein Upstream-Abgleich neue Workflows, sofort abschalten; geprüft wird über `ci.yml` mit der lokalen Kopie
-   `geteilt-pruefen.yml` aus game-slop (`docs/ci.md`).
+| Teil                 | Womit                                                             | Warum                                                                            |
+| -------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Spielinhalt          | Paradox-Skript (`.txt`), Texte in `.yml`, Oberfläche in `.gui`    | die einzige Sprache, die das Spiel versteht                                      |
+| Prüfer des Originals | Python 3.14 unter `tools/`                                        | kommen mit dem Original; Neues entsteht nicht mehr darin                         |
+| Prüfer des Forks     | TypeScript unter `tools/pruefer/`, läuft direkt in Node           | ein Leser für alle Skripte, der Baustein `paradox` aus game-slop                 |
+| Ablauf-Prüfung       | Baustein `pruefen` aus game-slop, Tests mit Vitest über Vite Plus | vergleicht mit aufgezeichneten Ergebnissen statt mit vielen Einzeltests          |
+| Format und Stil      | pre-commit mit ruff, pylint, mypy, Prettier; ESLint               | dieselben Regeln wie beim Original, damit ein Abgleich keine Formatkonflikte hat |
+| Doku-Website         | Astro in `docs/`                                                  | gehört dem Original                                                              |
+
+## Aufbau
+
+So wird aus einem Fokus ein Spielzug:
+
+1. In `common/national_focus/` steht der Fokus mit Voraussetzung, Dauer und Belohnung. Sein Name und seine Beschreibung stehen in `localisation/english/`.
+2. Ist er fertig, läuft die Belohnung. Oft ruft sie einen eigenen Effekt aus `common/scripted_effects/` oder löst ein Ereignis aus `events/` aus.
+3. Der Effekt merkt sich etwas am Land, etwa eine Variable oder Flagge. Entscheidungen in `common/decisions/` und Fenster aus `common/scripted_guis/` lesen das wieder.
+4. Für die KI setzt eine Spielregel (`common/game_rules/`) den Weg, und `ai_will_do` am Fokus folgt ihr.
+5. Was regelmäßig passiert, hängt an `common/on_actions/`: täglich, wöchentlich, monatlich. Bei so vielen Ländern wird hier aus einer kleinen Abfrage eine große Last.
+
+- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten.
+- `tools/validation/` Prüfer des Originals. `tools/analysis/` Messen und Berichte. `tools/pruefer/` Prüfer des Forks, Register in `liste.ts`.
+- `tools/pc1/`, `pruefung.json`, `belege.json`, `vite.config.ts`, `vendor/`: Prüflauf des Forks.
+- `.claude/docs/` Nachschlagewerk zum Paradox-Skript, vom Original. Eigen ist nur `focus-tree-standard.md`.
+- `D:/HOI4-MD-Performance`: Profiler, der im laufenden Spiel misst, wo die Zeit bleibt.
+
+## Wörter
+
+- **Fork / Original**: `Juliusicon/Millennium-Dawn` und `MillenniumDawn/Millennium-Dawn`. Das Original heißt in git `upstream`.
+- **Fokusbaum**: der Plan eines Landes, den man Fokus für Fokus abarbeitet. **Gabel**: zwei Fokusse, die sich ausschließen, jeder mit eigenem Weg dahinter.
+- **Entscheidung**: Knopf im Spiel mit Kosten und Wirkung, oft an ein Zielland gebunden. **Ereignis**: Fenster mit Auswahl.
+- **TAG**: Kürzel eines Landes aus drei Buchstaben, etwa `UKR`. Eigene Namen beginnen damit.
+- **Depot**: Großlager alter Waffen, aus dem man Material holt und instand setzt. Vorbild ist die Ukraine.
+- **Designer**: das Fenster, in dem man Schiffe, Panzer und Flugzeuge zusammenbaut. **VLS**: Senkrechtstarter für Raketen im Schiffsrumpf.
+- **Geschwader**: Flugzeuge, die als eine Einheit rechnen. Weniger Geschwader heißt weniger Last.
+- **Tick-Kosten**: Arbeit je Spieltag, -woche oder -monat aus den wiederkehrenden Aktionen.
+- **Validator**: Prüfer, der die Skripte liest, ohne das Spiel zu starten. **Paradox-Abgleich**: der neue Prüfer, der alle Verweise der Mod auf einmal auflöst.
+- **Beobachter-Lauf**: Das Spiel läuft ohne Spieler, wir lesen Fehlerprotokoll und Tage je Minute.
+
+## So schadest du dir hier
+
+1. **Das Original berühren.** Ein PR, Push oder Kommentar dort geht an fremde Leute und lässt sich nicht zurückholen. Alles bleibt im Fork, `gh` immer mit `-R Juliusicon/Millennium-Dawn`. Nur auf Wort des Nutzers geht etwas ans Original,
+   und dann ohne die Dateien des Forks (Prüflauf, `tools/pc1/`, `vendor/`, `docs/ci.md`, unsere Zeilen in `package.json`).
+2. **Im Spielordner arbeiten.** `D:/Millennium-Dawn` ist zugleich die Mod, die das Spiel lädt. Ein halber Stand dort macht das Spiel kaputt. Nimm eine Arbeitskopie.
+3. **Fremde Workflows mitnehmen.** Die Workflows des Originals laufen auf GitHub-Rechnern. Bringt ein Abgleich neue mit, schalte sie sofort ab.
+4. **Einem grünen Validator ohne `--strict` glauben.** Die Python-Prüfer enden dann auch bei Fehlern mit 0.
+5. **Alle Dateien formatieren lassen.** `pre-commit run --all-files` schreibt Hunderte alte Dateien um, und der nächste Abgleich mit dem Original wird zur Qual. Aus demselben Grund `pre-commit install` nicht ausführen.
+6. **Der Messung blind glauben.** `tick_audit.py` zählt Aufrufe hinter globalen Flaggen zu hoch. Lies die Stelle, bevor du sie umbaust.
+7. **Unsere Verweise beim Abgleich verlieren.** Der Fork hat in `AGENTS.md`, `.claude/` und `docs/src/content/resources/content-review-guide.md` Verweise auf den Fokusbaum-Standard ergänzt. `git grep focus-tree-standard` muss sie danach noch finden.
 
 ## Jede Stelle treffen
 
-Eine Änderung an Spielskript braucht auch: `Changelog.txt`-Zeile (laut `AGENTS.md`), englische Lokalisation, Messbefehl
-in der PR-Zeile `Leistung:`, bei Spielwirkung einen Abschnitt in `docs/entscheidungen.md`. Ein geänderter
-Upstream-Validator (Python) braucht keine Testdatei; die CI liest die Liste aus
-`run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks und Ports entstehen in
-TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`).
+- **Spielskript:** eine Zeile in `Changelog.txt`, englischer Text (andere Sprachen nie), im PR die Spielwirkung.
+- **Neue Regel für Spielende:** nur, wenn der Nutzer sie gewählt hat, dann auch in `docs/entscheidungen.md`.
+- **Fokusbaum:** die Zahlen aus dem Fokusbaum-Standard vorher und nachher, dazu der KI-Weg (`/country-ai-path`).
+- **Neuer Prüfer des Forks:** Eintrag in `tools/pruefer/liste.ts` und Test in `tools/pruefer/tests/`. Löst er einen Python-Prüfer ab, zeigt er erst gleiche Funde.
 
-## Vorarbeit (Pflicht, game-slop 0040)
+## So arbeitest du hier
 
-Vor jedem Bau lesen, was es dazu schon gibt; Guten Code und gute Tests übernehmen und in unseren Stil bringen, schlechten mit Datei:Zeile verwerfen, keine Funktion verlieren. Der
-PR hat dafür den Abschnitt „## Vorarbeit“.
+1. **Einrichten:** in der Arbeitskopie `npm install --no-package-lock --no-audit --no-fund`, weil die Lock-Datei `bun.lock` ist. Für die Python-Prüfer `py -3.14`; das schlichte `python` ist hier zu alt.
+2. **Ansehen:** Fenster und Karte zeigt nur das Spiel, und das startet nur auf Wort des Nutzers (`node tools/pruefer/ablauf/spiel/spiel.ts --erzwingen`). Ohne Spiel sagen dir die Prüfer, was nicht passt.
+3. **Skript prüfen:** `node tools/pruefer/pruefe.ts common-mistakes --path . --strict` endet mit „NO ISSUES FOUND“. `--liste` nennt die übrigen; alles andere läuft über `py -3.14 tools/validation/validate_<name>.py --path . --strict`.
+4. **Ganzer Abgleich:** erst committen, dann `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`.
+5. **Werkzeuge prüfen:** `node_modules/.bin/tsc -p .`, `node_modules/.bin/eslint . --max-warnings 0`, ein Test mit `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
+6. **Format:** in Git Bash `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`, nachdem sie mit `git add` vorgemerkt sind.
+7. **PR im Fork:** Sag, was sich für Spielende ändert und ob es im Spiel gemessen ist. Eine Zeile `Leistung: <befehl>` misst gegen main, etwa mit `py -3.14 tools/analysis/tick_audit.py --cadence daily --top 20`
+   oder `py -3.14 tools/analysis/event_load.py --tag <TAG>`. Prüflauf und Rot: `docs/ci.md`.
 
-- Prüfer in Python unter `tools/` sind die Vorlage; die TypeScript-Fassung zeigt gleiche Funde, bevor sie fallen.
-- Leser für Paradox-Skript: Baustein `paradox` aus game-slop, kein zweiter.
+## Zuerst lesen
 
-## Weg nach main (Pflicht, game-slop 0041)
-
-- Entwurf hochschieben: Die CI prüft, was er berührt; Rot behebst du selbst. Bereit und grün: Die CI prüft ihn mit den anderen zusammen auf dem neuesten main und mergt nur diese
-  Zusammenstellung. „Stapel rot“ am PR heißt: passt nicht mit den anderen zusammen, main einmischen und beheben.
-- Tests, die der PR überflüssig macht, fallen im selben PR; ein neuer nennt den Schaden, den er fängt.
-- Fertig heißt: Abnahme belegt, von App, Spiel oder Werkzeug benutzt, Issue zu (`Closes #n`).
-
-## Prüfen
-
-- Abhängigkeiten: venv des Hauptordners `D:/Millennium-Dawn/.venv` (Python 3.14, pre-commit, dazu `python3.exe`
-  als Kopie von `python.exe`, weil `.pre-commit-config.yaml` `python3` ruft); `python` ist 3.12, Validatoren brauchen
-  `py -3.14`. Im Worktree einmal `npm install --no-package-lock --no-audit --no-fund` (Prettier lädt
-  `prettier-plugin-astro` aus der Wurzel; Lock-Datei ist `bun.lock`).
-- Typcheck: Spielskript hat keinen; für `tools/` laufen ruff, pylint und mypy im Format-Befehl; für `tools/pruefer/`
-  `node_modules/.bin/tsc -p .` und `node_modules/.bin/eslint . --max-warnings 0`.
-- Eigener Validator: `node tools/pruefer/pruefe.ts <name> --path . --strict` für die Namen aus
-  `node tools/pruefer/pruefe.ts --liste`, sonst `py -3.14 tools/validation/validate_<name>.py --path . --strict` (ohne
-  `--strict` Exit 0 trotz Fehlern).
-- Ablauf-Prüfung (Paradox-Abgleich, committeter Stand): `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`;
-  Rot-Beweis `… rot abgleich --stand <sha>`; neu aufnehmen `… aufnehmen abgleich --quelle <Quelle>` mit der Quelle
-  `tools/pruefer/ablauf/aufzeichnungen/abgleich.quelle.jsonl`.
-- Eine Testdatei (TypeScript): `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
-- Format: geänderte Pfade vormerken (`git add`), dann in Git Bash
-  `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`; nie `--all-files`, weil
-  die Fixer sonst Hunderte Altdateien umschreiben.
-- Starten zum Ansehen: kein Bildschirm-Werkzeug; Läufe im Spiel: Beobachter-Lauf `node tools/pruefer/ablauf/spiel/spiel.ts --erzwingen` (nur mit Wort des Nutzers, PC1 ist sein Spielrechner), Profiler über `D:/HOI4-MD-Performance`.
-- Validatoren über den Ergebnis-Speicher wie die CI: `node tools/pc1/validatoren.mjs --aufgabe val-<name>` (ohne
-  `--aufgabe` alle).
-- Alles Weitere prüft die CI (`ci.yml`, Check `pruefen / pruefen`). Ist sie rot: `docs/ci.md`.
-
-## Abweichend von AGENTS.md
-
-- „GitHub CI“ heißt hier `ci.yml` auf PC1; Inhalte prüft sie am PR.
-- Hooks sind nicht installiert: „staged-file hooks“ und „CI and hooks differ“ gelten nicht; `pre-commit install`
-  nicht ausführen, formatiert wird mit dem Format-Befehl oben.
-- Der Fork hat Upstream-Doku um Verweise auf `focus-tree-standard.md` ergänzt: `AGENTS.md`,
-  `.claude/docs/content-guidelines.md`, `documentation-references.md`, `focus-tree-reference.md`, die Skills
-  `content-review`, `new-focus`, `rework-brief`, `docs/src/content/resources/content-review-guide.md`,
-  `tools/validation/README.md`. Beim Upstream-Abgleich diese Stellen erhalten.
-
-## Pull Requests
-
-- Spielwirkung ausdrücklich nennen (was sich für Spielende ändert, wer es gewählt hat) und sagen, ob im Spiel gemessen;
-  ohne Messung „nicht im Spiel gemessen“.
-- Ohne Bildschirm: keine Bilder; Beleg ist die Ausgabe eines Messbefehls. PR-Zeile `Leistung: <befehl>` mit
-  `py -3.14 tools/analysis/tick_audit.py [--cadence daily|weekly|monthly] [--top N]`,
-  `py -3.14 tools/analysis/event_load.py --tag <TAG>`,
-  `py -3.14 tools/validation/validate_<name>.py --path . --strict --no-color` oder
-  `node tools/pc1/inhalt-probe.mjs` (CI-Laufzeit eines typischen Inhalts-PRs) oder
-  `node tools/pruefer/ablauf/spiel/tage.ts` (`days_per_min` im Spiel, vier Spielstarts); `belege.yml` legt vorher/nachher als
-  PR-Kommentar ab. Eine Zeile `Bild-Zustände:` beantwortet sie mit „keine Bilder“.
-
-## Wo Code liegt
-
-- `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten (HOI4-Skript), Upstream
-- `tools/` (Python): `validation/` Validatoren, `analysis/` Mess- und Berichtswerkzeuge
-- `tools/pc1/`, `pruefung.json`, `belege.json`, `vite.config.ts`: CI des Forks (`docs/ci.md`), Baustein `pruefen` in `vendor/`
-- `.claude/docs/`: Upstream-Referenzen für HOI4-Skript (Liste in `AGENTS.md`); eigen ist nur `focus-tree-standard.md`
-- `docs/`: Doku-Website von MD; `docs/entscheidungen.md` Entscheidungen des Forks
-- `D:/MD-upstream`: Worktree alter Upstream-Zweige `perf/*`
-
-## Projekt-Fallen
-
-- `tools/analysis/tick_audit.py` überzählt Global-Flag-Wächter.
-- `.gitattributes`: `eol=lf`, Karten-CSV `crlf`; `.txt` UTF-8 ohne BOM, englische Lokalisation mit BOM.
+| Bereich                         | Dokument                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| Was der Nutzer entschieden hat  | `docs/entscheidungen.md`                                                       |
+| Fokusbaum bauen oder verbessern | `.claude/docs/focus-tree-standard.md`, dann `focus-tree-reference.md`          |
+| Irgendein Skript schreiben      | `.claude/docs/hoi4-data-structures.md`, `.claude/docs/scripting-edge-cases.md` |
+| Schneller machen                | `.claude/docs/performance-patterns.md`                                         |
+| Prüfer ändern                   | `.claude/docs/validation-pipeline.md`, `tools/README.md`                       |
+| Alles andere nach Thema         | Liste am Ende von `AGENTS.md`                                                  |
 
 ## Geschmack
 
-- Kein Stilleitfaden mit Referenzbildern. Maßstab für Fokusbäume: `.claude/docs/focus-tree-standard.md`. Code-Stil:
-  `docs/src/content/resources/code-stylization-guide.md`, Python: `tools/README.md`.
-- Upstream-Stil übernehmen: Tabs, Klammer auf derselben Zeile, kleine Namen nach `TAG_`; neue Inhalte als Skript in den
-  vorhandenen Dateien, keine Parameter für scripted effects.
+- **Inhalt:** Ein Fokus erzählt etwas über das Land und ändert, was man als Nächstes tut. Eine Belohnung, die nur eine Zahl hebt, ist zu dünn. Vorbild ist der Baum der Ukraine.
+- **Texte:** Englisch, sachlich, mit echten Namen und Daten. Ein Weg abseits der Geschichte nennt das Ereignis, von dem er abweicht.
+- **Skript:** wie das Original (`docs/src/content/resources/code-stylization-guide.md`), in den vorhandenen Dateien, damit ein Abgleich leicht bleibt.
+- **Schneller machen:** billige Abfragen vor teure Schleifen setzen und nur die Länder fragen, die es betrifft.

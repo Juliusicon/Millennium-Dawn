@@ -11,18 +11,10 @@ number it already misses.
 
 ## Why Ukraine
 
-Each row is a mechanic the Ukraine tree has and a western tree (GER, FRA, ENG, ITA) lacks
-in the same form, with the rule it gives. Line numbers are at the time of writing.
-
-| Mechanic in the Ukraine tree                                                                                                                                                                                                                                   | Where                                                                                                                                                           | Rule                                                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| A 0 to 100 political tension meter. 21 focuses raise it, and later focuses, a decision and an event read it. The western trees own few such effects (GER 1, FRA 0, ITA 5, ENG 8, against 30).                                                                  | `99_UKR_scripted_effects.txt:1` (writer), `05_ukraine.txt:5116` (use), `05_ukraine.txt:5186`, `decisions/Ukraine.txt:2335`, `events/Ukraine.txt:2939` (readers) | `own-mechanic`: focuses write a state the tree itself reads back                                        |
-| A parliament with a seat meter (0 to 450) that focuses move, vote thresholds in script, and its own screen. The western scripted GUIs serve other systems (Bavaria, Bundeswehr recovery, the English checklist, the Italian mafia).                            | `05_ukraine.txt:4854` (focus), `99_UKR_scripted_effects.txt:4759` (thresholds), `99_UKR_decision_categories.txt:2`, `99_UKR_scripted_guis.txt:2` (screen)       | `own-mechanic`: a bespoke system counts only with a scripted effect, GUI or category that the tree owns |
-| Reversible idea ladders. Corruption steps up in 13 focuses and down in 8, and the West-East rivalry moves a step per focus. A bad turn has a price and a way back.                                                                                             | `99_UKR_scripted_effects.txt:4088`, `:4132` (corruption up, down), `:2133` (rivalry)                                                                            | `bad-choices-allowed` and `own-mechanic`: a ladder has an up and a down effect owned by the tree        |
-| Own effects instead of raw numbers. The tree's rewards call 30 distinct Ukraine-owned scripted effects. GER calls 1, FRA 0, ITA 5, ENG 8. GER and FRA mostly add a number to a dynamic-modifier variable.                                                      | `05_ukraine.txt:1713`, `:5405`, `:5471` (calls), `99_UKR_scripted_effects.txt:2288`, `:2462`, `:2605` (definitions)                                             | `reward-share`, `reward-bump`: a reward that only adds a number is a bump, and bumps stay under 20 %    |
-| A decision space around the tree. 700 decisions sit in 25 Ukraine categories (GER 81 in 13, FRA 134 in 16, ENG 78 in 6, ITA 28 in 2). Examples: HUR and Interlegion security services, war trophies, the Sevastopol lease, Amber wars.                         | `05_ukraine.txt:20766`, `:21798`, `:20393` (category unlocks), `decisions/Ukraine.txt:2398`, `:6276`, `:7300`, `:28497`                                         | `path-content`: each side of a fork reaches an event with a choice or a decision                        |
-| An AI that plays a path. One game rule with 8 options sets global flags, scripted triggers read them, and `ai_will_do` weights follow. Every one of the 20 fork sides has a focus that reads the switch (GER 6 of 38, FRA 0 of 2, ENG 15 of 26, ITA 21 of 28). | `00_game_rules.txt:4665`, `999_game_rules_on_actions.txt:4143`, `99_UKR_scripted_triggers.txt:529`, `05_ukraine.txt:5210`                                       | `ai-path`: every side of a counted fork has a focus that reads the path switch                          |
-| Strict for the AI, free for the player. A window focus (Orange Revolution, 2004-09-01 to 2005-12-31) gates the AI on its path flags and leaves the player an open condition, so a historically poor branch stays open to the player.                           | `05_ukraine.txt:5138` to `5154`                                                                                                                                 | `bad-choices-allowed`: path flags gate only the AI branch                                               |
+- **Its focuses write a state that the tree reads back**: a political tension meter, a parliament with seats and its own screen. Most western trees only add numbers.
+- **Ladders go both ways.** Corruption and the West-East rivalry climb and fall. A bad turn has a price and a way back.
+- **Rewards call effects of its own**, not just a variable change, and unlock a wide space of decisions around the tree.
+- **The AI plays a path.** One game rule sets flags, triggers read them, `ai_will_do` follows. The same gates never bind the player.
 
 ## How the rules are measured
 
@@ -86,7 +78,7 @@ forks as defined above. The minimum is the larger of 3 and one fork per 60 focus
 Focuses pay out in many forms, and no single form carries the tree.
 
 - `reward-kinds`: at least 8 of the 11 kinds, each present in at least 5 % of focuses.
-  Ukraine has 8, so it sits at the minimum.
+  Ukraine has 8.
 - `reward-share`: no kind in more than 50 % of focuses. Ukraine's largest is `idea`
   at 45 %.
 - `reward-bump`: at most 20 % of focuses are bumps. A bump is fine as seasoning on a real
@@ -150,17 +142,11 @@ A tree and what it unlocks add no steady load. Each of these is a violation:
   `every_country`, `any_country` or `all_country` (and the `_other_` forms). Use the
   engine arrays in `performance-patterns.md`, "Engine arrays over `every_country`".
 
-Ukraine has one exception: `99_UKR_on_actions.txt:111` calls
-`UKR_heavy_helicopter_retirement_clear_expired_offers` each day without a `limit`. It
-clears expired offers and is cheap, but new code does not copy it.
-
 ### 8 Localisation (`loc-english`)
 
 Every focus has a name and a `_desc` in `localisation/english/`. The description differs
-from the name and has at least 60 characters (about half the Ukraine median of 108) in
-at least 90 % of focuses. Text rules are in `localisation-rules.md`. Length is a floor,
-not quality: the western descriptions are longer than Ukraine's, and the difference
-between the trees is in sections 1 to 6.
+from the name and has at least 60 characters in at least 90 % of focuses. Text rules are
+in `localisation-rules.md`.
 
 ### 9 Historical sources (review)
 
