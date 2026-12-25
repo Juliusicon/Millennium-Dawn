@@ -43,7 +43,7 @@
     Defines, Sprites (Oberfläche, Lokalisierung, Scripted GUIs), Schriften, Entity-Ziele, Scripted-GUI-Elemente und Agentur-Upgrades müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie
     (das tut der Beobachter-Lauf der Belege-Stufe). Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
     „Prüfen“), den Beleg unter `out/belege/` in den PR.
-  - Beobachter-Lauf (`ausgabe` in `belege.json`, `node tools/pruefer/ablauf/spiel/spiel.ts`): HOI4 startet als Beobachter
+  - Beobachter-Lauf (`node tools/pruefer/ablauf/spiel/spiel.ts`), seit 25.12.2026 nur von Hand mit Wort des Nutzers (darum fehlt `ausgabe` in `belege.json`; rund 20 min je PR statt der vorgesehenen 5): HOI4 startet als Beobachter
     (`-mr_hands_off`, Start-Tag GRA) über den Spiel-Läufer des Bausteins `pruefen` (`spiel/lauf.mjs hoi4`) mit dem Kopf als Mod und
     `tools/pruefer/ablauf/spiel/probe_mod` (eine Zeile `MDBENCH` je Spieltag), läuft 31 Anlauftage plus 30 Messtage und endet. Rot sind
     neue `error.log`-Zeilen (ohne Uhrzeit und Spieldatum; Engine-Asserts und Steam-Cloud nur als Hinweis) und neue FAIL-Zeilen der Script-Tests `tests/*.txt` gegen die Aufzeichnung
