@@ -9,13 +9,14 @@
     "fingerabdruck": {
       "globs": [
         "tools/pruefer/ablauf/*.ts",
+        "tools/pruefer/ablauf/arten/*.ts",
         "vendor/gameslop-paradox-*.tgz"
       ],
-      "hash": "ba0464b3342a1703a5b62857522bd09a4c899c7848fccacf7c927bafbb73d786"
+      "hash": "fbe3ef87ca8375207827ed08404b7a726b7eea84881f7e6d588901dbfd6d215a"
     },
     "rot_gesehen": {
-      "sha": "5b0bb6638198af4b2fdf16670672a5c9aa1aeb12",
-      "datum": "2026-12-23"
+      "sha": "6d455280ac36650ecd61eb63bde9177784792d80",
+      "datum": "2026-12-24"
     }
   },
   "schritte": [
@@ -59,6 +60,60 @@
           "lar_operative_event.5.t",
           "traitors"
         ]
+      },
+      {
+        "name": "flag-country",
+        "zustand": [
+          "equipment_purchased_flag"
+        ]
+      },
+      {
+        "name": "flag-global",
+        "zustand": []
+      },
+      {
+        "name": "flag-state",
+        "zustand": []
+      },
+      {
+        "name": "event-target",
+        "zustand": []
+      },
+      {
+        "name": "token",
+        "zustand": []
+      },
+      {
+        "name": "effekt-parameter",
+        "zustand": []
+      },
+      {
+        "name": "tag",
+        "zustand": []
+      },
+      {
+        "name": "define",
+        "zustand": []
+      },
+      {
+        "name": "sprite",
+        "zustand": []
+      },
+      {
+        "name": "schrift",
+        "zustand": []
+      },
+      {
+        "name": "entity",
+        "zustand": []
+      },
+      {
+        "name": "gui-element",
+        "zustand": []
+      },
+      {
+        "name": "agentur-upgrade",
+        "zustand": []
       }
     ],
     "budget_ms": {

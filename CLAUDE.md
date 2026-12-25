@@ -42,6 +42,21 @@ Upstream-Validator (Python) braucht keine Testdatei; die CI liest die Liste aus
 `run_all_validators.py` über `node tools/pc1/validator_einzeln.mjs --liste`. Neue Prüfer des Forks und Ports entstehen in
 TypeScript unter `tools/pruefer/` (Register `liste.ts`, Test `tests/<name>.test.ts`).
 
+## Vorarbeit (Pflicht, game-slop 0040)
+
+Vor jedem Bau lesen, was es dazu schon gibt; Guten Code und gute Tests übernehmen und in unseren Stil bringen, schlechten mit Datei:Zeile verwerfen, keine Funktion verlieren. Der
+PR hat dafür den Abschnitt „## Vorarbeit“.
+
+- Prüfer in Python unter `tools/` sind die Vorlage; die TypeScript-Fassung zeigt gleiche Funde, bevor sie fallen.
+- Leser für Paradox-Skript: Baustein `paradox` aus game-slop, kein zweiter.
+
+## Weg nach main (Pflicht, game-slop 0041)
+
+- Entwurf hochschieben: Die CI prüft, was er berührt; Rot behebst du selbst. Bereit und grün: Die CI prüft ihn mit den anderen zusammen auf dem neuesten main und mergt nur diese
+  Zusammenstellung. „Stapel rot“ am PR heißt: passt nicht mit den anderen zusammen, main einmischen und beheben.
+- Tests, die der PR überflüssig macht, fallen im selben PR; ein neuer nennt den Schaden, den er fängt.
+- Fertig heißt: Abnahme belegt, von App, Spiel oder Werkzeug benutzt, Issue zu (`Closes #n`).
+
 ## Prüfen
 
 - Abhängigkeiten: venv des Hauptordners `D:/Millennium-Dawn/.venv` (Python 3.14, pre-commit, dazu `python3.exe`

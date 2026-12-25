@@ -27,6 +27,8 @@ jobs:
     # Ein Lauf je Kopf: „edited“ prüft nichts (Abnehmer, die es noch auslösen, bekommen einen übersprungenen Lauf); ein neuer
     # Stand bricht den alten Lauf des PR ab, „ready_for_review“ läuft in eigener Gruppe und bricht nichts ab. Auf main bricht
     # nie ein Push einen laufenden ab, ein wartender wird vom neueren ersetzt.
+    # Jeder PR-Kopf wird einzeln geprüft, damit der Bauer Rot selbst sieht und behebt. Danach prüft ein Stapel (Zweig stapel/…,
+    # stapel.sh) die bereiten, einzeln grünen PRs zusammen auf dem neuesten main; nur diese Zusammenstellung mergt.
     if: github.event.action != 'edited'
     concurrency:
       group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'ready_for_review' && '-bereit' || '' }}
@@ -62,190 +64,29 @@ jobs:
           elseif ($fremd | Where-Object { $_[0] -ne 'completed' }) { 'Die Prüfung des Kopfs läuft; sie mergt am Ende selbst.' }
           else { 'Die Prüfung des Kopfs ist rot: nichts zu tun.' }
 
-      - name: Arbeitskopie wählen
-        if: env.FERTIG != '1'
-        shell: pwsh
-        run: |
-          if ($env:RUNNER_NAME -notmatch '^pc1-([a-z][a-z0-9-]*?)(-\d+)?$') { throw "Unbekannter Runner $env:RUNNER_NAME" }
-          $kurz = if ($Matches[1] -eq 'pool') { ($env:REPO -split '/')[1].ToLower() } else { $Matches[1] }
-          $name = "$kurz-ci$($Matches[2])"
-          "WT=$env:ARBEITSORDNER/$name" >> $env:GITHUB_ENV
-          "REF=refs/ci/$name" >> $env:GITHUB_ENV
-          Remove-Item "$env:RUNNER_TEMP/funde.txt" -ErrorAction SilentlyContinue
-          "PRUEF_FUNDE=$env:RUNNER_TEMP/funde.txt" >> $env:GITHUB_ENV
-
-      - name: Stand holen
+      # Alles vor der Prüfung und die Prüfung selbst in einem Platz und einem node-Prozess (D:/Tools/actions-runner/vorlauf.mjs):
+      # Arbeitskopie, Stand holen, Baustein, Puffer, Einstellung, Wächter, Vorher, Abhängigkeiten, Umfang, PRUEF_BEFEHL. Vorher
+      # waren es acht pwsh-Schritte außerhalb jedes Platzes; unter Last kostete jeder Start 3–5 s und das Warten auf CPU mehr.
+      - name: Prüfung (Platz auf PC1, über alle Projekte)
         if: env.FERTIG != '1'
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ref = switch ($env:EREIGNIS) { 'pull_request' { "refs/pull/$env:PR_NUMMER/merge" } 'push' { $env:GITHUB_REF } default { $env:STAND } }
-          git -C $env:HAUPT fetch -q --no-tags origin "+${ref}:$env:REF"
-          if ($LASTEXITCODE) {
-            # issue-bau setzt Sammel-PRs auf bereit und mergt sofort; der dadurch ausgelöste Lauf findet die Merge-Ref nicht mehr.
-            if ($env:EREIGNIS -eq 'pull_request' -and (gh api "repos/$env:REPO/pulls/$env:PR_NUMMER" --jq .state) -eq 'closed') {
-              'PR ist schon geschlossen, nichts zu prüfen.'
-              'FERTIG=1' >> $env:GITHUB_ENV
-              exit 0
-            }
-            Start-Sleep 10
-            git -C $env:HAUPT fetch -q --no-tags origin "+${ref}:$env:REF"
-            if ($LASTEXITCODE) { exit 1 }
-          }
-          if (Test-Path $env:WT) {
-            $vorher = git -C $env:WT rev-parse HEAD
-            git -C $env:WT checkout -q --detach --force $env:REF
-            # checkout wendet geänderte .gitattributes auf vorhandene Dateien nicht an (CRLF blieb stehen). Nur Dateien mit neuen
-            # Attributen neu schreiben: neue Zeitstempel an allen Dateien übersetzten am 23.12.2026 zweimal das ganze C++ neu.
-            if (git -C $env:WT diff --name-only $vorher HEAD -- ':(glob)**/.gitattributes') {
-              [Console]::OutputEncoding = $OutputEncoding = [Text.UTF8Encoding]::new($false)
-              $merkmale = 'text', 'eol', 'crlf', 'ident', 'filter', 'working-tree-encoding'
-              $alt, $neu = foreach ($stand in $vorher, 'HEAD') {
-                , ((git -C $env:WT ls-files -z | git -C $env:WT check-attr --source=$stand --stdin -z @merkmale) -join "`n" -split "`0")
-                if ($LASTEXITCODE) { exit 1 }
-              }
-              $pfade = @(for ($i = 0; $i + 2 -lt $neu.Count; $i += 3) { if ($neu[$i + 2] -ne $alt[$i + 2]) { $neu[$i] } }) | Select-Object -Unique
-              "Neue Git-Attribute: $(@($pfade).Count) Dateien neu geschrieben"
-              if ($pfade) {
-                $pfade | ForEach-Object { Remove-Item -LiteralPath (Join-Path $env:WT $_) -Force -ErrorAction SilentlyContinue }
-                $liste = New-TemporaryFile
-                [IO.File]::WriteAllText($liste, $pfade -join "`0")
-                git --literal-pathspecs -C $env:WT checkout -q HEAD --pathspec-from-file=$liste --pathspec-file-nul
-                if ($LASTEXITCODE) { exit 1 }
-              }
-            }
-            git -C $env:WT clean -fdq -e build -e node_modules
-          } else {
-            git -C $env:HAUPT worktree add -q --detach $env:WT $env:REF
-          }
-          if ($LASTEXITCODE) { exit 1 }
-          if ((git -C $env:WT rev-parse HEAD) -ne (git -C $env:HAUPT rev-parse $env:REF)) { throw 'Arbeitskopie steht nicht auf dem geholten Stand' }
-          "STAND=$(git -C $env:WT rev-parse HEAD)" >> $env:GITHUB_ENV
-          git -C $env:WT diff --quiet HEAD --
-          if ($LASTEXITCODE) { throw 'Dateien der Arbeitskopie weichen vom geholten Stand ab (gesperrte Datei?)' }
-          git -C $env:WT log --oneline -1
-          # Frisch geholt, nicht aus dem Ereignis: ein neu gestarteter Lauf sieht den aktuellen Text (Test-Wächter).
-          if ($env:EREIGNIS -eq 'pull_request') {
-            [Console]::OutputEncoding = [Text.Encoding]::UTF8
-            gh api "repos/$env:REPO/pulls/$env:PR_NUMMER" --jq '.body // ""' | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/pr-text.md"
-            if ($LASTEXITCODE) { exit 1 }
-          }
-
-      - name: Baustein
-        if: env.FERTIG != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          if ($env:BAUSTEIN) { "BAUSTEIN=$env:WT/$env:BAUSTEIN" >> $env:GITHUB_ENV; exit 0 }
-          $summen = @(Get-Content vendor/SHA256SUMS -ErrorAction SilentlyContinue | Select-String '^([0-9a-f]{64})  (pruefen-\d+\.\d+\.\d+\.tgz)$')
-          if ($summen.Count -ne 1) { throw 'vendor/SHA256SUMS nennt nicht genau ein pruefen-<version>.tgz' }
-          $hash, $datei = $summen[0].Matches[0].Groups[1, 2].Value
-          if ((Get-FileHash "vendor/$datei").Hash -ne $hash) { throw "vendor/$datei weicht von vendor/SHA256SUMS ab" }
-          $ziel = "$env:RUNNER_TEMP/baustein"
-          Remove-Item -Recurse -Force $ziel -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory $ziel | Out-Null
-          # Das tar von Git for Windows läse „D:“ als entfernten Rechner; das von Windows kennt Laufwerke.
-          & "$env:SystemRoot/System32/tar.exe" -xzf "vendor/$datei" -C $ziel
-          if ($LASTEXITCODE) { exit 1 }
-          "Baustein $datei"
-          "BAUSTEIN=$ziel/pruefen" >> $env:GITHUB_ENV
-
-      - name: Puffer
-        if: github.event_name == 'push' && env.FERTIG != '1'
-        shell: pwsh
-        run: |
-          $antwort = node "$env:BAUSTEIN/puffer.mjs" pruefe --haupt $env:HAUPT --name ci --stand $env:STAND
-          if ($LASTEXITCODE) { exit 1 }
-          if ($antwort -eq 'warten') { 'FERTIG=1' >> $env:GITHUB_ENV }
-
-      - name: Einstellung lesen
-        if: env.FERTIG != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          $lesen = "$env:BAUSTEIN/einstellung.mjs", $env:EINSTELLUNG
-          $text = @("--pr-text", "$env:RUNNER_TEMP/pr-text.md") + $(if ($env:EREIGNIS -eq 'pull_request') { '--basis', 'HEAD^1' })
-          $umgebung = node $lesen env @text
-          if ($LASTEXITCODE) { exit 1 }
-          $umgebung >> $env:GITHUB_ENV
-          $pfad = node $lesen pfad @text
-          if ($LASTEXITCODE) { exit 1 }
-          $pfad | ForEach-Object { $_ -replace '/', '\' } >> $env:GITHUB_PATH
-
-      - name: Wächter
-        if: github.event_name == 'pull_request' && env.FERTIG != '1' && env.PRUEF_WAECHTER != ''
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          $b = $env:PRUEF_WAECHTER | ConvertFrom-Json -NoEnumerate
-          & $b[0] @($b | Select-Object -Skip 1)
-          exit $LASTEXITCODE
-
-      - name: Vorher (Format und Syntax)
-        if: env.FERTIG != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          $rot = $false
-          foreach ($v in ($env:PRUEF_VORHER | ConvertFrom-Json -NoEnumerate)) {
-            "::group::$($v.name)"
-            $b = $v.befehl
-            & $b[0] @($b | Select-Object -Skip 1)
-            if ($LASTEXITCODE) { $rot = $true; "::error::$($v.name) ist rot (Exit $LASTEXITCODE)" }
-            '::endgroup::'
-          }
-          exit [int]$rot
-
-      - name: Abhängigkeiten
-        if: env.FERTIG != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          $nr = 0
-          foreach ($a in ($env:PRUEF_ABHAENGIG | ConvertFrom-Json -NoEnumerate)) {
-            # Merker außerhalb der Arbeitskopie: eine neue Datei im Projekt gälte dem Ergebnis-Speicher als Änderung.
-            $merker = "$env:WT.lock-hash" + $(if ($nr++) { "-$nr" })
-            $hash = ($a.lock | ForEach-Object { (Get-FileHash $_).Hash }) -join ''
-            if (($a.vorhanden -and -not (Test-Path $a.vorhanden)) -or (Get-Content $merker -ErrorAction SilentlyContinue) -ne $hash) {
-              foreach ($b in $a.befehle) {
-                & $b[0] @($b | Select-Object -Skip 1)
-                if ($LASTEXITCODE) { exit 1 }
-              }
-              Set-Content $merker $hash
-            }
-          }
-
-      # Ein PR nur aus Doku hat kein Verhalten; seine volle Prüfung wäre nur Wartezeit auf PC1.
-      - name: Umfang
-        if: github.event_name == 'pull_request' && env.FERTIG != '1' && env.PRUEF_DOKU != ''
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        run: |
-          # Merge-Stand: HEAD^1 ist main, der Unterschied also genau der PR. Doku, die Code oder Tests lesen, zählt als Verhalten.
-          $dateien = @(git diff --name-only --no-renames HEAD^1 HEAD)
-          if ($LASTEXITCODE) { exit 1 }
-          if ($dateien -and -not ($dateien | Where-Object { $_ -notmatch $env:PRUEF_DOKU -or $_ -match $env:PRUEF_GELESEN })) {
-            'NUR_DOKU=1' >> $env:GITHUB_ENV
-            "Nur Doku geändert, Prüfung entfällt: $($dateien -join ', ')"
-          }
-
-      - name: Volle Prüfung (begrenzte Plätze auf PC1, über alle Projekte)
-        if: env.FERTIG != '1' && env.NUR_DOKU != '1'
-        shell: pwsh
-        working-directory: ${{ env.WT }}
-        env:
+          GH_TOKEN_LAUF: ${{ github.token }}
           PRUEF_SPERRE: D:/Tools/actions-runner/pruefe-allein.ps1
           PR_TEXT: ${{ github.event.pull_request.body }}
           # Merge-Stand: HEAD^1 ist main. Am PR wählt die Test-Karte (tools/pruefen/karte.mjs); auf main läuft alles.
           PRUEF_BASIS: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
-          PRUEF_RANG: ${{ github.event_name == 'push' && 'puffer' || '' }}
-          # Rot im Puffer-Lauf: pruefen.mjs sucht per Halbierung den schuldigen Merge seit refs/puffer/ci und meldet ihn als Issue.
-          PRUEF_PUFFER: ${{ github.event_name == 'push' && 'ci' || '' }}
+          PRUEF_RANG: ${{ github.event_name != 'pull_request' && 'puffer' || '' }}
+          # Rot im Sammel-Lauf (push oder workflow_dispatch auf main): pruefen.mjs sucht per Halbierung den schuldigen Merge seit refs/puffer/ci und meldet ihn als Issue.
+          PRUEF_PUFFER: ${{ github.event_name != 'pull_request' && 'ci' || '' }}
         run: |
-          $b = $env:PRUEF_BEFEHL | ConvertFrom-Json -NoEnumerate
-          & $b[0] @($b | Select-Object -Skip 1)
-          exit $LASTEXITCODE
+          Remove-Item "$env:RUNNER_TEMP/pruef-laeuft-*" -ErrorAction SilentlyContinue
+          $env:VORLAUF_GH_TOKEN = $env:GH_TOKEN_LAUF
+          pwsh -NoProfile -File D:/Tools/actions-runner/pruefe-allein.ps1 node D:/Tools/actions-runner/vorlauf.mjs
+          $code = $LASTEXITCODE
+          # Die Marke bleibt nur liegen, wenn pruefe-allein.ps1 mitten im Lauf beendet wurde; Windows meldet das als Exitcode 0.
+          if (Test-Path "$env:RUNNER_TEMP/pruef-laeuft-*") { "::error::Prüfung vorzeitig beendet, nichts ist belegt."; exit 1 }
+          exit $code
 
       # Auf main nach dem Puffer; in der Bauphase (tools/pruefen/bauphase.mjs) wartet der Puffer immer, dann nur im vollen Lauf
       # per workflow_dispatch am Etappenende.
@@ -260,12 +101,31 @@ jobs:
           node "$env:BAUSTEIN/nachlauf.mjs" --einstellung $env:EINSTELLUNG --repo $env:REPO
           exit $LASTEXITCODE
 
+      # Sammel-Lauf: die Belege (Bildschutz, Leistung, Ausgabe aus belege.json) einmal für alle Merges seit dem letzten grünen
+      # Stand; belege.yml läuft auf dem Runner mit Label belege, dieser Lauf wartet nicht darauf (belege.mjs, `--pr=sammel`); Anmeldung des Runner-Kontos, nicht das Token des Laufs.
+      - name: Belege für den Sammel-Lauf anstoßen
+        if: github.event_name != 'pull_request' && env.FERTIG != '1'
+        shell: pwsh
+        working-directory: ${{ env.WT }}
+        run: |
+          if (-not (Test-Path .github/workflows/belege.yml) -or -not (Test-Path belege.json)) { 'Repo ohne Belege.'; exit 0 }
+          $basis = git -C $env:HAUPT rev-parse -q --verify 'refs/puffer/ci^{commit}'
+          if (-not $basis) { 'Kein letzter grüner Stand gemerkt, keine Belege.'; exit 0 }
+          gh workflow run belege.yml --repo $env:REPO --ref main -f pr=sammel -f kopf=$env:STAND -f basis=$basis
+          if ($LASTEXITCODE) { '::warning::belege.yml nimmt den Sammel-Anstoß nicht an (workflow_dispatch mit pr, kopf, basis).' }
+          exit 0
+
       - name: Puffer grün merken
         if: github.event_name != 'pull_request' && env.FERTIG != '1'
         shell: pwsh
         run: |
           node "$env:BAUSTEIN/puffer.mjs" gruen --haupt $env:HAUPT --name ci --stand $env:STAND
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Alles grün widerlegt jedes offene „main rot“; „belege“ prüft ein eigener Lauf.
+          foreach ($n in gh issue list -R $env:REPO --label main-kaputt --state open --limit 100 --json number,title --jq '.[] | select((.title | startswith("main rot:")) and (.title | startswith("main rot: belege") | not)) | .number') {
+            gh issue close $n -R $env:REPO --comment "main ist voll grün: https://github.com/$env:REPO/actions/runs/$env:GITHUB_RUN_ID"
+          }
+          exit 0
 
       # Belege (belege.yml) erst nach grünem pruefen am selben Kopf, nur am Entwurf. Anstoß mit der Anmeldung des Runner-Kontos, weil das Token des Laufs keine Workflows starten darf.
       - name: Belege anstoßen
@@ -292,13 +152,15 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          if (-not (Test-Path $env:PRUEF_FUNDE)) { 'Keine Hinweise.'; exit 0 }
+          if (-not $env:PRUEF_FUNDE -or -not (Test-Path $env:PRUEF_FUNDE)) { 'Keine Hinweise.'; exit 0 }
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           $funde = Get-Content -Raw -Encoding utf8 $env:PRUEF_FUNDE
           $funde
           "### Hinweise, kein Rot`n`n``````text`n$($funde.TrimEnd())`n```````n" >> $env:GITHUB_STEP_SUMMARY
 
-      # Der grüne Lauf mergt selbst (kein Entwurf; `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand).
+      # Der grüne Lauf mergt selbst: der Stapel immer, ein einzelner PR nur, wenn main noch der geprüfte Stand ist (--basis); sonst kommt
+      # er in die Reihe (stapel.sh). `--lauf` bürgt für die Checks dieses Laufs, `--kopf` für den geprüften Stand.
+      # Auch im Bereit-Pfad (MERGEN): Sonst zählt dieser noch laufende Lauf als jüngster Check am Kopf und sperrt den Merge.
       # Ohne GH_TOKEN: Der Merge muss mit der Anmeldung des Runner-Kontos laufen, sonst startet der Push auf main keine CI.
       # Ein Merge, der hier nicht gelingt (Konflikt, Entwurf, kernel läuft noch), lässt den grünen Lauf grün.
       - name: Merge
@@ -308,8 +170,28 @@ jobs:
           KOPF: ${{ github.event.pull_request.head.sha }}
         run: |
           $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
-          $von = if ($env:MERGEN) { @() } else { '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF }
+          [string[]]$von = '--lauf', $env:GITHUB_RUN_ID, '--kopf', $env:KOPF
+          if ($env:WT -and $env:FERTIG -ne '1') { $von += '--basis', (git -C $env:WT rev-parse HEAD^1) }
           $aus = @(& $bash D:/Tools/actions-runner/merge-gruen.sh $env:REPO $env:PR_NUMMER @von)
           $aus
-          if ($aus[-1] -notmatch '^(MERGED|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
+          if ($aus[-1] -notmatch '^(MERGED|EINGEREIHT|NICHT-GRUEN (ENTWURF|LAEUFT|VERALTET))') { "::warning::Kein Merge: $($aus[-1])" }
+          if ($aus[-1] -match '^(MERGED|EINGEREIHT)' -and $env:GITHUB_HEAD_REF -notlike 'stapel/*') { & $bash D:/Tools/actions-runner/stapel.sh $env:REPO $env:HAUPT --weiter }
           exit 0
+
+  # Roter Stapel: stapel.sh --rot liest das Log von pruefen, nennt den Verursacher (Fundstelle in einer Datei, die nur er
+  # ändert), kommentiert ihn und stapelt die übrigen PRs neu. Grüner Stapel: der nächste startet (--weiter). Anmeldung des Runner-Kontos, damit der neue Stapel CI startet.
+  stapel-rot:
+    needs: pruefen
+    if: (success() || failure()) && startsWith(github.head_ref, 'stapel/')
+    runs-on: [self-hosted, pc1]
+    steps:
+      - name: Rot halbieren oder Verursacher hinaus, grün weiter mit dem nächsten Stapel
+        shell: pwsh
+        env:
+          HAUPT: ${{ inputs.haupt }}
+          ERGEBNIS: ${{ needs.pruefen.result }}
+        run: |
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin/bash.exe'
+          [string[]]$weg = if ($env:ERGEBNIS -eq 'success') { '--weiter' } else { '--rot', $env:GITHUB_RUN_ID }
+          & $bash D:/Tools/actions-runner/stapel.sh $env:GITHUB_REPOSITORY $env:HAUPT @weg
+          exit $LASTEXITCODE

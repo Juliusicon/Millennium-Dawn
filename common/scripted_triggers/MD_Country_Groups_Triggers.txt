@@ -526,7 +526,6 @@ is_asian_nation = {
 }
 is_american_nation = {
 	OR = {
-		original_tag = ARC
 		original_tag = ARG
 		original_tag = ASK
 		original_tag = ANT
@@ -851,7 +850,6 @@ is_iranian_nation = {
 
 is_North_America = {
 	OR = {
-		original_tag = ARC
 		original_tag = ASK
 		original_tag = BAH
 		original_tag = BAR
@@ -859,7 +857,6 @@ is_North_America = {
 		original_tag = CAL
 		original_tag = CAN
 		original_tag = CAS
-		original_tag = CMB
 		original_tag = COS
 		original_tag = CSA
 		original_tag = CUB

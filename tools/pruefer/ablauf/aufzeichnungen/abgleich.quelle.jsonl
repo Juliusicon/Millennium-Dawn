@@ -1,2 +1,2 @@
-{"kopf":{"produkt":"millennium-dawn","art":"ladetest","samen":0,"takt_hz":1,"fingerabdruck":{"globs":["tools/pruefer/ablauf/*.ts","vendor/gameslop-paradox-*.tgz"]}}}
+{"kopf":{"produkt":"millennium-dawn","art":"ladetest","samen":0,"takt_hz":1,"fingerabdruck":{"globs":["tools/pruefer/ablauf/*.ts","tools/pruefer/ablauf/arten/*.ts","vendor/gameslop-paradox-*.tgz"]}}}
 {"t":0,"art":"befehl","daten":{"abgleich":"kennungen"}}

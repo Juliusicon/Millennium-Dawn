@@ -23,10 +23,10 @@ Map the name to `tools/validation/validate_<name>.py`, converting `-` to `_`. Ac
 Valid names:
 
 ```
-agency-upgrades  ai-navy  ai-roles  cosmetic-tags  decisions  defines
+ai-navy  ai-roles  cosmetic-tags  decisions  defines
 factions  file-paths  focus-tree  gfx-references  history  ideas  localisation
-mios  mod-descriptors  modifiers  on-actions  scripted-gui
-scripted-localisation  scripted-params  unused-textures  variables
+mios  mod-descriptors  modifiers  on-actions
+scripted-localisation  unused-textures
 ```
 
 If the arguments name no validator, call **AskUserQuestion** before running anything.

@@ -111,7 +111,7 @@ SAU_domestic_external_category = {
 						original_tag = ENG
 						original_tag = FRA
 						original_tag = GER
-						original_tag = NED
+						original_tag = HOL
 						original_tag = ISR
 					}
 				}
@@ -386,7 +386,7 @@ SAU_domestic_external_category = {
 				limit = {
 					OR = {
 						original_tag = SOV
-						original_tag = IRN
+						original_tag = PER
 						original_tag = IRQ
 						original_tag = VEN
 						has_idea = rentier_state
@@ -414,7 +414,7 @@ SAU_domestic_external_category = {
 				limit = {
 					OR = {
 						original_tag = SOV
-						original_tag = IRN
+						original_tag = PER
 						original_tag = IRQ
 						original_tag = VEN
 						has_idea = rentier_state

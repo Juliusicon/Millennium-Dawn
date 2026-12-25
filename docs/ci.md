@@ -38,8 +38,9 @@
   `belege.json` `leistung.muster`. Bilder gibt es nicht. Das Spiel startet die Belege-Stufe nur im Beobachter-Lauf (unten). Ein roter jüngster Lauf `belege` sperrt den Merge (`merge-gruen.sh`).
 - Wächter `{baustein}/waechter.mjs alle` am PR: Geheimnisse (gitleaks) und Stack/Lizenzen; abgeschwächte Tests findet das Review.
   - Rauchtest: die Ablauf-Prüfung (`ablauf` in `pruefung.json`, Baustein `pruefen`), ein Paradox-Abgleich ohne Spielstart
-    unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option
-    müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie
+    unter 45 s: Länderdatei jedes Tags, aufgerufene Ereignis-ID und Lokalisierungsschlüssel von Ereignistitel, -text und -option,
+    Flags (gesetzt und gelesen), Event-Targets, Token, Pflicht-Eingaben von Scripted Effects, Länder-Tags von Einfluss-Aufrufen,
+    Defines, Sprites (Oberfläche, Lokalisierung, Scripted GUIs), Schriften, Entity-Ziele, Scripted-GUI-Elemente und Agentur-Upgrades müssen auflösen, außer was in `tools/pruefer/ablauf/aufzeichnungen/abgleich.json` schon steht. Das Spiel startet sie nie
     (das tut der Beobachter-Lauf der Belege-Stufe). Gewollt anders: neu aufnehmen (Befehl in `CLAUDE.md`
     „Prüfen“), den Beleg unter `out/belege/` in den PR.
   - Beobachter-Lauf (`ausgabe` in `belege.json`, `node tools/pruefer/ablauf/spiel/spiel.ts`): HOI4 startet als Beobachter

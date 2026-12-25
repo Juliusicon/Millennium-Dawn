@@ -55,12 +55,9 @@ CACHE_VERSION = 10
 # Cache entries include the owning validator and shared cache/parser code so a
 # change to one validator does not invalidate every unrelated namespace.
 _VALIDATOR_NAMESPACES = {
-    "agency": "validate_agency_upgrades.py",
-    "agency_upgrades": "validate_agency_upgrades.py",
     "country_graphical_cultures": "validate_countries.py",
     "cosmetic": "validate_cosmetic_tags.py",
     "decisions": "validate_decisions.py",
-    "entity_references": "validate_entity_references.py",
     "events": "validate_events.py",
     "focus_tree": "validate_focus_tree.py",
     "gfx_ref": "validate_gfx_references.py",
@@ -71,15 +68,11 @@ _VALIDATOR_NAMESPACES = {
     "modifiers": "validate_modifiers.py",
     "on_actions": "validate_on_actions.py",
     "party_loc": "validate_party_loc.py",
-    "scripted_gui": "validate_scripted_gui.py",
-    "sgui": "validate_scripted_gui.py",
     "scripted_loc": "validate_scripted_localisation.py",
-    "scripted_params": "validate_scripted_params.py",
     "sprite_index": "sprite_index.py",
     "style": "validate_style.py",
     "unused_scripted": "validate_unused_scripted.py",
     "unused_textures": "validate_unused_textures.py",
-    "variables": "validate_variables.py",
 }
 
 _FINGERPRINT_CACHE: Dict[str, Tuple[Tuple[Tuple[str, int, int], ...], str]] = {}
@@ -102,7 +95,6 @@ _HELPER_DEPENDENCIES = {
         "validate_localisation.py",
         "validate_party_loc.py",
     ),
-    "entity_references": (*_CHECK_COMMON_MISTAKES, *_EQUIPMENT),
     "events": (*_CHECK_COMMON_MISTAKES, *_SPRITES),
     "focus_tree": (
         *_CHECK_COMMON_MISTAKES,
@@ -121,17 +113,8 @@ _HELPER_DEPENDENCIES = {
     "loc": ("../linting/fix_loc_yaml.py",),
     "modifiers": ("equipment_module_slots.py",),
     "scripted_loc": ("validate_gfx_references.py",),
-    "scripted_params": ("validate_unused_scripted.py",),
     "sprite_index": ("image_size.py", "validate_gfx_references.py"),
     "unused_textures": ("validate_gfx_references.py",),
-    "variables": (
-        *_CHECK_COMMON_MISTAKES,
-        *_SPRITES,
-        "focus_geometry.py",
-        "validate_dynamic_tokens.py",
-        "validate_events.py",
-        "validate_focus_tree.py",
-    ),
 }
 
 

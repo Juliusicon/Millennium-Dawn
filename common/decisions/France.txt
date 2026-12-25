@@ -2437,7 +2437,7 @@ FRA_3rd_empire_decision_category = {
 							original_tag = SLV
 							original_tag = AUS
 							original_tag = SLO
-							original_tag = CZV
+							original_tag = CZE
 							original_tag = HUN
 							original_tag = ITA
 						}

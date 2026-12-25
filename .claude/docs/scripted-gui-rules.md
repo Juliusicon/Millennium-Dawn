@@ -102,8 +102,7 @@ ROOT is the player country in every context.
 `dirty = my_update_variable` makes the GUI refresh only when the variable changes. It
 does not affect visibility checks.
 
-- Never bind `dirty` to `global.date` or `global.num_days`. `validate_scripted_gui.py`
-  reports it as `DIRTY_TIMER_GLOBAL`.
+- Never bind `dirty` to `global.date` or `global.num_days`.
 - Bump the variable only from player-initiated paths. A shared GUI's dirty variable
   refreshes every open instance, so an AI-side bump wakes every player's GUI for
   nothing:

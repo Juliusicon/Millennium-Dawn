@@ -91,10 +91,9 @@ category name. Do not read it whole. Track a backlog in a GitHub issue, not in a
   WARNING: a tag MD never restyles keeps its vanilla flag, and no local HOI4 install was
   available to verify base-game-only culture fallback, so no guessed vanilla allowlist
   is used. Resolve that source/policy question before promoting either to ERROR.
-- `validate_entity_references.py` warns on missing `clone` and `attach` targets when
-  entity definition files change. It looks in `gfx/entities/`, `gfx/models/`, and
-  the lowercased base-game and DLC manifest. It does not check clone load order,
-  cultural sprite tier coverage, cosmetic-tag fallback, or whether a mod override
+- The Paradox comparison (kind `entity`) reports missing `clone` and `attach` targets. It looks in
+  `gfx/entities/`, `gfx/models/`, and the lowercased base-game and DLC manifest. It does not check
+  clone load order, cultural sprite tier coverage, cosmetic-tag fallback, or whether a mod override
   hides a definition listed in the vanilla manifest.
 - `validate_file_naming.py` warns on scripted localisation filename prefixes, suffixes,
   and country tags. In events and the opted-in country script directories, it also
@@ -123,16 +122,16 @@ CI has no HOI4 install, so eight checked-in files stand in for the game. `tools/
 
 Files live under `tools/validation/` except the `docs` target.
 
-| Target     | File                           | Read by                      |
-| ---------- | ------------------------------ | ---------------------------- |
-| `defines`  | `vanilla_defines.txt`          | `validate_defines.py`        |
-| `docs`     | `resources/documentation/*.md` | `validate_modifiers.py`      |
-| `entities` | `vanilla_entities.txt`         | OOB and entity checks        |
-| `fonts`    | `vanilla_fonts.txt`            | `validate_gfx_references.py` |
-| `gui`      | `vanilla_gui_files.txt`        | `validate_gfx_references.py` |
-| `paths`    | `vanilla_paths.txt`            | `validate_file_paths.py`     |
-| `sprites`  | `vanilla_sprites.txt`          | `validate_gfx_references.py` |
-| `ui-paths` | `vanilla_ui_paths.txt`         | `validate_gfx_references.py` |
+| Target     | File                           | Read by                                                  |
+| ---------- | ------------------------------ | -------------------------------------------------------- |
+| `defines`  | `vanilla_defines.txt`          | `validate_defines.py`, the Paradox comparison (`define`) |
+| `docs`     | `resources/documentation/*.md` | `validate_modifiers.py`                                  |
+| `entities` | `vanilla_entities.txt`         | OOB checks, the Paradox comparison (`entity`)            |
+| `fonts`    | `vanilla_fonts.txt`            | the Paradox comparison (`sprite`, `schrift`)             |
+| `gui`      | `vanilla_gui_files.txt`        | the Paradox comparison (`sprite`, `schrift`)             |
+| `paths`    | `vanilla_paths.txt`            | `validate_file_paths.py`                                 |
+| `sprites`  | `vanilla_sprites.txt`          | the Paradox comparison (`sprite`, `schrift`)             |
+| `ui-paths` | `vanilla_ui_paths.txt`         | the Paradox comparison (`sprite`, `schrift`)             |
 
 - `docs` files are verbatim copies of the game's own `documentation/`.
 - `fonts` feeds the undefined-font check; `gui` the MD-authored vs vanilla override split (ERROR/WARNING).

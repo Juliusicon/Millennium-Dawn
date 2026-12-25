@@ -430,6 +430,9 @@ backlogs live in GitHub issues, not here. Pipeline rules:
 
 ## validate_gfx_references.py
 
+Library only: the sprite, font, and reference checks run in the Paradox comparison
+(`tools/pruefer/ablauf/arten/oberflaeche.ts`). The script stays for the unused-sprite audit.
+
 - The unused-sprite check is opt-in behind `--report-unused`. `MD_GFX_HIDE_UNUSED=1`
   hides the orphan list and keeps the case and duplicate findings.
 - Sprite names the engine builds from mod data are resolved into the reference set, so a
@@ -555,15 +558,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
   findings are WARNINGs. These checks need numpy and log a skip without it.
   Fix mesh data with `tools/assets/optimize_mesh.py --repair-only`.
 
-## validate_mio_icons.py
-
-- The engine draws an equipment group as `GFX_<group>` and an archetype or type category
-  under `equipment_type` as `GFX_military_industrial_organization_<token>`. A missing
-  group sprite logs an error on every MIO refresh.
-- `mio-equipment-group-icon` fires once at the group definition, `mio-equipment-type-icon`
-  on each org block naming a non-group token. Both ERROR. `limit_to_equipment_type`
-  carries no icon.
-
 ## validate_mios.py
 
 - Gates: org-id format, `allowed = { original_tag = TAG }`, non-empty `on_complete`,
@@ -672,14 +666,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
 - Full `run_all_validators.py` runs, including main's baseline, pass `--all`, so a PR's
   scoped findings in a touched tag match main's results instead of reading NEW.
 
-## validate_scientist_traits.py
-
-- A trait's medal resolves to `icon = X`, else `GFX_<token>`. The sprite index is
-  MD-only, because MD replaces `interface/unitleaderwindow.gfx` and vanilla's
-  `GFX_scientist_trait_*` names are dead in game.
-- `shadowed-scientist-trait-icon` (vanilla ships the art, re-declare the `spriteType`),
-  `missing-scientist-trait-icon`, `stale-scientist-trait-icon-todo`. All WARNING.
-
 ## validate_special_projects.py
 
 - A project's `visible`, `available`, and `special_project_parent` decide what
@@ -708,64 +694,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
 - `sp-inherit-unknown` (ERROR): the effect names a project that does not exist.
 - `sp-inherit-effect-missing` (ERROR): the effect or its file is gone.
 - Known gap: a project id defined in two files is checked once per definition.
-
-## validate_scripted_params.py
-
-- Contracts come from the `# Parameters:` block above a scripted effect, plus the
-  `HARDCODED_CONTRACTS` table in the validator. Declare a parameter in the block to
-  have its required temp variables checked. Effects without a contract still get the
-  unsupported-argument checks below.
-- `content/tool_data_drift_test.py` pins the four money and party popularity blocks. A
-  blank line inside a block, or a renamed header, silently drops the contract.
-- `unsupported-effect-arguments` (WARNING): a known scripted effect called with a
-  block such as `HLS_holy_wargoal = { TARGET = FRA }` instead of `= yes`.
-- `unsupported-effect-placeholder` (WARNING): an unquoted `$NAME$` in a scripted
-  effect definition. Use scopes, temp variables, or `meta_effect` instead. Definitions,
-  comments, quoted strings, native effect blocks, and scripted trigger parameters are
-  not flagged. Both unsupported-syntax checks stay advisory pending backlog triage.
-- `call-shares-line` (ERROR): a contracted call sharing its line with another statement.
-  Single-call wrappers and trailing comments are accepted. `--audit-shared-lines` adds
-  uncontracted mixed lines as WARNING.
-- `influence-gain-over-cap` and `influence-gain-under-floor` (WARNING): a literal
-  `percent_change` above 20, or above 0 and below 0.25, visible at a
-  `change_influence_percentage` call. The base is the last
-  `set_temp_variable = { percent_change = N }` in scope within 20 lines of the call.
-  Losses, variables, and expressions are not checked. Known gaps: `add_to`,
-  `subtract_from`, `multiply`, and `divide` after the set are not applied to the base,
-  and the effect clamps the base times its influence modifiers, so a flagged literal can
-  still land in range and an unflagged one can land outside it.
-- `influence-self-default` (ERROR): a `change_influence_percentage` call whose nearest
-  scope block is `TAG = { }`, with `tag_index` set to that tag and no `influence_target`.
-  The target defaults to THIS, so the tag influences itself. Only a tag block counts;
-  any other scope change stops the check. `change_influence_percentage` restores the
-  caller's `tag_index` and `influence_target`, so a default never carries into the next
-  call, but an explicit value does.
-- `missing-required-param` (ERROR): a call with a required parameter not set first.
-  `set_temp_variable`, its `var = NAME` long form, `set_temp_variable_to_random`,
-  `add_to_temp_variable`, and `subtract_from_temp_variable` all count as setting it.
-- `variable-input-after-call` (ERROR): a real variable an effect marks `(variable)` is
-  written after the effect's last call in the same scope and effect block. Known gaps:
-  writes inside scripted effects the caller runs are not followed, and an `else` arm
-  that writes counts as following a call in its `if`.
-- `orphan-param-setter` (ERROR): a `set_temp_variable`, `add_to_temp_variable`, or
-  `subtract_from_temp_variable` of a declared parameter, required or optional, that
-  nothing uses afterwards in the same effect block, or that is overwritten at the same
-  depth before its first use. The `var = NAME` long form counts.
-  - A use is a call to any scripted effect or trigger that reads the parameter before
-    writing it, contracted or not, or a direct read. `multiply_temp_variable` and the
-    other statements that only change it are not uses. A write nested in a branch of
-    the callee is ignored, since it may not run.
-  - `move_party_popularity` writes `party_popularity_increase` itself, so it does not
-    consume a caller's value.
-  - Not reported: a reset to `0`, a setter in a scripted effect's own body, and a
-    setter outside the blocks in `EFFECT_BLOCK_KEYWORDS`, `effect_tooltip`, and
-    scripted GUI `*_click`.
-  - A setter inside `effect_tooltip` must be used inside it. A runtime setter that only
-    feeds a later `effect_tooltip` preview is accepted.
-  - Known gap: a use in a sibling `if` or `else` arm counts.
-- A staged change under `common/scripted_effects/`, `common/scripted_triggers/`,
-  `common/country_tags/`, or `common/country_tag_aliases/` rescans every caller.
-- See the [layout policy](../../tools/validation/README.md#scripted-effect-call-layout).
 
 ## validate_style.py and check_common_mistakes.py
 
@@ -806,48 +734,6 @@ backlogs live in GitHub issues, not here. Pipeline rules:
   rule, so `tools/linting/fix_styling.py --fix-indent <files>` or a standardizer run
   clears it. The scan strips comments, so comment-only lines are not checked. Four
   leading spaces stay the `indent-brackets` ERROR.
-
-## validate_dynamic_tokens.py
-
-- `unregistered-dynamic-token` (ERROR): every `token:X` literal and every `@X` target of a
-  token game variable must be in `common/synchronized_dynamic_tokens/MD_tokens.txt`, or
-  the engine logs an OOS warning per use. `@` after any other name is a scope.
-  Runtime-built names are ignored. New tokens go in `MD_tokens.txt`, not
-  `_ENGINE_KNOWN_TOKENS`. This validator checks staged references at commit time;
-  `validate_variables.py` shares its scanner in CI.
-
-## validate_variables.py
-
-- `clamp-range-conflict` (WARNING): a `check_variable` against a value outside a literal
-  `clamp_variable` range, or a sub-1 value against a variable clamped to a wide integer
-  range. Variables written only by `set_temp_variable` are excluded.
-- `redundant-focus-flag` (WARNING): a country flag set once, unconditionally, in a focus
-  `completion_reward`, never cleared, and read only by short-form `has_country_flag`.
-  `has_completed_focus` replaces it. Not reported: a second setter, a conditional or
-  foreign-scope set, any `clr_country_flag` or `modify_country_flag`, a timed or valued
-  form, a focus with `bypass`, joint rewards, and a set in a file that loads a focus
-  tree or defines one that `load_focus_tree` loads. `keep_completed = yes` only keeps
-  focuses the new tree also has, so the flag outlives a swapped-out focus.
-- `available`-block checks (ERROR), each protecting a requirement line the player reads:
-  - `untooltipped-available-check`: a bare `check_variable` in `available`,
-    `cancel_trigger`, or `bypass` renders no line.
-  - `unlocalised-available-flag`: `has_country_flag` and `has_global_flag` render from a
-    loc key named after the flag. Also covers `cancel_trigger`, `bypass`, and flags
-    inside called scripted triggers.
-  - `unlocalised-negated-trigger-tooltip`: a tooltip under an odd number of `NOT` blocks
-    looks up `not_tooltip`, or `KEY_NOT` when none is set. `= no` counts as a negation.
-    Also covers `DIPLOMACY_*_ENABLE_TRIGGER` bodies, which the diplomacy tooltip renders.
-  - `untooltipped-available-scripted-trigger`: a bare call to a scripted trigger whose
-    body checks `has_global_flag`, or a `check_variable` with no inline `tooltip`,
-    outside a wrapper renders nothing. Fix the trigger definition.
-  - Exempt: `custom_trigger_tooltip`, `custom_override_tooltip`, and `hidden_trigger`
-    wrappers at any depth, `check_variable`'s inline `tooltip`, `visible` blocks, names
-    containing `@`, AI-only decisions, and `if` branches whose `limit` holds an
-    unconditional `is_ai = yes`.
-- `variable-tooltip-missing-loc` (ERROR): `tooltip = KEY` in a variable effect with no
-  English entry. `dynamic-modifier-tooltip-missing` (ERROR): an add or subtract on a
-  variable backing a dynamic modifier with no `tooltip`, in blocks the engine renders.
-  `hidden_effect` suppresses both.
 
 ## Other tools
 

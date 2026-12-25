@@ -1318,7 +1318,7 @@ class BaseValidator:
 
     def _basename_index(self, patterns: Tuple[str, ...]) -> Dict[str, List[str]]:
         # Without this cache, get_full_path() re-globs **/*.txt for every call —
-        # validate_variables makes hundreds of those per run.
+        # validate_decisions makes hundreds of those per run.
         key = "_basename_index:" + "|".join(patterns)
         existing = self._shared_cache.get(key)
         if existing is not None:

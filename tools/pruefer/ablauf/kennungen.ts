@@ -1,7 +1,15 @@
-import { dateien, lies, liesLokalisierung, parseAlle, type Knoten } from '@gameslop/paradox';
+import { existsSync } from 'node:fs';
+import { dateien, lies, liesLokalisierung, parse, type Knoten } from '@gameslop/paradox';
+import { ohneKommentare } from './text.ts';
+import { OBERFLAECHEN_ARTEN } from './arten/oberflaeche.ts';
+import { lokalisierungSkript, SKRIPT_ARTEN } from './arten/skript.ts';
+
+export type Fehler = 'fehlt' | 'doppelt' | 'unbenutzt';
 
 export interface Fund {
   art: string;
+  /** Missing (used, never defined), duplicate (defined twice) or unused (defined, never used). */
+  fehler: Fehler;
   kennung: string;
   datei: string;
   zeile: number;
@@ -12,6 +20,14 @@ export interface Fund {
 export interface Lesung {
   /** Parsed script files (`common/`, `events/`, `history/`) by path. */
   skripte: ReadonlyMap<string, readonly Knoten[]>;
+  /** Raw text of the files in `skripte`. */
+  texte: ReadonlyMap<string, string>;
+  /** Raw text of the English localisation (.yml), the interface (.gui, .gfx) and the entity files (.asset) by path. */
+  oberflaeche: ReadonlyMap<string, string>;
+  /** Raw text of the Lua files in `common/defines` by path. */
+  defines: ReadonlyMap<string, string>;
+  /** Text of a file in `texte` or `oberflaeche` without `#` comments, read once. */
+  bereinigt(datei: string): string;
   /** Paths of all `common/**.txt`, lower-case: the game reads them on a case-insensitive file system. */
   commonDateien: ReadonlySet<string>;
   /** Keys of `localisation/english`. */
@@ -24,6 +40,7 @@ export interface Kennungsart {
 }
 
 const SKRIPTORDNER = ['common', 'events', 'history'];
+const ANGRENZUNGEN = 'map/adjacency_rules.txt';
 const EREIGNIS_ARTEN = new Set([
   'country_event',
   'news_event',
@@ -35,12 +52,40 @@ const EREIGNIS_ARTEN = new Set([
 /** Reads the mod once for all kinds of identifiers. */
 export function lese(wurzel: string): Lesung {
   const skripte = new Map<string, readonly Knoten[]>();
-  for (const { datei, baum } of parseAlle(wurzel, SKRIPTORDNER)) skripte.set(datei, baum.knoten);
+  const texte = new Map<string, string>();
+  const einlesen = (datei: string): void => {
+    const text = lies(wurzel, datei);
+    texte.set(datei, text);
+    skripte.set(datei, parse(text).knoten);
+  };
+  for (const datei of dateien(wurzel, SKRIPTORDNER, ['.txt', '.gui', '.gfx'])) einlesen(datei);
+  if (existsSync(`${wurzel}/${ANGRENZUNGEN}`)) einlesen(ANGRENZUNGEN);
+
+  const oberflaeche = new Map<string, string>();
+  for (const datei of dateien(wurzel, ['interface'], ['.gui', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
+  for (const datei of dateien(wurzel, ['gfx/entities', 'gfx/models'], ['.asset', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
   const lokalisierung = new Set<string>();
-  for (const datei of dateien(wurzel, ['localisation/english'], ['.yml']))
-    for (const eintrag of liesLokalisierung(lies(wurzel, datei)).eintraege) lokalisierung.add(eintrag.schluessel);
+  for (const datei of dateien(wurzel, ['localisation/english'], ['.yml'])) {
+    const text = lies(wurzel, datei);
+    oberflaeche.set(datei, text);
+    for (const eintrag of liesLokalisierung(text).eintraege) lokalisierung.add(eintrag.schluessel);
+  }
+  const defines = new Map<string, string>();
+  for (const datei of dateien(wurzel, ['common/defines'], ['.lua'])) defines.set(datei, lies(wurzel, datei));
+  const bereinigt = new Map<string, string>();
   return {
     skripte,
+    texte,
+    oberflaeche,
+    defines,
+    bereinigt(datei) {
+      let text = bereinigt.get(datei);
+      if (text === undefined) {
+        text = ohneKommentare(texte.get(datei) ?? oberflaeche.get(datei) ?? '');
+        bereinigt.set(datei, text);
+      }
+      return text;
+    },
     commonDateien: new Set(dateien(wurzel, ['common'], ['.txt']).map(d => d.toLowerCase())),
     lokalisierung,
   };
@@ -78,6 +123,7 @@ const tagDatei: Kennungsart = {
           )
             funde.push({
               art: this.art,
+              fehler: 'fehlt',
               kennung: k.schluessel,
               datei,
               zeile: k.zeile,
@@ -101,7 +147,8 @@ const ereignisAufruf: Kennungsart = {
         if (EREIGNIS_ARTEN.has(k.schluessel)) {
           const id = typeof k.wert === 'string' ? k.wert : wert(k, 'id');
           if (id !== undefined && istKennung(id) && !definiert.has(id))
-            funde.push({ art: this.art, kennung: id, datei, zeile: k.zeile, was: id });
+            funde.push({ art: this.art,
+              fehler: 'fehlt', kennung: id, datei, zeile: k.zeile, was: id });
         }
         besuche(datei, kinder(k));
       }
@@ -120,7 +167,8 @@ const ereignisText: Kennungsart = {
     const funde: Fund[] = [];
     const pruefe = (datei: string, schluessel: string | undefined, zeile: number): void => {
       if (schluessel !== undefined && istKennung(schluessel) && !lesung.lokalisierung.has(schluessel))
-        funde.push({ art: this.art, kennung: schluessel, datei, zeile, was: schluessel });
+        funde.push({ art: this.art,
+              fehler: 'fehlt', kennung: schluessel, datei, zeile, was: schluessel });
     };
     for (const { datei, knoten } of ereignisse(lesung)) {
       if (wert(knoten, 'hidden') === 'yes') continue;
@@ -131,11 +179,14 @@ const ereignisText: Kennungsart = {
         if (k.schluessel === 'option') pruefe(datei, wert(k, 'name'), k.zeile);
       }
     }
-    return funde;
+    return [...funde, ...lokalisierungSkript(lesung)];
   },
 };
 
-export const ARTEN: readonly Kennungsart[] = [tagDatei, ereignisAufruf, ereignisText];
+export const ARTEN: readonly Kennungsart[] = [tagDatei, ereignisAufruf, ereignisText, ...SKRIPT_ARTEN, ...OBERFLAECHEN_ARTEN];
+
+/** The entry of a finding in the state of its kind: a missing identifier stands for itself. */
+export const eintrag = (fund: Fund): string => (fund.fehler === 'fehlt' ? fund.kennung : `${fund.kennung} [${fund.fehler}]`);
 
 /** Unresolved identifiers of all kinds, sorted by kind, identifier and file. */
 export function unaufgeloest(lesung: Lesung): Fund[] {
