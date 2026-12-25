@@ -63,7 +63,8 @@ export function lese(wurzel: string): Lesung {
 
   const oberflaeche = new Map<string, string>();
   for (const datei of dateien(wurzel, ['interface'], ['.gui', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
-  for (const datei of dateien(wurzel, ['gfx/entities', 'gfx/models'], ['.asset', '.gfx'])) oberflaeche.set(datei, lies(wurzel, datei));
+  for (const datei of dateien(wurzel, ['gfx/entities', 'gfx/models'], ['.asset', '.gfx']))
+    oberflaeche.set(datei, lies(wurzel, datei));
   const lokalisierung = new Set<string>();
   for (const datei of dateien(wurzel, ['localisation/english'], ['.yml'])) {
     const text = lies(wurzel, datei);
@@ -147,8 +148,7 @@ const ereignisAufruf: Kennungsart = {
         if (EREIGNIS_ARTEN.has(k.schluessel)) {
           const id = typeof k.wert === 'string' ? k.wert : wert(k, 'id');
           if (id !== undefined && istKennung(id) && !definiert.has(id))
-            funde.push({ art: this.art,
-              fehler: 'fehlt', kennung: id, datei, zeile: k.zeile, was: id });
+            funde.push({ art: this.art, fehler: 'fehlt', kennung: id, datei, zeile: k.zeile, was: id });
         }
         besuche(datei, kinder(k));
       }
@@ -167,8 +167,7 @@ const ereignisText: Kennungsart = {
     const funde: Fund[] = [];
     const pruefe = (datei: string, schluessel: string | undefined, zeile: number): void => {
       if (schluessel !== undefined && istKennung(schluessel) && !lesung.lokalisierung.has(schluessel))
-        funde.push({ art: this.art,
-              fehler: 'fehlt', kennung: schluessel, datei, zeile, was: schluessel });
+        funde.push({ art: this.art, fehler: 'fehlt', kennung: schluessel, datei, zeile, was: schluessel });
     };
     for (const { datei, knoten } of ereignisse(lesung)) {
       if (wert(knoten, 'hidden') === 'yes') continue;
@@ -183,10 +182,17 @@ const ereignisText: Kennungsart = {
   },
 };
 
-export const ARTEN: readonly Kennungsart[] = [tagDatei, ereignisAufruf, ereignisText, ...SKRIPT_ARTEN, ...OBERFLAECHEN_ARTEN];
+export const ARTEN: readonly Kennungsart[] = [
+  tagDatei,
+  ereignisAufruf,
+  ereignisText,
+  ...SKRIPT_ARTEN,
+  ...OBERFLAECHEN_ARTEN,
+];
 
 /** The entry of a finding in the state of its kind: a missing identifier stands for itself. */
-export const eintrag = (fund: Fund): string => (fund.fehler === 'fehlt' ? fund.kennung : `${fund.kennung} [${fund.fehler}]`);
+export const eintrag = (fund: Fund): string =>
+  fund.fehler === 'fehlt' ? fund.kennung : `${fund.kennung} [${fund.fehler}]`;
 
 /** Unresolved identifiers of all kinds, sorted by kind, identifier and file. */
 export function unaufgeloest(lesung: Lesung): Fund[] {

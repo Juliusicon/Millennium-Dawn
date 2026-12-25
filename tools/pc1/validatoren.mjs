@@ -35,7 +35,16 @@ function zeilen(befehl, args) {
 }
 
 function pythonWerkzeuge(basis) {
-  const geaendert = zeilen('git', ['diff', '--name-only', '--diff-filter=d', '--no-renames', basis, 'HEAD', '--', 'tools/*.py']);
+  const geaendert = zeilen('git', [
+    'diff',
+    '--name-only',
+    '--diff-filter=d',
+    '--no-renames',
+    basis,
+    'HEAD',
+    '--',
+    'tools/*.py',
+  ]);
   if (geaendert.length === 0) {
     console.log('Keine Python-Werkzeuge geändert.');
     return 0;
@@ -61,7 +70,12 @@ process.exit(
   await pruefe({
     wurzel,
     ziel: values.aufgabe,
-    umgebung: { PATH, PYTHONUTF8: '1', MD_NO_CACHE: '1', MD_MAX_WORKERS: String(Math.max(1, Math.floor(budget / PARALLEL))) },
+    umgebung: {
+      PATH,
+      PYTHONUTF8: '1',
+      MD_NO_CACHE: '1',
+      MD_MAX_WORKERS: String(Math.max(1, Math.floor(budget / PARALLEL))),
+    },
     parallel: PARALLEL,
     stichprobe,
     stichprobeMuster: /^val-/,

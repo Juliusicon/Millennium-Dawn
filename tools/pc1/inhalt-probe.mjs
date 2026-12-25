@@ -12,7 +12,9 @@ const git = (ordner, args, env = process.env) =>
 
 const sekunden = await mitArbeitskopie(wurzel, async ({ ordner }) => {
   const basis = git(ordner, ['merge-base', 'HEAD', PR_KOPF]);
-  const neu = git(ordner, ['diff', '--name-only', '--diff-filter=A', '--no-renames', basis, PR_KOPF]).split('\n').filter(Boolean);
+  const neu = git(ordner, ['diff', '--name-only', '--diff-filter=A', '--no-renames', basis, PR_KOPF])
+    .split('\n')
+    .filter(Boolean);
   if (neu.length === 0) throw new Error(`inhalt-probe: ${PR_KOPF} adds no files against ${basis}`);
   git(ordner, ['checkout', PR_KOPF, '--', ...neu]);
 
@@ -24,9 +26,18 @@ const sekunden = await mitArbeitskopie(wurzel, async ({ ordner }) => {
   }
   git(ordner, ['add', '--', ...neu]);
   const name = { GIT_AUTHOR_NAME: 'inhalt-probe', GIT_AUTHOR_EMAIL: 'inhalt-probe@localhost' };
-  const env = { ...process.env, ...name, GIT_COMMITTER_NAME: name.GIT_AUTHOR_NAME, GIT_COMMITTER_EMAIL: name.GIT_AUTHOR_EMAIL };
+  const env = {
+    ...process.env,
+    ...name,
+    GIT_COMMITTER_NAME: name.GIT_AUTHOR_NAME,
+    GIT_COMMITTER_EMAIL: name.GIT_AUTHOR_EMAIL,
+  };
   const baum = git(ordner, ['write-tree']);
-  git(ordner, ['update-ref', 'HEAD', git(ordner, ['commit-tree', baum, '-p', 'HEAD', '-m', `inhalt-probe ${lauf}`], env)]);
+  git(ordner, [
+    'update-ref',
+    'HEAD',
+    git(ordner, ['commit-tree', baum, '-p', 'HEAD', '-m', `inhalt-probe ${lauf}`], env),
+  ]);
 
   const start = performance.now();
   const r = spawnSync(process.execPath, ['tools/pc1/validatoren.mjs', '--stichprobe', '0'], {

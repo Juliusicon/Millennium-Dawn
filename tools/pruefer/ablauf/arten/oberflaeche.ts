@@ -48,7 +48,8 @@ function definitionen(datei: string, roh: string): SpriteDef[] {
     const auf = m.index + m[0].length - 1;
     const zu = schliessende(leer, auf);
     const zeilenEnde = text.indexOf('\n', m.index);
-    const ausschnitt = zu >= 0 ? text.slice(auf + 1, zu) : text.slice(auf + 1, zeilenEnde >= 0 ? zeilenEnde : auf + 201);
+    const ausschnitt =
+      zu >= 0 ? text.slice(auf + 1, zu) : text.slice(auf + 1, zeilenEnde >= 0 ? zeilenEnde : auf + 201);
     const name = GFX_NAME.exec(ausschnitt);
     if (name === null) continue;
     const textur = GFX_TEXTUR.exec(ausschnitt);
@@ -71,7 +72,9 @@ const spriteCache = new WeakMap<Lesung, Sprites>();
 function vanillaPfade(): Map<string, string[][]> {
   const pfade = new Map<string, string[][]>();
   let eintraege: string[][] = [];
-  for (const roh of readFileSync(new URL('../../../validation/vanilla_ui_paths.txt', import.meta.url), 'utf8').split(/\r\n|\n|\r/)) {
+  for (const roh of readFileSync(new URL('../../../validation/vanilla_ui_paths.txt', import.meta.url), 'utf8').split(
+    /\r\n|\n|\r/,
+  )) {
     if (roh.startsWith('\t')) eintraege.push(felder(roh));
     else if (roh.trim() !== '' && !roh.startsWith('#')) {
       eintraege = [];
@@ -114,8 +117,14 @@ function sprites(lesung: Lesung): Sprites {
 }
 
 const WERT = '(?:"(GFX_[^"\\[]+)"|(GFX_[A-Za-z0-9_.@-]+))';
-const ci = (wort: string): string => Array.from(wort).map(b => `[${b.toLowerCase()}${b.toUpperCase()}]`).join('');
-const GUI_BEZUG = new RegExp(`\\b(?:${['spriteType', 'quadTextureSprite', 'background'].map(ci).join('|')})\\s*=\\s*${WERT}`, 'g');
+const ci = (wort: string): string =>
+  Array.from(wort)
+    .map(b => `[${b.toLowerCase()}${b.toUpperCase()}]`)
+    .join('');
+const GUI_BEZUG = new RegExp(
+  `\\b(?:${['spriteType', 'quadTextureSprite', 'background'].map(ci).join('|')})\\s*=\\s*${WERT}`,
+  'g',
+);
 const BILD_BEZUG = new RegExp(`\\bimage\\s*=\\s*${WERT}`, 'g');
 const SCHLUESSEL_BEZUG = new RegExp(`\\blocalization_key\\s*=\\s*${WERT}`, 'g');
 const FLAGGEN_SPRITE = /^GFX_(?:flag_|.*_flag$|.*_coat_of_arms$|.*_shield$)/i;
@@ -163,7 +172,8 @@ function alleBezuege(lesung: Lesung): Bezuege {
   const vanillaNamen = vanillaGui();
   const guiBezuege: Bezug[] = [];
   for (const [datei, roh] of lesung.oberflaeche)
-    if (datei.startsWith('interface/') && datei.endsWith('.gui')) guiBezuege.push(...bezuege(ohneGfxKommentare(roh), datei, GUI_BEZUG));
+    if (datei.startsWith('interface/') && datei.endsWith('.gui'))
+      guiBezuege.push(...bezuege(ohneGfxKommentare(roh), datei, GUI_BEZUG));
   const ueberschrieben = new Map<string, Set<string>>();
   for (const b of guiBezuege)
     if (vanillaNamen.has(dateiname(b.datei))) {
@@ -179,7 +189,8 @@ function alleBezuege(lesung: Lesung): Bezuege {
     muss.push(b);
   }
   for (const datei of lesung.texte.keys()) {
-    if (nurOrdner(datei, 'common/scripted_guis') && datei.endsWith('.txt')) muss.push(...bezuege(lesung.bereinigt(datei), datei, BILD_BEZUG));
+    if (nurOrdner(datei, 'common/scripted_guis') && datei.endsWith('.txt'))
+      muss.push(...bezuege(lesung.bereinigt(datei), datei, BILD_BEZUG));
     if (nurOrdner(datei, 'common/scripted_localisation') && datei.endsWith('.txt'))
       muss.push(...bezuege(lesung.bereinigt(datei), datei, SCHLUESSEL_BEZUG));
   }
@@ -210,7 +221,8 @@ const GFX_NAME_GEZITTERT = /name\s*=\s*"(GFX_\w+)"/g;
 function gfxNamen(lesung: Lesung): Set<string> {
   const namen = new Set<string>();
   for (const [datei, roh] of lesung.oberflaeche)
-    if (datei.startsWith('interface/') && datei.endsWith('.gfx')) for (const m of roh.matchAll(GFX_NAME_GEZITTERT)) namen.add(m[1] ?? '');
+    if (datei.startsWith('interface/') && datei.endsWith('.gfx'))
+      for (const m of roh.matchAll(GFX_NAME_GEZITTERT)) namen.add(m[1] ?? '');
   return namen;
 }
 
@@ -230,7 +242,9 @@ interface Upgrade {
 
 function upgrades(lesung: Lesung): Upgrade[] {
   const liste: Upgrade[] = [];
-  for (const datei of [...lesung.texte.keys()].filter(d => nurOrdner(d, AGENTUR_ORDNER) && d.endsWith('.txt')).sort(vergleich)) {
+  for (const datei of [...lesung.texte.keys()]
+    .filter(d => nurOrdner(d, AGENTUR_ORDNER) && d.endsWith('.txt'))
+    .sort(vergleich)) {
     const text = lesung.bereinigt(datei);
     const treffer = [...text.matchAll(UPGRADE)];
     treffer.forEach((m, i) => {
@@ -253,7 +267,11 @@ const spriteArt: Kennungsart = {
     const gemeldet = new Set<string>();
     const pruefeBezug = (b: Bezug, menge: ReadonlySet<string>, wo: string): void => {
       if (menge.has(b.sprite) || FLAGGEN_SPRITE.test(b.sprite)) return;
-      zeigt(b, b.sprite, `${wo}: undefined sprite ${b.sprite}${verloren.has(b.sprite) ? ' (an override drops it)' : ''}`);
+      zeigt(
+        b,
+        b.sprite,
+        `${wo}: undefined sprite ${b.sprite}${verloren.has(b.sprite) ? ' (an override drops it)' : ''}`,
+      );
     };
     for (const b of alleBezuege(lesung).muss) {
       const nurEnglisch = b.datei.endsWith('.yml');
@@ -266,13 +284,28 @@ const spriteArt: Kennungsart = {
     for (const d of defs) nachName.set(d.name, [...(nachName.get(d.name) ?? []), d]);
     for (const [name, stellen] of nachName)
       if (stellen.length > 1)
-        funde.push(fund(this.art, 'doppelt', name, { datei: stellen[0]?.datei ?? '', zeile: 0 }, `${name} defined ${stellen.length} times`));
+        funde.push(
+          fund(
+            this.art,
+            'doppelt',
+            name,
+            { datei: stellen[0]?.datei ?? '', zeile: 0 },
+            `${name} defined ${stellen.length} times`,
+          ),
+        );
     const nachKlein = new Map<string, string[]>();
-    for (const name of nachName.keys()) nachKlein.set(name.toLowerCase(), [...(nachKlein.get(name.toLowerCase()) ?? []), name]);
+    for (const name of nachName.keys())
+      nachKlein.set(name.toLowerCase(), [...(nachKlein.get(name.toLowerCase()) ?? []), name]);
     for (const namen of nachKlein.values())
       if (namen.length > 1)
         funde.push(
-          fund(this.art, 'doppelt', namen.sort(vergleich).join(' / '), { datei: nachName.get(namen[0] ?? '')?.[0]?.datei ?? '', zeile: 0 }, 'names differ only in case'),
+          fund(
+            this.art,
+            'doppelt',
+            namen.sort(vergleich).join(' / '),
+            { datei: nachName.get(namen[0] ?? '')?.[0]?.datei ?? '', zeile: 0 },
+            'names differ only in case',
+          ),
         );
 
     const eintragMio = (token: string, stelle: Stelle, was: string): void => {
@@ -292,12 +325,22 @@ const spriteArt: Kennungsart = {
           if (typeof org.wert === 'string' || org.schluessel === '') continue;
           let liste: Knoten | undefined;
           wandere(kinder(org), k => {
-            if (liste === undefined && k.schluessel === 'equipment_type' && k.op === '=' && typeof k.wert !== 'string') liste = k;
+            if (liste === undefined && k.schluessel === 'equipment_type' && k.op === '=' && typeof k.wert !== 'string')
+              liste = k;
           });
           if (liste === undefined) continue;
           for (const t of kinder(liste))
-            if (t.schluessel === '' && typeof t.wert === 'string' && /^[A-Za-z0-9_]+$/.test(t.wert) && !gruppen.has(t.wert))
-              eintragMio(`GFX_military_industrial_organization_${t.wert}`, { datei, zeile: t.zeile }, `MIO equipment_type ${t.wert} has no sprite`);
+            if (
+              t.schluessel === '' &&
+              typeof t.wert === 'string' &&
+              /^[A-Za-z0-9_]+$/.test(t.wert) &&
+              !gruppen.has(t.wert)
+            )
+              eintragMio(
+                `GFX_military_industrial_organization_${t.wert}`,
+                { datei, zeile: t.zeile },
+                `MIO equipment_type ${t.wert} has no sprite`,
+              );
         }
 
     for (const [datei, baum] of lesung.skripte)
@@ -305,16 +348,20 @@ const spriteArt: Kennungsart = {
         for (const trait of baum) {
           if (typeof trait.wert === 'string' || trait.schluessel === '') continue;
           const bild = kindWert(trait, 'icon') ?? `GFX_${trait.schluessel}`;
-          if (!definiert.has(bild)) zeigt({ datei, zeile: trait.zeile }, bild, `scientist trait ${trait.schluessel} has no medal sprite`);
+          if (!definiert.has(bild))
+            zeigt({ datei, zeile: trait.zeile }, bild, `scientist trait ${trait.schluessel} has no medal sprite`);
         }
 
     const agenturSprites = gfxNamen(lesung);
     for (const u of upgrades(lesung)) {
       const stelle = { datei: u.datei, zeile: u.zeile };
-      if (u.bild === undefined) funde.push(fund(this.art, 'fehlt', `${u.name} picture`, stelle, `upgrade ${u.name} has no picture`));
+      if (u.bild === undefined)
+        funde.push(fund(this.art, 'fehlt', `${u.name} picture`, stelle, `upgrade ${u.name} has no picture`));
       else if (!agenturSprites.has(u.bild)) zeigt(stelle, u.bild, `upgrade ${u.name} picture ${u.bild}`);
     }
-    for (const datei of [...lesung.texte.keys()].filter(d => /^(common|events|history)\/.*\.txt$/.test(d)).sort(vergleich)) {
+    for (const datei of [...lesung.texte.keys()]
+      .filter(d => /^(common|events|history)\/.*\.txt$/.test(d))
+      .sort(vergleich)) {
       const text = lesung.bereinigt(datei);
       if (!text.includes('create_intelligence_agency')) continue;
       for (const m of text.matchAll(AGENTUR_ANLEGEN)) {
@@ -352,7 +399,8 @@ const schrift: Kennungsart = {
       const text = ohneGfxKommentare(roh);
       for (const m of text.matchAll(SCHRIFT_BEZUG)) {
         const name = m[1] ?? '';
-        if (!definiert.has(name)) funde.push(fund(this.art, 'fehlt', name, { datei, zeile: zeileVon(text, m.index) }, `font = "${name}"`));
+        if (!definiert.has(name))
+          funde.push(fund(this.art, 'fehlt', name, { datei, zeile: zeileVon(text, m.index) }, `font = "${name}"`));
       }
     }
     return funde;
@@ -399,16 +447,29 @@ const agenturUpgrade: Kennungsart = {
     const bekannt = new Set<string>();
     const funde: Fund[] = [];
     for (const u of liste) {
-      if (bekannt.has(u.name)) funde.push(fund(this.art, 'doppelt', u.name, { datei: u.datei, zeile: u.zeile }, `upgrade ${u.name} defined twice`));
+      if (bekannt.has(u.name))
+        funde.push(
+          fund(this.art, 'doppelt', u.name, { datei: u.datei, zeile: u.zeile }, `upgrade ${u.name} defined twice`),
+        );
       bekannt.add(u.name);
     }
-    for (const datei of [...lesung.texte.keys()].filter(d => /^(common|events|history)\/.*\.txt$/.test(d)).sort(vergleich)) {
+    for (const datei of [...lesung.texte.keys()]
+      .filter(d => /^(common|events|history)\/.*\.txt$/.test(d))
+      .sort(vergleich)) {
       const text = lesung.bereinigt(datei);
       if (!text.includes('upgrade_intelligence_agency')) continue;
       for (const m of text.matchAll(UPGRADE_AUFRUF)) {
         const name = m[1] ?? '';
         if (!bekannt.has(name))
-          funde.push(fund(this.art, 'fehlt', name, { datei, zeile: zeileVon(text, m.index) }, `upgrade_intelligence_agency ${name}`));
+          funde.push(
+            fund(
+              this.art,
+              'fehlt',
+              name,
+              { datei, zeile: zeileVon(text, m.index) },
+              `upgrade_intelligence_agency ${name}`,
+            ),
+          );
       }
     }
     return funde;
@@ -467,7 +528,8 @@ const VANILLA_FENSTER = new Set([
   'usa_congress_decision_ui_window',
 ]);
 const VORLAGEN_MARKEN = ['_TAG_', '_PLACEHOLDER_', '_TEMPLATE_'];
-const istVorlage = (name: string): boolean => name.endsWith('_') || name.includes('[?') || VORLAGEN_MARKEN.some(m => name.includes(m));
+const istVorlage = (name: string): boolean =>
+  name.endsWith('_') || name.includes('[?') || VORLAGEN_MARKEN.some(m => name.includes(m));
 const TRIGGER_BEZUG = /\[!([A-Za-z_][A-Za-z0-9_]*)\]/g;
 const VARIABLEN_SCHREIBEN =
   /\b(?:set_global_variable|set_variable|add_to_variable|subtract_from_variable|multiply_variable|divide_variable|clamp_variable|round_variable)\s*=\s*\{\s*(?:var\s*=\s*)?((?:global\.|ROOT\.|PREV\.|THIS\.|FROM\.|OWNER\.|CONTROLLER\.|[A-Z]{2,4}\.)?[A-Za-z_][A-Za-z0-9_]*)/g;
@@ -518,7 +580,10 @@ function sguiBloecke(lesung: Lesung): SguiBlock[] {
               for (const liste of feld.wert)
                 if (typeof liste.wert !== 'string' && liste.schluessel !== '')
                   for (const k of liste.wert)
-                    if ((k.schluessel === 'entry_container' || k.schluessel === 'country_scope_entry_container') && typeof k.wert === 'string')
+                    if (
+                      (k.schluessel === 'entry_container' || k.schluessel === 'country_scope_entry_container') &&
+                      typeof k.wert === 'string'
+                    )
                       eintrag.eintraege.push({ feld: k.schluessel, wert: k.wert, zeile: k.zeile });
           }
           bloecke.push(eintrag);
@@ -564,38 +629,70 @@ const guiElement: Kennungsart = {
       for (const [schluessel, h] of b.handlers) {
         triggerNamen.add(schluessel);
         if (!elemente.has(h.elem) && !h.elem.includes('[') && !h.elem.includes(']'))
-          melde(`${b.name} ${schluessel}`, { datei: b.datei, zeile: h.zeile }, `scripted GUI ${b.name}: no element ${h.elem} for ${schluessel}`);
+          melde(
+            `${b.name} ${schluessel}`,
+            { datei: b.datei, zeile: h.zeile },
+            `scripted GUI ${b.name}: no element ${h.elem} for ${schluessel}`,
+          );
       }
       if (b.windowName !== undefined && !fenster.has(b.windowName) && !VANILLA_FENSTER.has(b.windowName.toLowerCase()))
-        melde(`${b.name} window ${b.windowName}`, { datei: b.datei, zeile: b.zeile }, `scripted GUI ${b.name}: window_name ${b.windowName}`);
+        melde(
+          `${b.name} window ${b.windowName}`,
+          { datei: b.datei, zeile: b.zeile },
+          `scripted GUI ${b.name}: window_name ${b.windowName}`,
+        );
       for (const e of b.eintraege)
         if (!behaelter.has(e.wert) && !istVorlage(e.wert))
-          melde(`${b.name} ${e.feld} ${e.wert}`, { datei: b.datei, zeile: e.zeile }, `scripted GUI ${b.name}: ${e.feld} ${e.wert}`);
+          melde(
+            `${b.name} ${e.feld} ${e.wert}`,
+            { datei: b.datei, zeile: e.zeile },
+            `scripted GUI ${b.name}: ${e.feld} ${e.wert}`,
+          );
       if (b.contextType !== undefined && !KONTEXT_TYPEN.has(b.contextType))
-        melde(`${b.name} context ${b.contextType}`, { datei: b.datei, zeile: b.zeile }, `scripted GUI ${b.name}: context_type ${b.contextType}`);
+        melde(
+          `${b.name} context ${b.contextType}`,
+          { datei: b.datei, zeile: b.zeile },
+          `scripted GUI ${b.name}: context_type ${b.contextType}`,
+        );
     }
     for (const [datei, roh] of lesung.oberflaeche)
       if (datei.endsWith('.yml'))
         for (const m of roh.matchAll(TRIGGER_BEZUG)) {
           const name = m[1] ?? '';
-          if (!triggerNamen.has(name)) melde(`[!${name}]`, { datei, zeile: zeileVon(roh, m.index) }, `[!${name}] has no scripted GUI trigger`);
+          if (!triggerNamen.has(name))
+            melde(`[!${name}]`, { datei, zeile: zeileVon(roh, m.index) }, `[!${name}] has no scripted GUI trigger`);
         }
 
-    const mitDirty = bloecke.filter(b => b.dirty !== undefined && b.dirty !== 'yes' && b.dirty !== 'no' && !b.dirty.includes('[') && !b.dirty.includes(']'));
+    const mitDirty = bloecke.filter(
+      b =>
+        b.dirty !== undefined &&
+        b.dirty !== 'yes' &&
+        b.dirty !== 'no' &&
+        !b.dirty.includes('[') &&
+        !b.dirty.includes(']'),
+    );
     if (mitDirty.length > 0) {
       const geschrieben = new Set<string>();
       const global = new Set<string>();
       for (const [datei, text] of lesung.texte) {
         if (!datei.endsWith('.txt') || !(datei.startsWith('common/') || datei.startsWith('events/'))) continue;
-        for (const m of text.matchAll(VARIABLEN_SCHREIBEN)) geschrieben.add((m[1] ?? '').slice((m[1] ?? '').lastIndexOf('.') + 1));
+        for (const m of text.matchAll(VARIABLEN_SCHREIBEN))
+          geschrieben.add((m[1] ?? '').slice((m[1] ?? '').lastIndexOf('.') + 1));
         for (const m of text.replace(DIRTY_GLOBAL, '').matchAll(GLOBAL_BEZUG)) global.add(m[1] ?? '');
       }
       for (const b of mitDirty) {
         const d = b.dirty ?? '';
         if (TIMER_GLOBALS.has(d)) continue;
         const basis = d.slice(d.lastIndexOf('.') + 1);
-        const tot = d.startsWith('global.') ? !geschrieben.has(basis) && !global.has(basis) : !global.has(basis) && !geschrieben.has(basis);
-        if (tot) melde(`${b.name} dirty ${d}`, { datei: b.datei, zeile: b.zeile }, `scripted GUI ${b.name}: dirty ${d} is never written`);
+        const tot = d.startsWith('global.')
+          ? !geschrieben.has(basis) && !global.has(basis)
+          : !global.has(basis) && !geschrieben.has(basis);
+        if (tot)
+          melde(
+            `${b.name} dirty ${d}`,
+            { datei: b.datei, zeile: b.zeile },
+            `scripted GUI ${b.name}: dirty ${d} is never written`,
+          );
       }
     }
     return funde;
