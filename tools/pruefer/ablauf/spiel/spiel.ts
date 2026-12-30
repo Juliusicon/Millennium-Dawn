@@ -69,10 +69,10 @@ function wert(args: string[], name: string): string | undefined {
 }
 
 function basisStand(angabe: string | undefined): string {
-  for (const ref of [angabe, 'refs/belege/main', 'origin/main'])
+  for (const ref of [angabe, 'origin/main'])
     if (ref !== undefined && gitOk(wurzel, 'rev-parse', '--verify', '-q', ref))
       return git(wurzel, 'rev-parse', ref).trim();
-  throw new Error('Kein main-Stand gefunden (--basis <ref>, refs/belege/main oder origin/main)');
+  throw new Error('Kein main-Stand gefunden (--basis <ref> oder origin/main)');
 }
 
 function geaendert(basis: string): string[] {
