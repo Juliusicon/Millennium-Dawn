@@ -18,7 +18,7 @@ Gedacht ist er für Leute, die Millennium Dawn mögen und es flüssiger und tief
 - **Geht heute:** die ganze Mod wie im Original, dazu billigere Ziel-Entscheidungen, Wirtschaftsrechnung, KI-Auswertung und Oberfläche sowie zusammengelegte Startgeschwader Russlands (Kürzel `SOV`). Bei Schiffen sind Träger und Hubschrauberträger begrenzt.
 - **Geht noch nicht:** eigene Bäume für Mexiko und Argentinien, Depots außerhalb der Ukraine, die übrigen Grenzen für Schiffe, Panzer und Flugzeuge. Das alles ist geplant, aber nicht fertig.
 - **Als Nächstes:** Die übrigen Prüfer in Python weichen einem Abgleich in TypeScript, der die Mod als Ganzes liest (#134). Baureif sind daneben die Geschwader der USA (#36), Grenzen für Zerstörer (#77), ein Messwerkzeug für Fokusbäume (#32) und das Grundgerüst für Mexiko (#93).
-- **Plan:** Was entschieden ist, steht in `docs/entscheidungen.md`. Der Weg dahin liegt in den Issues des Forks, je Vorhaben ein Ober-Issue. Wie gebaut, geprüft und gemergt wird, steht in game-slop `docs/stack.md`.
+- **Plan:** Was entschieden ist, steht in `docs/entscheidungen.md`. Der Weg dahin liegt in den Issues des Forks, je Vorhaben ein Ober-Issue. Wie gebaut, geprüft und gemergt wird, steht in `D:/Claude/docs/stack.md`.
 
 ## Stack
 
