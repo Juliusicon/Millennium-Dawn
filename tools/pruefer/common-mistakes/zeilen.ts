@@ -46,7 +46,7 @@ const RE_LOGGED_EFFECT_BLOCK_OPEN = re(
 const OPTION_NON_EFFECT_KEYS = new Set(['name', 'log', 'trigger', 'ai_chance']);
 const RE_ALLOWED_OPEN_WB = re(String.raw`\ballowed\s*=\s*\{`);
 const RE_POSSIBLE_OPEN_WB = re(String.raw`\bpossible\s*=\s*\{`);
-export const RE_IS_X_NATION = re(String.raw`\bis_([a-z][a-z_]*_)?nation\s*=\s*yes\b`);
+const RE_IS_X_NATION = re(String.raw`\bis_([a-z][a-z_]*_)?nation\s*=\s*yes\b`);
 const RE_ON_HOOK_OPEN = re(String.raw`\bon_(add|remove)\s*=\s*\{`);
 const RE_ADD_TO_GLOBAL_ARRAY = re(String.raw`add_to_array\s*=\s*\{\s*(?:array\s*=\s*)?(global\.\w+)`);
 const RE_REMOVE_FROM_GLOBAL_ARRAY = re(String.raw`remove_from_array\s*=\s*\{\s*(?:array\s*=\s*)?(global\.\w+)`);

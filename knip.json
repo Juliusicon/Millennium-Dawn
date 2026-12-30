@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "tools/pruefer/pruefe.ts",
+    "tools/pruefer/ablauf/adapter.ts",
+    "tools/pruefer/ablauf/spiel/spiel.ts",
+    "tools/pruefer/ablauf/spiel/tage.ts",
+    "tools/pruefer/tests/*.test.ts"
+  ],
+  "project": ["tools/pruefer/**/*.ts"],
+  "ignoreBinaries": ["tasklist"],
+  "ignoreDependencies": ["defu", "vite", "@juliusicon/pruefen", "@typescript/native", "prettier-plugin-astro"]
+}

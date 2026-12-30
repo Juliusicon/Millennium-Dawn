@@ -9,7 +9,7 @@ const istObjekt = (w: unknown): w is Record<string, unknown> =>
 let geladen: Record<string, unknown> | undefined;
 
 /** One section entry of validation_config.json in the tool checkout, as validation_config() of shared_utils.py reads it. */
-export function konfig(pruefer: string, schluessel: string): unknown {
+function konfig(pruefer: string, schluessel: string): unknown {
   if (geladen === undefined) {
     const daten: unknown = JSON.parse(readFileSync(DATEI, 'utf8'));
     if (!istObjekt(daten) || daten['version'] !== VERSION)

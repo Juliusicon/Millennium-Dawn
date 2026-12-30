@@ -110,10 +110,10 @@ export function checkFocusAvailableAlwaysNo(src: Quelle, k: Kontext): Fund[] {
   return funde;
 }
 
-export type Rahmen = 'neutral' | 'reset' | 'foreign' | 'tooltip' | 'inapplicable';
+type Rahmen = 'neutral' | 'reset' | 'foreign' | 'tooltip' | 'inapplicable';
 
 /** How a `<opener> = { ... }` block changes the country scope (_scope_frame_kind). */
-export function scopeFrameKind(opener: string | null, ownerTag: string | null = null): Rahmen {
+function scopeFrameKind(opener: string | null, ownerTag: string | null = null): Rahmen {
   if (opener === null || LOGIC_SCOPE_TOKENS.has(opener)) return 'neutral';
   if (OWNER_RESET_SCOPE_TOKENS.has(opener) || (ownerTag && opener === ownerTag)) return 'reset';
   if (FOREIGN_COUNTRY_SCOPE_TOKENS.has(opener)) return 'foreign';
@@ -221,7 +221,7 @@ function ownerScopeEventSends(text: string, ownerTag: string | null): string[] {
 }
 
 /** Follows a sent event and its chained sends for owner-scope war; the chain down to the war, or null. */
-export function eventChainLeadsToWar(
+function eventChainLeadsToWar(
   id: string,
   ownerTag: string | null,
   k: Kontext,

@@ -50,7 +50,7 @@ function dirText(mod: string, ...teile: string[]): string | null {
 }
 
 /** Tokens script_enum_equipment_bonus_type accepts, from common/script_enums.txt, or null when unreadable. */
-export function readEquipmentBonusEnum(mod: string): Set<string> | null {
+function readEquipmentBonusEnum(mod: string): Set<string> | null {
   let text: string;
   try {
     text = ohneKommentare(liesText(join(mod, 'common', 'script_enums.txt')).replace(/^\uFEFF/, ''));
@@ -62,7 +62,7 @@ export function readEquipmentBonusEnum(mod: string): Set<string> | null {
 }
 
 /** Every equipment id the engine ends up with from common/units/equipment/, clones included, or null. */
-export function readEquipmentNames(mod: string): Set<string> | null {
+function readEquipmentNames(mod: string): Set<string> | null {
   const roh = dirText(mod, 'common', 'units', 'equipment');
   if (roh === null) return null;
   const text = ohneKommentare(roh);
@@ -93,7 +93,7 @@ function tabEintraege(mod: string, ordner: string): Set<string> | null {
 }
 
 /** Definition block texts for country_event/news_event in content (_iter_event_definitions). */
-export function* iterEventDefinitions(content: string): Generator<string> {
+function* iterEventDefinitions(content: string): Generator<string> {
   const blank = splitlines(content).map(codeForDepth).join('\n');
   let blockEnde = 0;
   for (const offen of RE_EVENT_DEFINITION_OPEN.finditer(blank)) {

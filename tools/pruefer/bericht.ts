@@ -72,7 +72,7 @@ export function berichtText(
 }
 
 /** The JSON sidecar as Python's `json.dumps(..., indent=2)` writes it (non-ASCII escaped). */
-export function sidecar(befunde: readonly Befund[]): string {
+function sidecar(befunde: readonly Befund[]): string {
   const liste = befunde.map(({ severity, category, message, file, line }) => ({
     severity,
     category,

@@ -19,6 +19,7 @@
     "eslint-config-prettier": "10.2.0",
     "globals": "17.15.0",
     "jscpd": "^5.0.16",
+    "knip": "6.56.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
