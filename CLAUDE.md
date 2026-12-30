@@ -17,8 +17,8 @@ Gedacht ist er für Leute, die Millennium Dawn mögen und es flüssiger und tief
 
 - **Geht heute:** die ganze Mod wie im Original, dazu billigere Ziel-Entscheidungen, Wirtschaftsrechnung, KI-Auswertung und Oberfläche sowie zusammengelegte Startgeschwader Russlands (Kürzel `SOV`). Bei Schiffen sind Träger und Hubschrauberträger begrenzt.
 - **Geht noch nicht:** eigene Bäume für Mexiko und Argentinien, Depots außerhalb der Ukraine, die übrigen Grenzen für Schiffe, Panzer und Flugzeuge. Das alles ist geplant, aber nicht fertig.
-- **Als Nächstes:** Die Prüfer in Python weichen einem Abgleich in TypeScript, der die Mod als Ganzes liest. Danach geht es an die Inhalte.
-- **Plan:** Was entschieden ist, steht in `docs/entscheidungen.md`. Der Weg dahin liegt in den Issues des Forks, je Vorhaben ein Ober-Issue.
+- **Als Nächstes:** Die übrigen Prüfer in Python weichen einem Abgleich in TypeScript, der die Mod als Ganzes liest (#134). Baureif sind daneben die Geschwader der USA (#36), Grenzen für Zerstörer (#77), ein Messwerkzeug für Fokusbäume (#32) und das Grundgerüst für Mexiko (#93).
+- **Plan:** Was entschieden ist, steht in `docs/entscheidungen.md`. Der Weg dahin liegt in den Issues des Forks, je Vorhaben ein Ober-Issue. Wie gebaut, geprüft und gemergt wird, steht in game-slop `docs/stack.md`.
 
 ## Stack
 
@@ -43,7 +43,7 @@ So wird aus einem Fokus ein Spielzug:
 
 - `common/`, `events/`, `history/`, `interface/`, `gfx/`, `localisation/`, `map/`: Spieldaten.
 - `tools/validation/` Prüfer des Originals. `tools/analysis/` Messen und Berichte. `tools/pruefer/` Prüfer des Forks, Register in `liste.ts`.
-- `tools/pc1/`, `pruefung.json`, `belege.json`, `vite.config.ts`, `vendor/`: Prüflauf des Forks.
+- `vendor/`, `pruefung.json`: gemeinsame Bausteine und die Einstellung der Ablauf-Prüfung. Die Schritte der CI stehen in `D:/Tools/bauweg/projekte/Millennium-Dawn.json`.
 - `.claude/docs/` Nachschlagewerk zum Paradox-Skript, vom Original. Eigen ist nur `focus-tree-standard.md`.
 - `D:/HOI4-MD-Performance`: Profiler, der im laufenden Spiel misst, wo die Zeit bleibt.
 
@@ -63,9 +63,9 @@ So wird aus einem Fokus ein Spielzug:
 ## So schadest du dir hier
 
 1. **Das Original berühren.** Ein PR, Push oder Kommentar dort geht an fremde Leute und lässt sich nicht zurückholen. Alles bleibt im Fork, `gh` immer mit `-R Juliusicon/Millennium-Dawn`. Nur auf Wort des Nutzers geht etwas ans Original,
-   und dann ohne die Dateien des Forks (Prüflauf, `tools/pc1/`, `vendor/`, unsere Zeilen in `package.json`).
+   und dann ohne die Dateien des Forks (`tools/pruefer/`, `vendor/`, `pruefung.json`, unser `ci.yml` und unsere Zeilen in `package.json`).
 2. **Im Spielordner arbeiten.** `D:/Millennium-Dawn` ist zugleich die Mod, die das Spiel lädt. Ein halber Stand dort macht das Spiel kaputt. Nimm eine Arbeitskopie.
-3. **Fremde Workflows mitnehmen.** Die Workflows des Originals laufen auf GitHub-Rechnern. Bringt ein Abgleich neue mit, schalte sie sofort ab.
+3. **Fremde Workflows mitnehmen.** Die Workflows des Originals laufen auf GitHub-Rechnern. Bei uns läuft nur `ci.yml`, die übrigen sind auf GitHub abgeschaltet. Bringt ein Abgleich neue mit, schalte sie sofort ab.
 4. **Einem grünen Validator ohne `--strict` glauben.** Die Python-Prüfer enden dann auch bei Fehlern mit 0.
 5. **Alle Dateien formatieren lassen.** `pre-commit run --all-files` schreibt Hunderte alte Dateien um, und der nächste Abgleich mit dem Original wird zur Qual. Aus demselben Grund `pre-commit install` nicht ausführen.
 6. **Der Messung blind glauben.** `tick_audit.py` zählt Aufrufe hinter globalen Flaggen zu hoch. Lies die Stelle, bevor du sie umbaust.
@@ -84,7 +84,7 @@ So wird aus einem Fokus ein Spielzug:
 2. **Ansehen:** Fenster und Karte zeigt nur das Spiel, und das startet nur auf Wort des Nutzers (`node tools/pruefer/ablauf/spiel/spiel.ts --erzwingen`). Ohne Spiel sagen dir die Prüfer, was nicht passt.
 3. **Skript prüfen:** `node tools/pruefer/pruefe.ts common-mistakes --path . --strict` endet mit „NO ISSUES FOUND“. `--liste` nennt die übrigen; alles andere läuft über `py -3.14 tools/validation/validate_<name>.py --path . --strict`.
 4. **Ganzer Abgleich:** erst committen, dann `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`.
-5. **Werkzeuge prüfen:** `node_modules/.bin/tsc -p .`, `node_modules/.bin/eslint . --max-warnings 0`, ein Test mit `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
+5. **Werkzeuge prüfen:** `node node_modules/@typescript/native/bin/tsc -p .`, `node node_modules/eslint/bin/eslint.js eslint.config.js tools/pruefer --max-warnings 0`, ein Test mit `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 6. **Format:** in Git Bash `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`, nachdem sie mit `git add` vorgemerkt sind.
 7. **PR:** Sag, was sich für den Nutzer ändert. Tempo misst du gegen main, etwa mit `py -3.14 tools/analysis/tick_audit.py --cadence daily --top 20`. Alles prüfen wie die CI: `node D:/Tools/bauweg/check.ts Juliusicon/Millennium-Dawn .`
 

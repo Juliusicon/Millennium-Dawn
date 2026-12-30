@@ -18,7 +18,8 @@ number it already misses.
 
 ## How the rules are measured
 
-All rules except the two review sections are counted by script from game files. Terms:
+All rules except the two review sections can be counted from the game files. The checker for
+them is not built yet (Juliusicon/Millennium-Dawn#32); until then count by hand. Terms:
 
 - **Tree**: the `focus` blocks of the tree's file under `common/national_focus/`.
 - **Side**: a focus plus every focus that has it as a prerequisite, directly or through
@@ -162,7 +163,7 @@ not mixed on one side.
 
 ## Also review
 
-These carry over from the former Variety list and have no number.
+These have no number.
 
 - A fork differs in reward kind, not only in size. A fork whose sides add 0.02 and 0.01 of
   the same variable is a fake choice.
