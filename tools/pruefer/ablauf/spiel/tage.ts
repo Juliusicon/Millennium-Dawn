@@ -12,8 +12,8 @@ import {
 } from './kern.ts';
 
 /**
- * `Leistung:` measure of the pull request (belege.json): one game start, prints `KENNZAHL days_per_min`. The belege stage
- * runs it main, head, head, main; the result of the head also serves `spiel.ts`, so the observer run needs no second start.
+ * Measure of the pull request: one game start, prints `KENNZAHL days_per_min`. Run it by hand at main, head, head, main;
+ * the result of the head also serves `spiel.ts`, so the observer run needs no second start.
  *   node tools/pruefer/ablauf/spiel/tage.ts [--tage <n>]
  */
 const args = process.argv.slice(2);

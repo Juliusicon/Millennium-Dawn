@@ -24,7 +24,7 @@ import {
 /**
  * Observer run (game-slop tools/pruefen/README.md "Beobachter-Lauf"): the game starts as observer (-mr_hands_off), runs a fixed number of game days
  * and ends. Red are new `error.log` lines and new FAIL lines of the script tests `tests/*.txt` against the recording of main.
- *   node tools/pruefer/ablauf/spiel/spiel.ts [--erzwingen] [--neu] [--tage <n>] [--basis <ref>]   check; Belege `ausgabe`
+ *   node tools/pruefer/ablauf/spiel/spiel.ts [--erzwingen] [--neu] [--tage <n>] [--basis <ref>]   check
  *   node tools/pruefer/ablauf/spiel/spiel.ts --aufnehmen                                          two starts at main, writes main.json
  *   node tools/pruefer/ablauf/spiel/spiel.ts --stand <sha> [--tage <n>] [--ausloesen <event id>]  red proof at a parent of a fix
  * Without a change under common/, events/, history/, tests/ or descriptor.mod no game starts. A result of the head that
@@ -69,10 +69,10 @@ function wert(args: string[], name: string): string | undefined {
 }
 
 function basisStand(angabe: string | undefined): string {
-  for (const ref of [angabe, 'refs/belege/main', 'origin/main'])
+  for (const ref of [angabe, 'origin/main'])
     if (ref !== undefined && gitOk(wurzel, 'rev-parse', '--verify', '-q', ref))
       return git(wurzel, 'rev-parse', ref).trim();
-  throw new Error('Kein main-Stand gefunden (--basis <ref>, refs/belege/main oder origin/main)');
+  throw new Error('Kein main-Stand gefunden (--basis <ref> oder origin/main)');
 }
 
 function geaendert(basis: string): string[] {
