@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 /**
- * Shared part of the observer run (docs/ci.md "Beobachter-Lauf"): one game start yields the new `error.log` lines, the failed
+ * Shared part of the observer run (game-slop tools/pruefen/README.md "Beobachter-Lauf"): one game start yields the new `error.log` lines, the failed
  * script tests and `days_per_min` together. The start itself is the game runner of the building block `pruefen`.
  */
 export const EXIT = { gruen: 0, rot: 1, bedienfehler: 2, verschoben: 75 };

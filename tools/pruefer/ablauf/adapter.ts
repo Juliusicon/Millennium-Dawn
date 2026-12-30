@@ -2,7 +2,7 @@ import { createInterface } from 'node:readline';
 import { ARTEN, eintrag, lese, unaufgeloest } from './kennungen.ts';
 
 /**
- * Adapter of the building block `ablauf` (docs/ci.md "Ablauf-Prüfung"): `node adapter.ts <mod folder>`. It reads the mod once and
+ * Adapter of the building block `ablauf` (game-slop tools/pruefen/README.md "Ablauf-Prüfung"): `node adapter.ts <mod folder>`. It reads the mod once and
  * answers each recorded run with one mark per kind of identifier; the state is the sorted list of identifiers that do not resolve.
  * The log (stderr) names each of them with file and line.
  */

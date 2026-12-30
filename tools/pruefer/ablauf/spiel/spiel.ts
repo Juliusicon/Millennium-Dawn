@@ -22,7 +22,7 @@ import {
 } from './kern.ts';
 
 /**
- * Observer run (docs/ci.md "Beobachter-Lauf"): the game starts as observer (-mr_hands_off), runs a fixed number of game days
+ * Observer run (game-slop tools/pruefen/README.md "Beobachter-Lauf"): the game starts as observer (-mr_hands_off), runs a fixed number of game days
  * and ends. Red are new `error.log` lines and new FAIL lines of the script tests `tests/*.txt` against the recording of main.
  *   node tools/pruefer/ablauf/spiel/spiel.ts [--erzwingen] [--neu] [--tage <n>] [--basis <ref>]   check; Belege `ausgabe`
  *   node tools/pruefer/ablauf/spiel/spiel.ts --aufnehmen                                          two starts at main, writes main.json

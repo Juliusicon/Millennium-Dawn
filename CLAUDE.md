@@ -63,7 +63,7 @@ So wird aus einem Fokus ein Spielzug:
 ## So schadest du dir hier
 
 1. **Das Original berühren.** Ein PR, Push oder Kommentar dort geht an fremde Leute und lässt sich nicht zurückholen. Alles bleibt im Fork, `gh` immer mit `-R Juliusicon/Millennium-Dawn`. Nur auf Wort des Nutzers geht etwas ans Original,
-   und dann ohne die Dateien des Forks (Prüflauf, `tools/pc1/`, `vendor/`, `docs/ci.md`, unsere Zeilen in `package.json`).
+   und dann ohne die Dateien des Forks (Prüflauf, `tools/pc1/`, `vendor/`, unsere Zeilen in `package.json`).
 2. **Im Spielordner arbeiten.** `D:/Millennium-Dawn` ist zugleich die Mod, die das Spiel lädt. Ein halber Stand dort macht das Spiel kaputt. Nimm eine Arbeitskopie.
 3. **Fremde Workflows mitnehmen.** Die Workflows des Originals laufen auf GitHub-Rechnern. Bringt ein Abgleich neue mit, schalte sie sofort ab.
 4. **Einem grünen Validator ohne `--strict` glauben.** Die Python-Prüfer enden dann auch bei Fehlern mit 0.
@@ -86,8 +86,7 @@ So wird aus einem Fokus ein Spielzug:
 4. **Ganzer Abgleich:** erst committen, dann `node node_modules/@juliusicon/pruefen/ablauf/ablauf.mjs spielen`.
 5. **Werkzeuge prüfen:** `node_modules/.bin/tsc -p .`, `node_modules/.bin/eslint . --max-warnings 0`, ein Test mit `node node_modules/vite-plus/bin/vp test run tools/pruefer/tests/<name>.test.ts`.
 6. **Format:** in Git Bash `PATH="/d/Millennium-Dawn/.venv/Scripts:$PATH" pre-commit run --files <geänderte Pfade>`, nachdem sie mit `git add` vorgemerkt sind.
-7. **PR im Fork:** Sag, was sich für Spielende ändert und ob es im Spiel gemessen ist. Eine Zeile `Leistung: <befehl>` misst gegen main, etwa mit `py -3.14 tools/analysis/tick_audit.py --cadence daily --top 20`
-   oder `py -3.14 tools/analysis/event_load.py --tag <TAG>`. Prüflauf und Rot: `docs/ci.md`.
+7. **PR:** Sag, was sich für den Nutzer ändert. Tempo misst du gegen main, etwa mit `py -3.14 tools/analysis/tick_audit.py --cadence daily --top 20`. Alles prüfen wie die CI: `node D:/Tools/bauweg/check.ts Juliusicon/Millennium-Dawn .`
 
 ## Zuerst lesen
 
