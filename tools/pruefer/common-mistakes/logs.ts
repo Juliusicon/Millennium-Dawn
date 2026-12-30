@@ -70,7 +70,7 @@ const RE_NOT_ASSIGN = re(String.raw`\bNOT\s*=`);
 const RE_NOT_BLOCK_OPEN = re(String.raw`\bNOT\s*=\s*\{`);
 
 /** (line index, focus id or GetTag, bad token) for each focus log naming another focus or its country by name. */
-export function findFocusLogMismatches(src: Quelle): [number, string, string][] {
+function findFocusLogMismatches(src: Quelle): [number, string, string][] {
   const ergebnis: [number, string, string][] = [];
   for (const [start, end] of outerBlocks(src, linesWith(src, 'focus'), i =>
     RE_FOCUS_ANY_BLOCK_OPEN.match(src.zeile(i)),
@@ -103,7 +103,7 @@ export function checkFocusLogId(src: Quelle): Fund[] {
 }
 
 /** (line index, idea id, bad token) for each stock on_add/on_remove log naming another idea. */
-export function findIdeaLogMismatches(src: Quelle): [number, string, string][] {
+function findIdeaLogMismatches(src: Quelle): [number, string, string][] {
   const ergebnis: [number, string, string][] = [];
   if (!src.raw.includes('log')) return ergebnis;
   const besitzer = new Map<number, string>();
@@ -161,7 +161,7 @@ export function checkDecisionLogId(src: Quelle): Fund[] {
 }
 
 /** Option logs citing another option or event id, or the wrong option letter (_iter_event_log_mismatches). */
-export function* iterEventLogMismatches(src: Quelle): Generator<[number, string, string, 'id' | 'letter']> {
+function* iterEventLogMismatches(src: Quelle): Generator<[number, string, string, 'id' | 'letter']> {
   const optionen = linesWith(src, 'option');
   for (const [start, end] of outerBlocks(src, linesWith(src, '_event'), i => RE_EVENT_DEF_OPEN.match(src.zeile(i)))) {
     let eventId: string | null = null;
@@ -226,7 +226,7 @@ export function checkEventLogId(src: Quelle): Fund[] {
 }
 
 /** Splits one line into pseudo-lines at every brace (_explode_braces). */
-export function explodeBraces(zeile: string): string[] {
+function explodeBraces(zeile: string): string[] {
   const aus: string[] = [];
   let puffer = '';
   for (const c of zeile) {
@@ -254,7 +254,7 @@ function* directChildBlocks(zeilen: readonly string[], opener: typeof RE_AI_CHAN
 }
 
 /** How one ai_chance modifier applies under historical focus plus bankruptcy (_ai_zero_modifier_conditions). */
-export function aiZeroModifierConditions(block: readonly string[]): ['zero' | 'add' | 'none', boolean] {
+function aiZeroModifierConditions(block: readonly string[]): ['zero' | 'add' | 'none', boolean] {
   const code = block.map(ohneKommentar).join(' ');
   if (RE_NOT_ASSIGN.search(code)) return ['none', false];
   const start = code.indexOf('{');
@@ -311,7 +311,7 @@ function optionZeroes(option: readonly string[]): [boolean, boolean] {
 }
 
 /** Whether the bankruptcy mission sits inside a NOT block in code (_negates_bankruptcy_mission). */
-export function negatesBankruptcyMission(code: string): boolean {
+function negatesBankruptcyMission(code: string): boolean {
   let cursor = 0;
   for (;;) {
     const m = RE_NOT_BLOCK_OPEN.search(code, cursor);

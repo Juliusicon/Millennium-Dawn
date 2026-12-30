@@ -6,7 +6,7 @@ import { listeDateien, relativ } from '../quellen.ts';
 
 const UNITS_DIR = 'history/units';
 const DEFS_DIR = 'common/units';
-export const MAX_WING_SIZE = 100;
+const MAX_WING_SIZE = 100;
 const CARRIER_PREFIX = 'cv_';
 const REPORT_FILES = 10;
 
@@ -21,7 +21,7 @@ const WING_SIZE_RE = re(String.raw`^[^#]*\bland_air_wing_size\s*=\s*(\d+)`, { mu
 const STRING_RE = re(String.raw`"[^"]*"`);
 
 /** One starting wing of an `air_wings` block; `followers` are its name and experience lines. */
-export interface Wing {
+interface Wing {
   line: number;
   province: string;
   kind: string;
@@ -47,7 +47,7 @@ function code(zeile: string): string {
 const zaehle = (text: string, zeichen: string): number => text.split(zeichen).length - 1;
 
 /** Wings of every top-level `air_wings` block, in file order. */
-export function parseWings(zeilen: readonly string[]): Wing[] {
+function parseWings(zeilen: readonly string[]): Wing[] {
   const wings: Wing[] = [];
   let tiefe = 0;
   let provinz = '';
@@ -97,7 +97,7 @@ export function parseWings(zeilen: readonly string[]): Wing[] {
 }
 
 /** Interchangeable wings of one file, carriers left out, in first-seen order. */
-export function mergeGroups(wings: readonly Wing[]): Wing[][] {
+function mergeGroups(wings: readonly Wing[]): Wing[][] {
   const gruppen = new Map<string, Wing[]>();
   for (const w of wings) {
     if (istTraeger(w)) continue;
@@ -115,7 +115,7 @@ const foldable = (gruppe: readonly Wing[]): boolean => gruppe.every(w => w.amoun
 const mergeable = (gruppe: readonly Wing[]): boolean => foldable(gruppe) && wingsAfterMerge(gruppe) < gruppe.length;
 
 /** `zeilen` with every group refilled to full wings, the surplus wings gone. */
-export function mergeLines(zeilen: readonly string[], wings: readonly Wing[]): string[] {
+function mergeLines(zeilen: readonly string[], wings: readonly Wing[]): string[] {
   const weg = new Set<number>();
   const mengen = new Map<number, number>();
   for (const gruppe of mergeGroups(wings)) {
@@ -142,10 +142,10 @@ export function mergeLines(zeilen: readonly string[], wings: readonly Wing[]): s
   });
 }
 
-export const splitLines = (text: string): string[] => text.split('\n');
+const splitLines = (text: string): string[] => text.split('\n');
 
 /** Aircraft per (owner, type, variant, experience). */
-export function totals(wings: readonly Wing[]): Map<string, number> {
+function totals(wings: readonly Wing[]): Map<string, number> {
   const ergebnis = new Map<string, number>();
   for (const w of wings) {
     const k = summenSchluessel(w);

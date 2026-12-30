@@ -78,7 +78,7 @@ function escape(c: string): string {
 }
 
 /** Translates a Python `re` pattern into an equivalent JavaScript pattern for the `u` flag. */
-export function uebersetze(muster: string, flags: Flags = {}): string {
+function uebersetze(muster: string, flags: Flags = {}): string {
   let aus = '';
   let klasse = false;
   for (let i = 0; i < muster.length; i++) {
@@ -259,12 +259,10 @@ export const re = (muster: string, flags: Flags = {}): Re => new Re(muster, flag
 
 const LEERZEICHEN = new RegExp(`^[${LEER}]+|[${LEER}]+$`, 'gu');
 const LINKS = new RegExp(`^[${LEER}]+`, 'u');
-const RECHTS = new RegExp(`[${LEER}]+$`, 'u');
 
 /** `str.strip()`: whitespace as Python's `str.isspace` defines it (no BOM, unlike `String.trim`). */
 export const strip = (s: string): string => s.replace(LEERZEICHEN, '');
 export const lstrip = (s: string): string => s.replace(LINKS, '');
-export const rstrip = (s: string): string => s.replace(RECHTS, '');
 
 const TRENNER = String.fromCharCode(0x1c, 0x1d, 0x1e);
 const ZEILENENDE = new RegExp(`\\r\\n|[\\n\\r\\v\\f${TRENNER}\\x85\\u2028\\u2029]`, 'gu');

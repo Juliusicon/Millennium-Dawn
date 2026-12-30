@@ -42,7 +42,7 @@ const IGNORIERT = new Set(['.git', '.claude', 'gfx', 'tools', 'resources', 'docs
 const INHALT = new Set(['common', 'events', 'history', 'interface', 'localisation']);
 
 /** should_skip_file of shared_utils.py for a path relative to the mod. */
-export function ueberspringen(rel: string, zusatz: readonly string[] = []): boolean {
+function ueberspringen(rel: string, zusatz: readonly string[] = []): boolean {
   const normal = rel.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
   const teile = normal.split('/');
   if (
@@ -85,7 +85,7 @@ const endetAuf = (name: string, endung: string): boolean =>
  * `glob.iglob(join(mod, muster), recursive=True)` for the shapes the validators use: `dir/**\/*.ext`, `dir/*.ext` and
  * a plain file. Hidden names are skipped as glob skips them; on Windows the extension matches without case.
  */
-export function glob(mod: string, muster: string): string[] {
+function glob(mod: string, muster: string): string[] {
   const teile = muster.split('/');
   const stern = teile.findIndex(t => t.includes('*'));
   if (stern < 0) {

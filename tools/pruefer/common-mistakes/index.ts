@@ -48,7 +48,7 @@ const RE_IS_IN_FACTION_TAG = re(String.raw`\bis_in_faction\s*=\s*(?!yes\b|no\b)(
 const RE_TRADE_AGREEMENT_WITH = re(String.raw`\bhas_trade_agreement_with\s*=`);
 
 /** Which per-directory checks apply to a path (classify_file_path). */
-export function dateiArt(datei: string): {
+function dateiArt(datei: string): {
   ideen: boolean;
   fokus: boolean;
   entscheidung: boolean;
@@ -192,7 +192,7 @@ function zeilenPruefungen(src: Quelle, k: Kontext, art: ReturnType<typeof dateiA
 }
 
 /** Findings of one file: errors, shadowed else_if branches and warnings (check_file). */
-export function pruefeDatei(datei: string, k: Kontext): { fehler: Fund[]; verdeckt: Fund[]; warnungen: Fund[] } {
+function pruefeDatei(datei: string, k: Kontext): { fehler: Fund[]; verdeckt: Fund[]; warnungen: Fund[] } {
   let src: Quelle;
   try {
     src = new Quelle(zeilenVon(liesText(datei)));

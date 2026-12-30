@@ -31,7 +31,7 @@ const LEADER_EFFECT_PREFIX = 'set_leader_';
 const LEADER_COUNTER_SUFFIX = '_leader';
 const SET_IDEOLOGY_PREFIX = 'set_';
 const DO_NOT_RETIRE_FLAG = 'do_not_retire';
-export const PARTY_SLOT_NAMES = [
+const PARTY_SLOT_NAMES = [
   'Western_Autocracy',
   'conservatism',
   'liberalism',

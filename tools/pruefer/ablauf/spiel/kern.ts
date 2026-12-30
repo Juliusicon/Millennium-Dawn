@@ -32,7 +32,7 @@ export interface Aufnahme {
   dauer_s: number;
 }
 
-export interface Ergebnis {
+interface Ergebnis {
   status: string;
   gruende: string[];
   beginn: string;
@@ -93,7 +93,7 @@ export function gitOk(wurzel: string, ...args: string[]): boolean {
 const TAGZEILE = /^\[(\d\d):(\d\d):(\d\d)\]\[[^\]]*\]: MDBENCH n=(\d+) /gm;
 
 /** Game days per wall-clock minute from the one MDBENCH line per day in `game.log`, without the start month. */
-export function tageProMinute(game: string): { tage: number; days_per_min: number | null } {
+function tageProMinute(game: string): { tage: number; days_per_min: number | null } {
   const zeilen: { t: number; n: number }[] = [];
   let versatz = 0;
   for (const m of game.matchAll(TAGZEILE)) {
@@ -119,7 +119,7 @@ export function tageProMinute(game: string): { tage: number; days_per_min: numbe
 const LAND_IN_KLAMMER = /\([A-Z][A-Z0-9]{2}\)/g;
 
 /** Drops the wall-clock time and the game date in front of a line and the country tags in parentheses: they differ in every run. */
-export function fehlerZeilen(error: string): string[] {
+function fehlerZeilen(error: string): string[] {
   const zeilen = error
     .split(/\r?\n/)
     .map(z =>
@@ -134,7 +134,7 @@ export function fehlerZeilen(error: string): string[] {
 
 const RESOLVED = /^(OK|FAIL) - (.+?) \( (\S+) \)\s*$/;
 
-export function failNamen(testlog: string): string[] {
+function failNamen(testlog: string): string[] {
   const namen = new Set<string>();
   for (const zeile of testlog.split(/\r?\n/)) {
     const m = RESOLVED.exec(zeile);
