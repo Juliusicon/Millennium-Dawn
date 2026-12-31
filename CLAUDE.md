@@ -101,6 +101,7 @@ So wird aus einem Fokus ein Spielzug:
 
 ## Geschmack
 
+- **Ziel ist das Beste, was möglich ist, nie „geht gerade so“.** Maßstab ist der Beste der Welt in diesem Fach. Keine Mindestfassung, kein „fürs Erste“; alte Regeln in diesem Repo sind kein Grund, darunter zu bleiben.
 - **Inhalt:** Ein Fokus erzählt etwas über das Land und ändert, was man als Nächstes tut. Eine Belohnung, die nur eine Zahl hebt, ist zu dünn. Vorbild ist der Baum der Ukraine.
 - **Texte:** Englisch, sachlich, mit echten Namen und Daten. Ein Weg abseits der Geschichte nennt das Ereignis, von dem er abweicht.
 - **Skript:** wie das Original (`docs/src/content/resources/code-stylization-guide.md`), in den vorhandenen Dateien, damit ein Abgleich leicht bleibt.
